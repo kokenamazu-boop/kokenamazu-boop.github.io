@@ -1,1 +1,1 @@
-eyJkZXBlbmRlbmNpZXMiOnsiYXN0cm8iOiJeNS4wLjAifSwibmFtZSI6Im5hbWF6dS1zaXRlIiwicHJpdmF0ZSI6dHJ1ZSwic2NyaXB0cyI6eyJidWlsZCI6ImFzdHJvIGJ1aWxkIiwiZGV2IjoiYXN0cm8gZGV2IiwicHJldmlldyI6ImFzdHJvIHByZXZpZXcifSwidHlwZSI6Im1vZHVsZSIsInZlcnNpb24iOiIwLjEuMCJ9
+{"dependencies":{"astro":"^5.0.0"},"name":"namazu-site","private":true,"scripts":{"build":"astro build","dev":"astro dev","preview":"astro preview"},"type":"module","version":"0.1.0"}
