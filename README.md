@@ -1,1 +1,31 @@
-IyDjgarjgb7jgZrjga7nqpPlj6PvvIhrb2tlbmFtYXp1LWJvb3AuZ2l0aHViLmlv77yJCgrjgarjgb7jgZrjga7nmbrkv6HnlKjjgrXjgqTjg4jjgILliLbkvZzlvozoqJjjg7vjgYrnn6XjgonjgZvjg7vkvZzlk4Hjgajjg5fjg6njgrDjgqTjg7Pjga7ntLnku4vjgpLnva7jgY/jgIIK5L2c5ZOB6KiY6Yyy44Go5pel6KiY44GvIFNjcmFwYm9477yI56eY5a+G5Z+65Zyw77yJ44Gn57aa44GR44KL5LqM5bGk6YGL55So44CCCgotIOeUn+aIkDogQXN0cm8gNQotIOWFrOmWizogR2l0SHViIFBhZ2Vz77yIbWFpbiDjgbggcHVzaCDjgZnjgovjgaggQWN0aW9ucyDjgYzoh6rli5Xjgafjg5Pjg6vjg4nvvIblhazplovvvIkKLSDkvY/miYA6IGh0dHBzOi8va29rZW5hbWF6dS1ib29wLmdpdGh1Yi5pby8KCiMjIOiomOS6i+OBruabuOOBjeaWuQoKYHNyYy9jb250ZW50L3Bvc3RzL2Ag44GrIE1hcmtkb3duIOOCkjHjg5XjgqHjgqTjg6vnva7jgY/jgagx6KiY5LqL44Gr44Gq44KL44CCCuODleOCoeOCpOODq+WQjeOBryBgWVlZWS1NTS1ERC1zbHVnLm1kYCDjga7lvaLjgIIKCmBgYG1kCi0tLQp0aXRsZTog6KiY5LqL44Gu44K/44Kk44OI44OrCmRhdGU6IDIwMjYtMTItMDcKZGVzY3JpcHRpb246IOS4gOimp+OBq+WHuuOCi+efreOBhOiqrOaYjgp0YWdzOiBb44GK55+l44KJ44GbXQotLS0KCuacrOaWh+OAggpgYGAKCiMjIOani+aIkAoKLSBgc3JjL3BhZ2VzL2luZGV4LmFzdHJvYCDigJQg44OI44OD44OX44Oa44O844K477yI5pyA6L+R44Gu6KiY5LqL5LiA6Kan77yJCi0gYHNyYy9wYWdlcy9wb3N0cy9bc2x1Z10uYXN0cm9gIOKAlCDoqJjkuovjg5rjg7zjgrjjga7lnosKLSBgc3JjL2xheW91dHMvQmFzZUxheW91dC5hc3Ryb2Ag4oCUIOWFqOODmuODvOOCuOWFsemAmuOBruWei++8iOm7kuadv++8i+aWueecvOODiOOBruS4lueVjOims++8iQotIGBzcmMvY29udGVudC5jb25maWcudHNgIOKAlCDoqJjkuovjg4fjg7zjgr/jga7lrprnvqkK
+# なまずの窓口（kokenamazu-boop.github.io）
+
+なまずの発信用サイト。制作後記・お知らせ・作品とプラグインの紹介を置く。
+作品記録と日記は Scrapbox（秘密基地）で続ける二層運用。
+
+- 生成: Astro 5
+- 公開: GitHub Pages（main へ push すると Actions が自動でビルド＆公開）
+- 住所: https://kokenamazu-boop.github.io/
+
+## 記事の書き方
+
+`src/content/posts/` に Markdown を1ファイル置くと1記事になる。
+ファイル名は `YYYY-MM-DD-slug.md` の形。
+
+```md
+---
+title: 記事のタイトル
+date: 2026-12-07
+description: 一覧に出る短い説明
+tags: [お知らせ]
+---
+
+本文。
+```
+
+## 構成
+
+- `src/pages/index.astro` — トップページ（最近の記事一覧）
+- `src/pages/posts/[slug].astro` — 記事ページの型
+- `src/layouts/BaseLayout.astro` — 全ページ共通の型（黒板＋方眼ノートの世界観）
+- `src/content.config.ts` — 記事データの定義
