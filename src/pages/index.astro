@@ -7,51 +7,393 @@ const posts = (await getCollection('posts')).sort(
 );
 
 const formatDate = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
-    d.getDate(),
-  ).padStart(2, '0')}`;
+  `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+
+// タグからカテゴリを決める（色のルールは DESIGN-NOTES 参照）
+type Cat = 'mad' | 'plug' | 'diary' | 'news';
+const catOf = (tags: string[]): Cat => {
+  if (tags.includes('音MAD')) return 'mad';
+  if (tags.includes('プラグイン')) return 'plug';
+  if (tags.includes('後記')) return 'diary';
+  return 'news';
+};
+const catLabel: Record<Cat, string> = {
+  mad: '音MAD',
+  plug: 'プラグイン',
+  diary: '後記',
+  news: 'お知らせ',
+};
+
+const hero = posts[0];
+const rest = posts.slice(1, 7);
+const pillars: { cat: Cat; desc: string }[] = [
+  { cat: 'mad', desc: '投稿した作品の紹介と、素材や音作りの制作後記。' },
+  { cat: 'plug', desc: 'Nama シリーズの公開情報と、設計の考え方。' },
+  { cat: 'diary', desc: '月ごとの振り返りと、お知らせ。' },
+];
+const byCat = (cat: Cat) =>
+  posts.filter((p) => catOf(p.data.tags) === cat).slice(0, 2);
 ---
 
 <BaseLayout title="トップ">
-  <h1>ようこそ</h1>
-  <p>
-    音MADとプラグインを作っている「なまず」の、表向きの窓口です。
-    仕上がった文章だけを、ここに並べています。
-  </p>
+  {
+    hero && (
+      <section class="hero">
+        <div class="wrap hero-in">
+          <a class={`thumb ${catOf(hero.data.tags)}`} href={`/posts/${hero.id}/`}>
+            <span>{hero.data.title}</span>
+          </a>
+          <p>
+            <span class={`chip ${catOf(hero.data.tags)}`}>
+              {catLabel[catOf(hero.data.tags)]}
+            </span>
+          </p>
+          <h1>
+            <a href={`/posts/${hero.id}/`}>{hero.data.title}</a>
+          </h1>
+          {hero.data.description && <p class="lead">{hero.data.description}</p>}
+          <p class="date">{formatDate(hero.data.date)}</p>
+        </div>
+      </section>
+    )
+  }
 
-  <h2>最近の記事</h2>
-  <ul class="post-list">
-    {
-      posts.map((post) => (
-        <li>
-          <span class="date">{formatDate(post.data.date)}</span>
-          <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-          {post.data.description && (
-            <span class="desc">{post.data.description}</span>
-          )}
-        </li>
-      ))
-    }
-  </ul>
+  <section class="section" id="posts">
+    <div class="wrap">
+      <h2 class="sec">新着記事</h2>
+      <div class="grid">
+        {
+          posts.slice(0, 6).map((post) => (
+            <article class="card">
+              <a
+                class={`thumb ${catOf(post.data.tags)}`}
+                href={`/posts/${post.id}/`}
+              >
+                <span class={`tag ${catOf(post.data.tags)}`}>
+                  {catLabel[catOf(post.data.tags)]}
+                </span>
+                <span>{post.data.title}</span>
+              </a>
+              <h3>
+                <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+              </h3>
+              {post.data.description && <p class="lead">{post.data.description}</p>}
+              <p class="date">{formatDate(post.data.date)}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="pillars">
+    <div class="wrap">
+      <h2 class="sec">3つの柱</h2>
+      <div class="pillars">
+        {
+          pillars.map(({ cat, desc }) => (
+            <div class="pillar">
+              <h3>{catLabel[cat]}</h3>
+              <p class="pillar-desc">{desc}</p>
+              <ul>
+                {byCat(cat).map((post) => (
+                  <li>
+                    <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                    <span class="date">{formatDate(post.data.date)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="profile">
+    <div class="wrap profile">
+      <div class="avatar">アイコン</div>
+      <p class="who">なまず</p>
+      <p class="bio">
+        音MADを作っています。VST プラグインの Nama
+        シリーズも開発中です。日々の記録は Scrapbox
+        に置いていて、このサイトは外向きの発信専用です。
+      </p>
+      <p class="links">
+        <a href="https://x.com/namazun_2525">X</a>
+        <a href="https://scrapbox.io/namanamanamazun/">Scrapbox</a>
+        <a href="https://github.com/kokenamazu-boop">GitHub</a>
+      </p>
+    </div>
+  </section>
 
   <style>
-    .post-list {
+    .hero {
+      background: var(--soft);
+      border-bottom: 1px solid var(--line);
+    }
+    .hero-in {
+      max-width: 880px;
+      padding-top: 36px;
+      padding-bottom: 36px;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: 32px;
+      font-weight: 900;
+      margin: 10px 0 8px;
+    }
+    .hero h1 a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .hero .lead {
+      color: var(--sub);
+      margin: 0 auto;
+      max-width: 40em;
+    }
+    .date {
+      color: var(--sub);
+      font-size: 13px;
+    }
+
+    .thumb {
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      aspect-ratio: 40 / 21;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 22px;
+      color: #fff;
+      letter-spacing: 0.08em;
+      text-align: center;
+      padding: 16px;
+      position: relative;
+      text-decoration: none;
+      transition:
+        transform 0.15s,
+        box-shadow 0.15s;
+    }
+    .thumb.mad {
+      background: var(--blue);
+    }
+    .thumb.plug {
+      background: var(--blue-mid);
+    }
+    .thumb.diary {
+      background: var(--pale);
+      color: var(--ink);
+    }
+    .thumb.news {
+      background: var(--line);
+      color: var(--ink);
+    }
+    .hero .thumb {
+      font-size: 30px;
+      margin-bottom: 20px;
+    }
+    a.thumb:hover {
+      box-shadow: 5px 5px 0 var(--blue);
+      transform: translate(-2px, -2px);
+    }
+    .tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 3px;
+      background: var(--blue);
+      color: #fff;
+      letter-spacing: 0.05em;
+    }
+    .tag.plug {
+      background: var(--blue-mid);
+    }
+    .tag.diary {
+      background: #fff;
+      border: 1.5px solid var(--blue);
+      color: var(--blue);
+    }
+    .tag.news {
+      background: var(--pale);
+      color: var(--blue);
+    }
+
+    .chip {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      padding: 3px 12px;
+      border-radius: 3px;
+      background: var(--blue);
+    }
+    .chip.plug {
+      background: var(--blue-mid);
+    }
+    .chip.diary {
+      background: #fff;
+      border: 1.5px solid var(--blue);
+      color: var(--blue);
+    }
+    .chip.news {
+      background: var(--pale);
+      color: var(--blue);
+    }
+
+    .section {
+      padding: 48px 0;
+    }
+    .section.alt {
+      background: var(--soft);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    h2.sec {
+      font-size: 26px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 0 0 26px;
+      justify-content: center;
+      text-align: center;
+    }
+    h2.sec::before,
+    h2.sec::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px 24px;
+    }
+    .card h3 {
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.55;
+      margin: 14px 0 6px;
+    }
+    .card h3 a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .card .lead {
+      color: var(--sub);
+      font-size: 14px;
+      margin: 0 0 6px;
+    }
+    .card .date {
+      margin: 0;
+    }
+
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+    .pillar h3 {
+      font-size: 21px;
+      font-weight: 900;
+      margin: 0 0 6px;
+      border-bottom: 2px solid var(--blue);
+      padding-bottom: 8px;
+      text-align: center;
+    }
+    .pillar-desc {
+      color: var(--sub);
+      font-size: 14px;
+      margin: 10px 0 0;
+    }
+    .pillar ul {
       list-style: none;
+      margin: 8px 0 0;
       padding: 0;
     }
-    .post-list li {
-      margin-bottom: 1.1rem;
+    .pillar li {
+      border-top: 1px solid var(--line);
+      padding: 12px 0 4px;
     }
-    .post-list .date {
-      color: var(--chalk-dim);
-      margin-right: 0.75rem;
-      font-size: 0.9rem;
-    }
-    .post-list .desc {
+    .pillar li a {
+      color: var(--ink);
+      font-weight: 700;
+      text-decoration: none;
       display: block;
-      color: var(--chalk-dim);
-      font-size: 0.9rem;
-      margin-left: 0.25rem;
+      line-height: 1.55;
+    }
+    .pillar li .date {
+      display: block;
+      margin-top: 2px;
+    }
+
+    .profile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+    .avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      border: 2px solid var(--line);
+      background: var(--soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sub);
+      font-size: 13px;
+    }
+    .profile .who {
+      font-size: 20px;
+      font-weight: 900;
+      margin: 0;
+    }
+    .profile .bio {
+      color: var(--sub);
+      max-width: 38em;
+      font-size: 15px;
+      margin: 0;
+    }
+    .profile .links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 0;
+    }
+    .profile .links a {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--blue);
+      border: 2px solid var(--blue);
+      border-radius: 999px;
+      padding: 5px 18px;
+      text-decoration: none;
+      background: #fff;
+    }
+    .profile .links a:hover {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    @media (max-width: 760px) {
+      .grid,
+      .pillars {
+        grid-template-columns: 1fr;
+      }
+      .hero h1 {
+        font-size: 26px;
+      }
     }
   </style>
 </BaseLayout>
