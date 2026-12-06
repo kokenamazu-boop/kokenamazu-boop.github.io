@@ -163,33 +163,35 @@ const madPillar: PillarItem[] = [
     )
   }
 
-  <section class="section" id="posts">
-    <div class="wrap">
-      <h2 class="sec">新着記事</h2>
-      <div class="grid">
-        {
-          posts.slice(0, 6).map((post) => (
-            <article class="card">
-              <a
-                class={`thumb ${catOf(post.data.tags)}`}
-                href={`/posts/${post.id}/`}
-              >
-                <span class={`tag ${catOf(post.data.tags)}`}>
-                  {catLabel[catOf(post.data.tags)]}
-                </span>
-                <span>{post.data.title}</span>
-              </a>
-              <h3>
-                <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-              </h3>
-              {post.data.description && <p class="lead">{post.data.description}</p>}
-              <p class="date">{formatDate(post.data.date)}</p>
-            </article>
-          ))
-        }
+  {posts.length > 0 && (
+    <section class="section" id="posts">
+      <div class="wrap">
+        <h2 class="sec">新着記事</h2>
+        <div class="grid">
+          {
+            posts.slice(0, 6).map((post) => (
+              <article class="card">
+                <a
+                  class={`thumb ${catOf(post.data.tags)}`}
+                  href={`/posts/${post.id}/`}
+                >
+                  <span class={`tag ${catOf(post.data.tags)}`}>
+                    {catLabel[catOf(post.data.tags)]}
+                  </span>
+                  <span>{post.data.title}</span>
+                </a>
+                <h3>
+                  <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                </h3>
+                {post.data.description && <p class="lead">{post.data.description}</p>}
+                <p class="date">{formatDate(post.data.date)}</p>
+              </article>
+            ))
+          }
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  )}
 
   <section class="section alt" id="pillars">
     <div class="wrap">
@@ -214,8 +216,7 @@ const madPillar: PillarItem[] = [
                       <span>{madPillar[0].title}</span>
                     </span>
                   )}
-                  <span class="wf-meta">
-                    <span class="tag mad">音MAD</span>
+                  <span class="wf-meta end">
                     <span class="date">{formatDate(madPillar[0].date)}</span>
                   </span>
                   <span class="wf-title">{madPillar[0].title}</span>
@@ -254,8 +255,7 @@ const madPillar: PillarItem[] = [
                 <span class="wf-thumb typo plug">
                   <span>{plugPosts[0].data.title}</span>
                 </span>
-                <span class="wf-meta">
-                  <span class="tag plug">{catLabel.plug}</span>
+                <span class="wf-meta end">
                   <span class="date">{formatDate(plugPosts[0].data.date)}</span>
                 </span>
                 <span class="wf-title">{plugPosts[0].data.title}</span>
