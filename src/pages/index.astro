@@ -316,9 +316,6 @@ const madPillar: PillarItem[] = [
                     )}
                     <span class="sb-text">
                       <span class="sb-title">{p.title}</span>
-                      <span class="date">
-                        {formatDate(new Date(p.updated * 1000))}
-                      </span>
                     </span>
                   </a>
                 ))}
@@ -584,7 +581,7 @@ const madPillar: PillarItem[] = [
     }
     .sb-thumb {
       flex: none;
-      width: 72px;
+      width: 96px;
       aspect-ratio: 16 / 9;
       border-radius: 4px;
       overflow: hidden;
