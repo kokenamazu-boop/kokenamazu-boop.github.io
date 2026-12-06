@@ -1,0 +1,133 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getNicoVideos, nicoUrl } from '../lib/nico';
+
+const videos = await getNicoVideos();
+const formatDate = (d: Date) => {
+  const parts = new Intl.DateTimeFormat('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  return `${get('year')}年${get('month')}月${get('day')}日`;
+};
+---
+
+<BaseLayout title="作品">
+  <section class="section">
+    <div class="wrap">
+      <h2 class="sec">作品</h2>
+      <div class="grid">
+        {
+          videos.map((v) => (
+            <article class="card">
+              <a
+                class="thumb"
+                href={nicoUrl(v.id)}
+                target="_blank"
+                rel="noopener"
+              >
+                <span class="tag">音MAD</span>
+                <img src={v.thumb} alt={v.title} />
+              </a>
+              <h3>
+                <a href={nicoUrl(v.id)} target="_blank" rel="noopener">
+                  {v.title}
+                </a>
+              </h3>
+              <p class="date">{formatDate(v.date)}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .section {
+      padding: 48px 0;
+    }
+    h2.sec {
+      font-size: 26px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 0 0 26px;
+      justify-content: center;
+      text-align: center;
+    }
+    h2.sec::before,
+    h2.sec::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px 24px;
+    }
+    @media (max-width: 760px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .thumb {
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      aspect-ratio: 40 / 21;
+      display: block;
+      overflow: hidden;
+      position: relative;
+      text-decoration: none;
+      background: var(--paper);
+      transition:
+        transform 0.15s,
+        box-shadow 0.15s;
+    }
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    a.thumb:hover {
+      box-shadow: 5px 5px 0 var(--blue);
+      transform: translate(-2px, -2px);
+    }
+    .tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 1;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 3px;
+      background: var(--blue);
+      color: #fff;
+      letter-spacing: 0.05em;
+    }
+    .card h3 {
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.55;
+      margin: 14px 0 6px;
+    }
+    .card h3 a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .card h3 a:hover {
+      color: var(--blue);
+    }
+    .date {
+      color: var(--sub);
+      font-size: 13px;
+    }
+  </style>
+</BaseLayout>
