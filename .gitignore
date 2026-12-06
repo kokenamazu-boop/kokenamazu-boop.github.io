@@ -1,1 +1,23 @@
-IyBidWlsZCBvdXRwdXQKZGlzdC8KIyBnZW5lcmF0ZWQgdHlwZXMKLmFzdHJvLwoKIyBkZXBlbmRlbmNpZXMKbm9kZV9tb2R1bGVzLwoKIyBsb2dzCm5wbS1kZWJ1Zy5sb2cqCnlhcm4tZGVidWcubG9nKgp5YXJuLWVycm9yLmxvZyoKcG5wbS1kZWJ1Zy5sb2cqCgojIGVudmlyb25tZW50IHZhcmlhYmxlcwouZW52Ci5lbnYucHJvZHVjdGlvbgoKIyBtYWNPUy1zcGVjaWZpYyBmaWxlcwouRFNfU3RvcmUKCiMgamV0YnJhaW5zIHNldHRpbmcgZm9sZGVyCi5pZGVhLwo=
+# build output
+dist/
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# environment variables
+.env
+.env.production
+
+# macOS-specific files
+.DS_Store
+
+# jetbrains setting folder
+.idea/
