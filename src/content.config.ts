@@ -1,1 +1,16 @@
-aW1wb3J0IHsgZGVmaW5lQ29sbGVjdGlvbiwgeiB9IGZyb20gJ2FzdHJvOmNvbnRlbnQnOwppbXBvcnQgeyBnbG9iIH0gZnJvbSAnYXN0cm8vbG9hZGVycyc7CgovLyDoqJjkuovvvIjlvozoqJjjg7vjgYrnn6XjgonjgZvjg7vkvZzlk4Hjgajjg5fjg6njgrDjgqTjg7Pjga7ntLnku4vvvInjga7nva7jgY3loLTjgIIKLy8gc3JjL2NvbnRlbnQvcG9zdHMvIOOBqyBNYXJrZG93biDjgpIx44OV44Kh44Kk44Or572u44GP44GoMeiomOS6i+OBq+OBquOCi+OAggpjb25zdCBwb3N0cyA9IGRlZmluZUNvbGxlY3Rpb24oewogIGxvYWRlcjogZ2xvYih7IHBhdHRlcm46ICcqKi8qLm1kJywgYmFzZTogJy4vc3JjL2NvbnRlbnQvcG9zdHMnIH0pLAogIHNjaGVtYTogei5vYmplY3QoewogICAgdGl0bGU6IHouc3RyaW5nKCksCiAgICBkYXRlOiB6LmNvZXJjZS5kYXRlKCksCiAgICBkZXNjcmlwdGlvbjogei5zdHJpbmcoKS5vcHRpb25hbCgpLAogICAgdGFnczogei5hcnJheSh6LnN0cmluZygpKS5kZWZhdWx0KFtdKSwKICB9KSwKfSk7CgpleHBvcnQgY29uc3QgY29sbGVjdGlvbnMgPSB7IHBvc3RzIH07Cg==
+import { defineCollection, z } from 'astro:content';
+import { glob } from 'astro/loaders';
+
+// 記事（後記・お知らせ・作品とプラグインの紹介）の置き場。
+// src/content/posts/ に Markdown を1ファイル置くと1記事になる。
+const posts = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/posts' }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    description: z.string().optional(),
+    tags: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { posts };
