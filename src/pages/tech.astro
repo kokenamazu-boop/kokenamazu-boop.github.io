@@ -1,0 +1,130 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('posts'))
+  .filter((p) => (p.data.tags ?? []).includes('プラグイン'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const formatDate = (d: Date) => {
+  const parts = new Intl.DateTimeFormat('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  return `${get('year')}年${get('month')}月${get('day')}日`;
+};
+---
+
+<BaseLayout title="技術共有">
+  <section class="section">
+    <div class="wrap">
+      <h2 class="sec">技術共有</h2>
+      {
+        posts.length > 0 ? (
+          <div class="grid">
+            {posts.map((post) => (
+              <article class="card">
+                <a class="thumb" href={`/posts/${post.id}/`}>
+                  <span class="tag">技術共有</span>
+                  <span class="thumb-title">{post.data.title}</span>
+                </a>
+                <h3>
+                  <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                </h3>
+                <p class="date">{formatDate(post.data.date)}</p>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p class="empty">まだ記事がありません。</p>
+        )
+      }
+    </div>
+  </section>
+
+  <style>
+    .section {
+      padding: 48px 0;
+    }
+    h2.sec {
+      font-size: 26px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 0 0 26px;
+      justify-content: center;
+      text-align: center;
+    }
+    h2.sec::before,
+    h2.sec::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px 24px;
+    }
+    @media (max-width: 760px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .thumb {
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: var(--blue-mid);
+      color: #fff;
+      padding: 14px;
+    }
+    .thumb-title {
+      font-weight: 800;
+      font-size: 17px;
+      line-height: 1.5;
+      text-align: center;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--blue);
+    }
+    .card h3 {
+      font-size: 16px;
+      margin: 12px 0 4px;
+      line-height: 1.5;
+    }
+    .card h3 a {
+      color: var(--ink);
+    }
+    .date {
+      color: var(--sub);
+      font-size: 12.5px;
+      margin: 0;
+    }
+    .empty {
+      text-align: center;
+      color: var(--sub);
+    }
+  </style>
+</BaseLayout>
