@@ -25,14 +25,6 @@ const catLabel: Record<Cat, string> = {
 };
 
 const hero = posts[0];
-const rest = posts.slice(1, 7);
-const pillars: { cat: Cat; desc: string }[] = [
-  { cat: 'mad', desc: '投稿した作品の紹介と、素材や音作りの制作後記。' },
-  { cat: 'plug', desc: 'Nama シリーズの公開情報と、設計の考え方。' },
-  { cat: 'diary', desc: '月ごとの振り返りと、お知らせ。' },
-];
-const byCat = (cat: Cat) =>
-  posts.filter((p) => catOf(p.data.tags) === cat).slice(0, 2);
 ---
 
 <BaseLayout title="トップ">
@@ -80,30 +72,6 @@ const byCat = (cat: Cat) =>
               {post.data.description && <p class="lead">{post.data.description}</p>}
               <p class="date">{formatDate(post.data.date)}</p>
             </article>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <section class="section alt" id="pillars">
-    <div class="wrap">
-      <h2 class="sec">3つの柱</h2>
-      <div class="pillars">
-        {
-          pillars.map(({ cat, desc }) => (
-            <div class="pillar">
-              <h3>{catLabel[cat]}</h3>
-              <p class="pillar-desc">{desc}</p>
-              <ul>
-                {byCat(cat).map((post) => (
-                  <li>
-                    <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-                    <span class="date">{formatDate(post.data.date)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
           ))
         }
       </div>
@@ -295,44 +263,6 @@ const byCat = (cat: Cat) =>
       margin: 0;
     }
 
-    .pillars {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
-    }
-    .pillar h3 {
-      font-size: 21px;
-      font-weight: 900;
-      margin: 0 0 6px;
-      border-bottom: 2px solid var(--blue);
-      padding-bottom: 8px;
-      text-align: center;
-    }
-    .pillar-desc {
-      color: var(--sub);
-      font-size: 14px;
-      margin: 10px 0 0;
-    }
-    .pillar ul {
-      list-style: none;
-      margin: 8px 0 0;
-      padding: 0;
-    }
-    .pillar li {
-      border-top: 1px solid var(--line);
-      padding: 12px 0 4px;
-    }
-    .pillar li a {
-      color: var(--ink);
-      font-weight: 700;
-      text-decoration: none;
-      display: block;
-      line-height: 1.55;
-    }
-    .pillar li .date {
-      display: block;
-      margin-top: 2px;
-    }
 
     .profile {
       display: flex;
@@ -387,8 +317,7 @@ const byCat = (cat: Cat) =>
     }
 
     @media (max-width: 760px) {
-      .grid,
-      .pillars {
+      .grid {
         grid-template-columns: 1fr;
       }
       .hero h1 {
