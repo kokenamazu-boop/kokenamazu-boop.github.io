@@ -79,7 +79,8 @@ const sbUrl = (title: string) =>
 const heroPages = Math.max(1, Math.ceil(heroItems.length / 3));
 const pillarCats: Cat[] = ['mad', 'plug', 'diary'];
 const byCat = (cat: Cat) =>
-  posts.filter((p) => catOf(p.data.tags) === cat).slice(0, 2);
+  posts.filter((p) => catOf(p.data.tags) === cat).slice(0, 6);
+const plugPosts = byCat('plug');
 
 // 柱の音MAD列は、記事と作品（動画）を日付順に混ぜて並べる（作品は選んだ分を全部出す）
 type PillarItem = {
@@ -247,43 +248,83 @@ const madPillar: PillarItem[] = [
         </section>
         <section class="works-block">
           <h3 class="works-head">{catLabel.plug}</h3>
-          <ul class="col-list">
-            {byCat('plug').map((post) => (
-              <li>
-                <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-                <span class="date">{formatDate(post.data.date)}</span>
-              </li>
-            ))}
-          </ul>
+          {plugPosts.length > 0 && (
+            <>
+              <a class="works-feature" href={`/posts/${plugPosts[0].id}/`}>
+                <span class="wf-thumb typo plug">
+                  <span>{plugPosts[0].data.title}</span>
+                </span>
+                <span class="wf-meta">
+                  <span class="tag plug">{catLabel.plug}</span>
+                  <span class="date">{formatDate(plugPosts[0].data.date)}</span>
+                </span>
+                <span class="wf-title">{plugPosts[0].data.title}</span>
+              </a>
+              {plugPosts.slice(1, 6).map((post) => (
+                <a class="wrow" href={`/posts/${post.id}/`}>
+                  <span class="wr-thumb typo plug">
+                    <span>{post.data.title}</span>
+                  </span>
+                  <span class="wr-title">{post.data.title}</span>
+                </a>
+              ))}
+            </>
+          )}
         </section>
         <section class="works-block">
           <h3 class="works-head">Scrapbox</h3>
-          <div class="sb-list">
-            {sbPages.slice(0, 6).map((p) => (
+          {sbPages.length > 0 && (
+            <>
               <a
-                class="sb-row"
-                href={sbUrl(p.title)}
+                class="works-feature"
+                href={sbUrl(sbPages[0].title)}
                 target="_blank"
                 rel="noopener"
               >
-                {p.image ? (
-                  <span class="sb-thumb">
-                    <img src={p.image} alt="" />
+                {sbPages[0].image ? (
+                  <span class="wf-thumb">
+                    <img src={sbPages[0].image} alt="" />
                   </span>
                 ) : (
-                  <span class="sb-thumb empty">
-                    <span>{p.title.slice(0, 1)}</span>
+                  <span class="wf-thumb sb-empty">
+                    <span>{sbPages[0].title.slice(0, 1)}</span>
                   </span>
                 )}
-                <span class="sb-text">
-                  <span class="sb-title">{p.title}</span>
+                <span class="wf-meta end">
                   <span class="date">
-                    {formatDate(new Date(p.updated * 1000))}
+                    {formatDate(new Date(sbPages[0].updated * 1000))}
                   </span>
                 </span>
+                <span class="wf-title">{sbPages[0].title}</span>
               </a>
-            ))}
-          </div>
+              <div class="sb-list">
+                {sbPages.slice(1, 6).map((p) => (
+                  <a
+                    class="sb-row"
+                    href={sbUrl(p.title)}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    {p.image ? (
+                      <span class="sb-thumb">
+                        <img src={p.image} alt="" />
+                      </span>
+                    ) : (
+                      <span class="sb-thumb empty">
+                        <span>{p.title.slice(0, 1)}</span>
+                      </span>
+                    )}
+                    <span class="sb-text">
+                      <span class="sb-title">{p.title}</span>
+                      <span class="date">
+                        {formatDate(new Date(p.updated * 1000))}
+                      </span>
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </>
+          )}
           <a
             class="works-more"
             href="https://scrapbox.io/namanamanamazun/"
@@ -706,6 +747,20 @@ const madPillar: PillarItem[] = [
       object-fit: cover;
       display: block;
     }
+    .wf-thumb.typo.plug {
+      background: var(--blue-mid);
+    }
+    .wf-thumb.sb-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sub);
+      font-weight: 800;
+      font-size: 28px;
+    }
+    .wf-meta.end {
+      justify-content: flex-end;
+    }
     .wf-thumb.typo {
       display: flex;
       align-items: center;
@@ -763,6 +818,9 @@ const madPillar: PillarItem[] = [
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+    .wr-thumb.typo.plug {
+      background: var(--blue-mid);
     }
     .wr-thumb.typo {
       display: flex;
