@@ -86,7 +86,7 @@ const heroItems: HeroItem[] = [
   ...nicoVideos.map((video) => ({ kind: 'video' as const, date: video.date, video })),
 ]
   .sort((a, b) => b.date.getTime() - a.date.getTime())
-  .slice(0, 12);
+  .slice(0, 30);
 
 // Scrapbox（namanamanamazun）の最近更新されたページをビルド時に取得する。
 // 取得に失敗した場合はセクションごと出さない（サイト自体は通常どおり作る）。
