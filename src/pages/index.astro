@@ -2,13 +2,22 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import worksData from '../data/works.json';
+import { getNicoVideos, nicoUrl, type NicoVideo } from '../lib/nico';
 
 const posts = (await getCollection('posts')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
 
-const formatDate = (d: Date) =>
-  `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+const formatDate = (d: Date) => {
+  const parts = new Intl.DateTimeFormat('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  return `${get('year')}年${get('month')}月${get('day')}日`;
+};
 
 // タグからカテゴリを決める（色のルールは DESIGN-NOTES 参照）
 type Cat = 'mad' | 'plug' | 'diary' | 'news';
@@ -25,57 +34,8 @@ const catLabel: Record<Cat, string> = {
   news: 'お知らせ',
 };
 
-// ニコニコの投稿動画から、works.json の show リストに入っているものだけを「作品」として扱う。
-// リストに無い動画はサイトに出ない。取得に失敗した場合は動画なしで通常どおり作る。
-type NicoVideo = { id: string; title: string; date: Date; thumb: string };
-let nicoVideos: NicoVideo[] = [];
-try {
-  const res = await fetch(
-    'https://nvapi.nicovideo.jp/v3/users/121561350/videos?sortKey=registeredAt&sortOrder=desc&pageSize=100&page=1',
-    { headers: { 'X-Frontend-Id': '6', 'X-Frontend-Version': '0' } },
-  );
-  if (res.ok) {
-    const data = await res.json();
-    const show = new Set(worksData.show as string[]);
-    nicoVideos = ((data.data?.items ?? []) as any[])
-      .map((it) => it.essential)
-      .filter((v) => v && show.has(v.id))
-      .map((v) => ({
-        id: v.id as string,
-        title: v.title as string,
-        date: new Date(v.registeredAt as string),
-        thumb: (v.thumbnail?.largeUrl ?? v.thumbnail?.url ?? '') as string,
-      }));
-  }
-} catch {
-  nicoVideos = [];
-}
-
-// 自分のアカウント以外で投稿された作品（合作の主催者アカウント等）も、
-// show リストに番号があれば getthumbinfo で拾って載せられるようにする。
-{
-  const listed = new Set(nicoVideos.map((v) => v.id));
-  const extra = (worksData.show as string[]).filter((id) => !listed.has(id));
-  for (const id of extra) {
-    try {
-      const res = await fetch(`https://ext.nicovideo.jp/api/getthumbinfo/${id}`);
-      if (!res.ok) continue;
-      const xml = await res.text();
-      const pick = (tag: string) =>
-        xml.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`))?.[1]?.trim() ?? '';
-      const title = pick('title');
-      const thumb = pick('thumbnail_url');
-      const date = new Date(pick('first_retrieve'));
-      if (title && !Number.isNaN(date.getTime())) {
-        nicoVideos.push({ id, title, date, thumb });
-      }
-    } catch {
-      // 拾えなかった作品は出さない
-    }
-  }
-  nicoVideos.sort((a, b) => b.date.getTime() - a.date.getTime());
-}
-const nicoUrl = (id: string) => `https://www.nicovideo.jp/watch/${id}`;
+// ニコニコの「作品」（works.json の show リストで選んだ動画だけ。取得は lib/nico）
+const nicoVideos: NicoVideo[] = await getNicoVideos();
 
 // ヒーローのカードは、記事と作品（動画）を日付順に混ぜて新しいものから6件
 type HeroItem =
@@ -271,7 +231,7 @@ const madPillar: PillarItem[] = [
                   </span>
                   <span class="wf-title">{madPillar[0].title}</span>
                 </a>
-                {madPillar.slice(1).map((item) => (
+                {madPillar.slice(1, 6).map((item) => (
                   <a
                     class="wrow"
                     href={item.href}
@@ -290,12 +250,7 @@ const madPillar: PillarItem[] = [
                     <span class="wr-title">{item.title}</span>
                   </a>
                 ))}
-                <a
-                  class="works-more"
-                  href="https://www.nicovideo.jp/user/121561350"
-                  target="_blank"
-                  rel="noopener"
-                >
+                <a class="works-more" href="/works/">
                   › もっと見る
                 </a>
               </>
