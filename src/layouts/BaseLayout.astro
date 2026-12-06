@@ -31,10 +31,18 @@ const siteName = 'みみっちファンクラブ';
         box-sizing: border-box;
       }
 
+      html {
+        /* フッターの下に白が覗いて「途切れた」ように見えないよう、地は青にしておく */
+        background: var(--blue);
+      }
+
       body {
         margin: 0;
         color: var(--ink);
         background: #fff;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
         font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans',
           'Noto Sans JP', sans-serif;
         line-height: 1.8;
@@ -42,6 +50,11 @@ const siteName = 'みみっちファンクラブ';
 
       a {
         color: var(--blue-mid);
+      }
+
+      /* 本文が短いページでもフッターを画面の下端まで押し下げ、帯の下に余白を作らない */
+      main {
+        flex: 1;
       }
 
       .wrap {
