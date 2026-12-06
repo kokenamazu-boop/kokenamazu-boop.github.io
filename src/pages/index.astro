@@ -245,9 +245,9 @@ const madPillar: PillarItem[] = [
             )
           }
         </section>
-        <div class="pillar">
-          <h3>{catLabel.plug}</h3>
-          <ul>
+        <section class="works-block">
+          <h3 class="works-head">{catLabel.plug}</h3>
+          <ul class="col-list">
             {byCat('plug').map((post) => (
               <li>
                 <a href={`/posts/${post.id}/`}>{post.data.title}</a>
@@ -255,9 +255,9 @@ const madPillar: PillarItem[] = [
               </li>
             ))}
           </ul>
-        </div>
-        <div class="pillar">
-          <h3>Scrapbox</h3>
+        </section>
+        <section class="works-block">
+          <h3 class="works-head">Scrapbox</h3>
           <div class="sb-list">
             {sbPages.slice(0, 6).map((p) => (
               <a
@@ -292,7 +292,7 @@ const madPillar: PillarItem[] = [
           >
             › もっと見る
           </a>
-        </div>
+        </section>
       </div>
     </div>
   </section>
@@ -534,7 +534,7 @@ const madPillar: PillarItem[] = [
       display: flex;
       gap: 10px;
       align-items: center;
-      padding: 10px 0;
+      padding: 10px 14px;
       border-top: 1px solid var(--line);
       text-decoration: none;
     }
@@ -636,6 +636,35 @@ const madPillar: PillarItem[] = [
       grid-template-columns: repeat(3, 1fr);
       gap: 28px;
     }
+    /* 柱のブロック内リスト（プラグイン列） */
+    .col-list {
+      list-style: none;
+      margin: 0;
+      padding: 6px 14px 14px;
+    }
+    .col-list li {
+      border-top: 1px solid var(--line);
+      padding: 10px 0;
+    }
+    .col-list li:first-child {
+      border-top: none;
+    }
+    .col-list a {
+      font-weight: 700;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .col-list a:hover {
+      color: var(--blue);
+    }
+    .col-list .date {
+      display: block;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
     /* 音MAD列：オモコロのチャンネル枠型ブロック */
     .works-block {
       background: #fff;
