@@ -50,7 +50,7 @@ const heroItems: HeroItem[] = [
 
 // Scrapbox（namanamanamazun）の最近更新されたページをビルド時に取得する。
 // 取得に失敗した場合はセクションごと出さない（サイト自体は通常どおり作る）。
-type SbPage = { title: string; updated: number };
+type SbPage = { title: string; updated: number; image: string | null };
 let sbPages: SbPage[] = [];
 try {
   const res = await fetch(
@@ -182,26 +182,6 @@ const madPillar: PillarItem[] = [
     </div>
   </section>
 
-  {
-    sbPages.length > 0 && (
-      <section class="section" id="scrapbox">
-        <div class="wrap">
-          <h2 class="sec">Scrapboxの最近の更新</h2>
-          <ul class="sb-list">
-            {sbPages.map((p) => (
-              <li>
-                <a href={sbUrl(p.title)} target="_blank" rel="noopener">
-                  {p.title}
-                </a>
-                <span class="date">{formatDate(new Date(p.updated * 1000))}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    )
-  }
-
   <section class="section alt" id="pillars">
     <div class="wrap">
       <div class="pillars">
@@ -257,21 +237,54 @@ const madPillar: PillarItem[] = [
             )
           }
         </section>
-        {
-          (['plug', 'diary'] as Cat[]).map((cat) => (
-            <div class="pillar">
-              <h3>{catLabel[cat]}</h3>
-              <ul>
-                {byCat(cat).map((post) => (
-                  <li>
-                    <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-                    <span class="date">{formatDate(post.data.date)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))
-        }
+        <div class="pillar">
+          <h3>{catLabel.plug}</h3>
+          <ul>
+            {byCat('plug').map((post) => (
+              <li>
+                <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                <span class="date">{formatDate(post.data.date)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="pillar">
+          <h3>Scrapbox</h3>
+          <div class="sb-list">
+            {sbPages.slice(0, 6).map((p) => (
+              <a
+                class="sb-row"
+                href={sbUrl(p.title)}
+                target="_blank"
+                rel="noopener"
+              >
+                {p.image ? (
+                  <span class="sb-thumb">
+                    <img src={p.image} alt="" />
+                  </span>
+                ) : (
+                  <span class="sb-thumb empty">
+                    <span>{p.title.slice(0, 1)}</span>
+                  </span>
+                )}
+                <span class="sb-text">
+                  <span class="sb-title">{p.title}</span>
+                  <span class="date">
+                    {formatDate(new Date(p.updated * 1000))}
+                  </span>
+                </span>
+              </a>
+            ))}
+          </div>
+          <a
+            class="works-more"
+            href="https://scrapbox.io/namanamanamazun/"
+            target="_blank"
+            rel="noopener"
+          >
+            › もっと見る
+          </a>
+        </div>
       </div>
     </div>
   </section>
@@ -506,37 +519,57 @@ const madPillar: PillarItem[] = [
     }
 
     .sb-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0 40px;
-    }
-    @media (max-width: 760px) {
-      .sb-list {
-        grid-template-columns: 1fr;
-      }
-    }
-    .sb-list li {
-      border-top: 1px solid var(--line);
-      padding: 12px 0;
       display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 16px;
+      flex-direction: column;
     }
-    .sb-list a {
-      color: var(--ink);
-      font-weight: 700;
+    .sb-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
       text-decoration: none;
-      line-height: 1.5;
     }
-    .sb-list a:hover {
-      text-decoration: underline;
+    .sb-row:hover .sb-title {
+      color: var(--blue);
     }
-    .sb-list .date {
-      flex: 0 0 auto;
+    .sb-thumb {
+      flex: none;
+      width: 72px;
+      aspect-ratio: 16 / 9;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--paper);
+    }
+    .sb-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .sb-thumb.empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sub);
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .sb-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .sb-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+    .sb-row .date {
+      font-size: 12px;
     }
 
     .section {
@@ -652,6 +685,9 @@ const madPillar: PillarItem[] = [
       justify-content: space-between;
       align-items: center;
       margin-top: 10px;
+    }
+    .wf-meta .tag {
+      position: static;
     }
     .wf-meta .date {
       font-size: 12px;
