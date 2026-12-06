@@ -61,7 +61,15 @@ try {
     sbPages = (data.pages as SbPage[])
       .slice()
       .sort((a, b) => b.updated - a.updated)
-      .slice(0, 8);
+      .slice(0, 8)
+      .map((p) => ({
+        ...p,
+        // i.gyazo.com の URL は末尾の /raw が付くと画像として読めない形で返ってくることがあるため外す
+        image:
+          p.image && p.image.startsWith('https://i.gyazo.com/')
+            ? p.image.replace(/\/raw$/, '')
+            : p.image,
+      }));
   }
 } catch {
   sbPages = [];
