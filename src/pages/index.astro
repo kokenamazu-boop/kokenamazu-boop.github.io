@@ -29,7 +29,7 @@ const catOf = (tags: string[]): Cat => {
 };
 const catLabel: Record<Cat, string> = {
   mad: '音MAD',
-  plug: 'プラグイン',
+  plug: '技術共有',
   diary: '後記',
   news: 'お知らせ',
 };
@@ -270,6 +270,7 @@ const madPillar: PillarItem[] = [
               ))}
             </>
           )}
+          <a class="works-more" href="/tech/">› もっと見る</a>
         </section>
         <section class="works-block">
           <h3 class="works-head">Scrapbox</h3>
@@ -710,6 +711,11 @@ const madPillar: PillarItem[] = [
       border-radius: 8px;
       overflow: hidden;
       text-align: left;
+      display: flex;
+      flex-direction: column;
+    }
+    .works-block .works-more {
+      margin-top: auto;
     }
     .works-head {
       background: var(--blue);
