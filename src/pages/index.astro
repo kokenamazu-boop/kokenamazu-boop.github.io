@@ -25,6 +25,27 @@ const catLabel: Record<Cat, string> = {
 };
 
 const heroPosts = posts.slice(0, 6);
+
+// Scrapbox（namanamanamazun）の最近更新されたページをビルド時に取得する。
+// 取得に失敗した場合はセクションごと出さない（サイト自体は通常どおり作る）。
+type SbPage = { title: string; updated: number };
+let sbPages: SbPage[] = [];
+try {
+  const res = await fetch(
+    'https://scrapbox.io/api/pages/namanamanamazun?limit=30&sort=updated',
+  );
+  if (res.ok) {
+    const data = await res.json();
+    sbPages = (data.pages as SbPage[])
+      .slice()
+      .sort((a, b) => b.updated - a.updated)
+      .slice(0, 8);
+  }
+} catch {
+  sbPages = [];
+}
+const sbUrl = (title: string) =>
+  `https://scrapbox.io/namanamanamazun/${encodeURIComponent(title.replace(/ /g, '_'))}`;
 const heroPages = Math.max(1, Math.ceil(heroPosts.length / 3));
 const pillarCats: Cat[] = ['mad', 'plug', 'diary'];
 const byCat = (cat: Cat) =>
@@ -101,6 +122,26 @@ const byCat = (cat: Cat) =>
       </div>
     </div>
   </section>
+
+  {
+    sbPages.length > 0 && (
+      <section class="section" id="scrapbox">
+        <div class="wrap">
+          <h2 class="sec">Scrapboxの最近の更新</h2>
+          <ul class="sb-list">
+            {sbPages.map((p) => (
+              <li>
+                <a href={sbUrl(p.title)} target="_blank" rel="noopener">
+                  {p.title}
+                </a>
+                <span class="date">{formatDate(new Date(p.updated * 1000))}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
 
   <section class="section alt" id="pillars">
     <div class="wrap">
@@ -341,6 +382,40 @@ const byCat = (cat: Cat) =>
     .chip.news {
       background: var(--pale);
       color: var(--blue);
+    }
+
+    .sb-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 40px;
+    }
+    @media (max-width: 760px) {
+      .sb-list {
+        grid-template-columns: 1fr;
+      }
+    }
+    .sb-list li {
+      border-top: 1px solid var(--line);
+      padding: 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+    }
+    .sb-list a {
+      color: var(--ink);
+      font-weight: 700;
+      text-decoration: none;
+      line-height: 1.5;
+    }
+    .sb-list a:hover {
+      text-decoration: underline;
+    }
+    .sb-list .date {
+      flex: 0 0 auto;
     }
 
     .section {
