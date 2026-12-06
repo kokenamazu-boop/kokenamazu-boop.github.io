@@ -15,18 +15,16 @@ const siteName = 'なまずの窓口';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} | {siteName}</title>
     {description && <meta name="description" content={description} />}
-    <style>
+    <style is:global>
       :root {
-        /* 黒板の色 */
-        --board: #22352c;
-        --board-deep: #1a2921;
-        /* チョークの色 */
-        --chalk: #f4f1e4;
-        --chalk-dim: #b9beb0;
-        --chalk-accent: #ffd97a;
-        --chalk-pink: #f2a0a0;
-        /* 方眼の線 */
-        --grid-line: rgba(244, 241, 228, 0.07);
+        /* みみっちモチーフの青白（Gemini装飾案の配色ルール） */
+        --blue: #0d4f8c;
+        --blue-mid: #2b72b5;
+        --ink: #102438;
+        --sub: #526a82;
+        --line: #d0e0ee;
+        --soft: #f2f7fb;
+        --pale: #e3eef8;
       }
 
       * {
@@ -35,75 +33,124 @@ const siteName = 'なまずの窓口';
 
       body {
         margin: 0;
-        color: var(--chalk);
-        background-color: var(--board);
-        /* 方眼ノートのマス目 */
-        background-image:
-          linear-gradient(var(--grid-line) 1px, transparent 1px),
-          linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-        background-size: 28px 28px;
+        color: var(--ink);
+        background: #fff;
         font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans',
           'Noto Sans JP', sans-serif;
-        line-height: 1.9;
+        line-height: 1.8;
       }
 
       a {
-        color: var(--chalk-accent);
+        color: var(--blue-mid);
       }
 
-      .frame {
-        max-width: 760px;
+      .wrap {
+        max-width: 1120px;
         margin: 0 auto;
-        padding: 2.5rem 1.25rem 4rem;
+        padding: 0 24px;
       }
 
+      /* ヘッダー：中央対称、二重線で締める */
       header.site-header {
-        border-bottom: 2px dashed rgba(244, 241, 228, 0.35);
-        padding-bottom: 1rem;
-        margin-bottom: 2.5rem;
+        border-bottom: 3px solid var(--blue);
+        position: relative;
       }
-
-      header.site-header .site-name {
-        font-size: 1.5rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
+      header.site-header::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -7px;
+        height: 1px;
+        background: var(--blue);
       }
-
-      header.site-header .site-name a {
-        color: var(--chalk);
+      header.site-header .wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding-top: 20px;
+        padding-bottom: 16px;
+      }
+      .site-name {
+        font-size: 30px;
+        font-weight: 900;
+        letter-spacing: 0.04em;
+        line-height: 1.15;
+      }
+      .site-name a {
+        color: var(--ink);
         text-decoration: none;
       }
-
-      header.site-header p {
-        margin: 0.25rem 0 0;
-        color: var(--chalk-dim);
-        font-size: 0.9rem;
+      .site-name .dot {
+        color: var(--blue-mid);
+      }
+      .site-tagline {
+        margin: 0;
+        color: var(--sub);
+        font-size: 13px;
+      }
+      nav.site-nav {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      nav.site-nav a {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--blue);
+        border: 2px solid var(--blue);
+        border-radius: 999px;
+        padding: 5px 18px;
+        text-decoration: none;
+        background: #fff;
+      }
+      nav.site-nav a:hover {
+        background: var(--blue);
+        color: #fff;
       }
 
+      /* フッター：深い青の帯 */
       footer.site-footer {
-        border-top: 2px dashed rgba(244, 241, 228, 0.35);
-        margin-top: 3.5rem;
-        padding-top: 1rem;
-        color: var(--chalk-dim);
-        font-size: 0.85rem;
+        background: var(--blue);
+        color: #dbe9f7;
+      }
+      footer.site-footer .wrap {
+        padding-top: 18px;
+        padding-bottom: 18px;
+        font-size: 13px;
+        text-align: center;
+      }
+      footer.site-footer p {
+        margin: 0;
       }
     </style>
     <slot name="head" />
   </head>
   <body>
-    <div class="frame">
-      <header class="site-header">
-        <div class="site-name"><a href="/">{siteName}</a></div>
-        <p>制作後記・お知らせ・作品とプラグインの紹介</p>
-      </header>
+    <header class="site-header">
+      <div class="wrap">
+        <div class="site-name">
+          <a href="/">{siteName}<span class="dot">。</span></a>
+        </div>
+        <p class="site-tagline">音MADとプラグインの制作記録を置く場所</p>
+        <nav class="site-nav">
+          <a href="/#posts">新着記事</a>
+          <a href="/#pillars">3つの柱</a>
+          <a href="/#profile">プロフィール</a>
+        </nav>
+      </div>
+    </header>
 
-      <main>
-        <slot />
-      </main>
+    <main>
+      <slot />
+    </main>
 
-      <footer class="site-footer">
-        <p>日々の記録と制作メモは Scrapbox（秘密基地）にあります。</p>
-      </footer>
-    </div>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>なまずの窓口</p>
+      </div>
+    </footer>
   </body>
 </html>
