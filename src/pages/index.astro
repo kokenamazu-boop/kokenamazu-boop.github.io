@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import worksData from '../data/works.json';
 
 const posts = (await getCollection('posts')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
@@ -24,7 +25,68 @@ const catLabel: Record<Cat, string> = {
   news: 'お知らせ',
 };
 
-const heroPosts = posts.slice(0, 6);
+// ニコニコの投稿動画から、works.json の show リストに入っているものだけを「作品」として扱う。
+// リストに無い動画はサイトに出ない。取得に失敗した場合は動画なしで通常どおり作る。
+type NicoVideo = { id: string; title: string; date: Date; thumb: string };
+let nicoVideos: NicoVideo[] = [];
+try {
+  const res = await fetch(
+    'https://nvapi.nicovideo.jp/v3/users/121561350/videos?sortKey=registeredAt&sortOrder=desc&pageSize=100&page=1',
+    { headers: { 'X-Frontend-Id': '6', 'X-Frontend-Version': '0' } },
+  );
+  if (res.ok) {
+    const data = await res.json();
+    const show = new Set(worksData.show as string[]);
+    nicoVideos = ((data.data?.items ?? []) as any[])
+      .map((it) => it.essential)
+      .filter((v) => v && show.has(v.id))
+      .map((v) => ({
+        id: v.id as string,
+        title: v.title as string,
+        date: new Date(v.registeredAt as string),
+        thumb: (v.thumbnail?.largeUrl ?? v.thumbnail?.url ?? '') as string,
+      }));
+  }
+} catch {
+  nicoVideos = [];
+}
+
+// 自分のアカウント以外で投稿された作品（合作の主催者アカウント等）も、
+// show リストに番号があれば getthumbinfo で拾って載せられるようにする。
+{
+  const listed = new Set(nicoVideos.map((v) => v.id));
+  const extra = (worksData.show as string[]).filter((id) => !listed.has(id));
+  for (const id of extra) {
+    try {
+      const res = await fetch(`https://ext.nicovideo.jp/api/getthumbinfo/${id}`);
+      if (!res.ok) continue;
+      const xml = await res.text();
+      const pick = (tag: string) =>
+        xml.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`))?.[1]?.trim() ?? '';
+      const title = pick('title');
+      const thumb = pick('thumbnail_url');
+      const date = new Date(pick('first_retrieve'));
+      if (title && !Number.isNaN(date.getTime())) {
+        nicoVideos.push({ id, title, date, thumb });
+      }
+    } catch {
+      // 拾えなかった作品は出さない
+    }
+  }
+  nicoVideos.sort((a, b) => b.date.getTime() - a.date.getTime());
+}
+const nicoUrl = (id: string) => `https://www.nicovideo.jp/watch/${id}`;
+
+// ヒーローのカードは、記事と作品（動画）を日付順に混ぜて新しいものから6件
+type HeroItem =
+  | { kind: 'post'; date: Date; post: (typeof posts)[number] }
+  | { kind: 'video'; date: Date; video: NicoVideo };
+const heroItems: HeroItem[] = [
+  ...posts.map((post) => ({ kind: 'post' as const, date: post.data.date, post })),
+  ...nicoVideos.map((video) => ({ kind: 'video' as const, date: video.date, video })),
+]
+  .sort((a, b) => b.date.getTime() - a.date.getTime())
+  .slice(0, 12);
 
 // Scrapbox（namanamanamazun）の最近更新されたページをビルド時に取得する。
 // 取得に失敗した場合はセクションごと出さない（サイト自体は通常どおり作る）。
@@ -46,15 +108,36 @@ try {
 }
 const sbUrl = (title: string) =>
   `https://scrapbox.io/namanamanamazun/${encodeURIComponent(title.replace(/ /g, '_'))}`;
-const heroPages = Math.max(1, Math.ceil(heroPosts.length / 3));
+const heroPages = Math.max(1, Math.ceil(heroItems.length / 3));
 const pillarCats: Cat[] = ['mad', 'plug', 'diary'];
 const byCat = (cat: Cat) =>
   posts.filter((p) => catOf(p.data.tags) === cat).slice(0, 2);
+
+// 柱の音MAD列は、記事と作品（動画）を日付順に混ぜて並べる（作品は選んだ分を全部出す）
+type PillarItem = { title: string; date: Date; href: string; external: boolean };
+const madPillar: PillarItem[] = [
+  ...posts
+    .filter((p) => catOf(p.data.tags) === 'mad')
+    .map((p) => ({
+      title: p.data.title,
+      date: p.data.date,
+      href: `/posts/${p.id}/`,
+      external: false,
+    })),
+  ...nicoVideos.map((v) => ({
+    title: v.title,
+    date: v.date,
+    href: nicoUrl(v.id),
+    external: true,
+  })),
+]
+  .sort((a, b) => b.date.getTime() - a.date.getTime())
+  .slice(0, 12);
 ---
 
 <BaseLayout title="トップ">
   {
-    heroPosts.length > 0 && (
+    heroItems.length > 0 && (
       <section class="hero">
         <div class="hero-bg" aria-hidden="true">
           {/* 山並みは仮置きシルエット。教主様のイラストが来たら差し替える */}
@@ -66,24 +149,33 @@ const byCat = (cat: Cat) =>
         </div>
         <div class="wrap hero-in">
           <div class="carousel">
-            {heroPosts.length > 3 && (
+            {heroItems.length > 3 && (
               <button class="arrow" id="hero-prev" aria-label="前の記事へ">‹</button>
             )}
             <div class="cards" id="hero-cards">
-              {heroPosts.map((post) => (
-                <article class="fcard">
-                  <a class={`fthumb ${catOf(post.data.tags)}`} href={`/posts/${post.id}/`}>
-                    <span>{post.data.title}</span>
-                  </a>
-                  <a class="bar" href={`/posts/${post.id}/`}>{post.data.title}</a>
-                </article>
-              ))}
+              {heroItems.map((item) =>
+                item.kind === 'post' ? (
+                  <article class="fcard">
+                    <a class={`fthumb ${catOf(item.post.data.tags)}`} href={`/posts/${item.post.id}/`}>
+                      <span>{item.post.data.title}</span>
+                    </a>
+                    <a class="bar" href={`/posts/${item.post.id}/`}>{item.post.data.title}</a>
+                  </article>
+                ) : (
+                  <article class="fcard">
+                    <a class="fthumb video" href={nicoUrl(item.video.id)} target="_blank" rel="noopener">
+                      <img src={item.video.thumb} alt={item.video.title} />
+                    </a>
+                    <a class="bar" href={nicoUrl(item.video.id)} target="_blank" rel="noopener">{item.video.title}</a>
+                  </article>
+                ),
+              )}
             </div>
-            {heroPosts.length > 3 && (
+            {heroItems.length > 3 && (
               <button class="arrow" id="hero-next" aria-label="次の記事へ">›</button>
             )}
           </div>
-          {heroPosts.length > 3 && (
+          {heroItems.length > 3 && (
             <div class="dots">
               {Array.from({ length: heroPages }).map((_, i) => (
                 <i class={i === 0 ? 'on' : ''} />
@@ -151,12 +243,25 @@ const byCat = (cat: Cat) =>
             <div class="pillar">
               <h3>{catLabel[cat]}</h3>
               <ul>
-                {byCat(cat).map((post) => (
-                  <li>
-                    <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-                    <span class="date">{formatDate(post.data.date)}</span>
-                  </li>
-                ))}
+                {cat === 'mad'
+                  ? madPillar.map((item) => (
+                      <li>
+                        <a
+                          href={item.href}
+                          target={item.external ? '_blank' : undefined}
+                          rel={item.external ? 'noopener' : undefined}
+                        >
+                          {item.title}
+                        </a>
+                        <span class="date">{formatDate(item.date)}</span>
+                      </li>
+                    ))
+                  : byCat(cat).map((post) => (
+                      <li>
+                        <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                        <span class="date">{formatDate(post.data.date)}</span>
+                      </li>
+                    ))}
               </ul>
             </div>
           ))
@@ -219,7 +324,7 @@ const byCat = (cat: Cat) =>
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scrollbar-width: none;
-      justify-content: center;
+      justify-content: safe center;
     }
     .cards::-webkit-scrollbar {
       display: none;
@@ -265,6 +370,16 @@ const byCat = (cat: Cat) =>
     .fthumb.news {
       background: var(--line);
       color: var(--ink);
+    }
+    .fthumb.video {
+      padding: 0;
+      background: var(--line);
+    }
+    .fthumb.video img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
     .fcard .bar {
       display: block;
