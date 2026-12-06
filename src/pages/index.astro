@@ -103,18 +103,6 @@ const byCat = (cat: Cat) =>
     </div>
   </section>
 
-  <section class="section" id="profile">
-    <div class="wrap profile">
-      <div class="avatar">アイコン</div>
-      <p class="who">なまず</p>
-      <p class="links">
-        <a href="https://x.com/namazun_2525">X</a>
-        <a href="https://scrapbox.io/namanamanamazun/">Scrapbox</a>
-        <a href="https://github.com/kokenamazu-boop">GitHub</a>
-      </p>
-    </div>
-  </section>
-
   <style>
     .hero {
       background: var(--soft);
@@ -318,57 +306,6 @@ const byCat = (cat: Cat) =>
       margin-top: 2px;
     }
 
-    .profile {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 12px;
-    }
-    .avatar {
-      width: 88px;
-      height: 88px;
-      border-radius: 50%;
-      border: 2px solid var(--line);
-      background: var(--soft);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--sub);
-      font-size: 13px;
-    }
-    .profile .who {
-      font-size: 20px;
-      font-weight: 900;
-      margin: 0;
-    }
-    .profile .bio {
-      color: var(--sub);
-      max-width: 38em;
-      font-size: 15px;
-      margin: 0;
-    }
-    .profile .links {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin: 0;
-    }
-    .profile .links a {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--blue);
-      border: 2px solid var(--blue);
-      border-radius: 999px;
-      padding: 5px 18px;
-      text-decoration: none;
-      background: #fff;
-    }
-    .profile .links a:hover {
-      background: var(--blue);
-      color: #fff;
-    }
 
     @media (max-width: 760px) {
       .grid {
