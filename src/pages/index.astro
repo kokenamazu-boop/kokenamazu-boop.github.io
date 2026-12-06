@@ -25,6 +25,9 @@ const catLabel: Record<Cat, string> = {
 };
 
 const hero = posts[0];
+const pillarCats: Cat[] = ['mad', 'plug', 'diary'];
+const byCat = (cat: Cat) =>
+  posts.filter((p) => catOf(p.data.tags) === cat).slice(0, 2);
 ---
 
 <BaseLayout title="トップ">
@@ -72,6 +75,28 @@ const hero = posts[0];
               {post.data.description && <p class="lead">{post.data.description}</p>}
               <p class="date">{formatDate(post.data.date)}</p>
             </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="pillars">
+    <div class="wrap">
+      <div class="pillars">
+        {
+          pillarCats.map((cat) => (
+            <div class="pillar">
+              <h3>{catLabel[cat]}</h3>
+              <ul>
+                {byCat(cat).map((post) => (
+                  <li>
+                    <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                    <span class="date">{formatDate(post.data.date)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))
         }
       </div>
@@ -263,6 +288,40 @@ const hero = posts[0];
       margin: 0;
     }
 
+
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+    .pillar h3 {
+      font-size: 21px;
+      font-weight: 900;
+      margin: 0;
+      border-bottom: 2px solid var(--blue);
+      padding-bottom: 8px;
+      text-align: center;
+    }
+    .pillar ul {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+    }
+    .pillar li {
+      border-top: 1px solid var(--line);
+      padding: 12px 0 4px;
+    }
+    .pillar li a {
+      color: var(--ink);
+      font-weight: 700;
+      text-decoration: none;
+      display: block;
+      line-height: 1.55;
+    }
+    .pillar li .date {
+      display: block;
+      margin-top: 2px;
+    }
 
     .profile {
       display: flex;
