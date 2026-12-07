@@ -1,0 +1,139 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSbPages, sbUrl } from '../lib/scrapbox';
+
+const pages = await getSbPages(100);
+const formatDate = (d: Date) => {
+  const parts = new Intl.DateTimeFormat('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  return `${get('year')}年${get('month')}月${get('day')}日`;
+};
+---
+
+<BaseLayout title="Scrapbox">
+  <section class="section">
+    <div class="wrap">
+      <h2 class="sec">Scrapbox</h2>
+      {
+        pages.length > 0 ? (
+          <div class="grid">
+            {pages.map((p) => (
+              <article class="card">
+                <a
+                  class="thumb"
+                  href={sbUrl(p.title)}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  <span class="tag">Scrapbox</span>
+                  {p.image ? (
+                    <img src={p.image} alt="" />
+                  ) : (
+                    <span class="thumb-letter">{p.title.slice(0, 1)}</span>
+                  )}
+                </a>
+                <h3>
+                  <a href={sbUrl(p.title)} target="_blank" rel="noopener">
+                    {p.title}
+                  </a>
+                </h3>
+                <p class="date">{formatDate(new Date(p.updated * 1000))}</p>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p class="empty">まだ記事がありません。</p>
+        )
+      }
+    </div>
+  </section>
+
+  <style>
+    .section {
+      padding: 48px 0;
+    }
+    h2.sec {
+      font-size: 26px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 0 0 26px;
+      justify-content: center;
+      text-align: center;
+    }
+    h2.sec::before,
+    h2.sec::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px 24px;
+    }
+    @media (max-width: 760px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .thumb {
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: var(--paper);
+    }
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .thumb-letter {
+      color: var(--sub);
+      font-weight: 800;
+      font-size: 28px;
+    }
+    .tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #fff;
+      z-index: 1;
+    }
+    .card h3 {
+      font-size: 16px;
+      margin: 12px 0 4px;
+      line-height: 1.5;
+    }
+    .card h3 a {
+      color: var(--ink);
+    }
+    .date {
+      color: var(--sub);
+      font-size: 12.5px;
+      margin: 0;
+    }
+    .empty {
+      text-align: center;
+      color: var(--sub);
+    }
+  </style>
+</BaseLayout>
