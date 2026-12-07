@@ -323,8 +323,15 @@ const madPillar: PillarItem[] = [
       bottom: 0;
       width: 100%;
       height: 78%;
-      object-fit: fill;
+      object-fit: contain;
+      object-position: bottom center;
       display: block;
+    }
+    /* 横長の画面では、歪ませずに幅いっぱいへ（上下は下端基準で切り抜き） */
+    @media (min-width: 1400px) {
+      .hero-bg img {
+        object-fit: cover;
+      }
     }
     .hero-in {
       position: relative;
