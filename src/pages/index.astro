@@ -91,13 +91,8 @@ const madPillar: PillarItem[] = [
     heroItems.length > 0 && (
       <section class="hero">
         <div class="hero-bg" aria-hidden="true">
-          {/* 山並みは仮置きシルエット。教主様のイラストが来たら差し替える */}
-          <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
-            <polygon points="0,320 0,190 180,90 340,170 520,60 700,160 880,80 1060,180 1240,100 1440,190 1440,320" fill="#7fb0dd" />
-            <polygon points="0,320 0,240 220,150 430,230 640,140 860,235 1080,155 1260,240 1440,170 1440,320" fill="#2b72b5" />
-            <polygon points="0,320 0,285 260,225 520,290 780,230 1040,295 1440,240 1440,320" fill="#0d4f8c" />
-          </svg>
-        </div>
+          <img src="/images/hero.png" alt="" />
+                </div>
         <div class="wrap hero-in">
           <div class="carousel">
             {heroItems.length > 3 && (
@@ -313,7 +308,7 @@ const madPillar: PillarItem[] = [
     /* ヒーロー：イラスト帯＋記事カルーセル（オモコロ対応付け、モックv12） */
     .hero {
       position: relative;
-      background: #bcd9f2;
+      background: #fffbf3;
       border-bottom: 1px solid var(--line);
       overflow: hidden;
     }
@@ -321,13 +316,14 @@ const madPillar: PillarItem[] = [
       position: absolute;
       inset: 0;
     }
-    .hero-bg svg {
+    .hero-bg img {
       position: absolute;
       left: 0;
       right: 0;
       bottom: 0;
       width: 100%;
       height: 78%;
+      object-fit: fill;
       display: block;
     }
     .hero-in {
