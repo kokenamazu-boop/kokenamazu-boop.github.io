@@ -91,7 +91,8 @@ const madPillar: PillarItem[] = [
     heroItems.length > 0 && (
       <section class="hero">
         <div class="hero-bg" aria-hidden="true">
-          <img src="/images/hero-art.png" alt="" />
+          <img class="char char-l" src="/images/hero-left.png" alt="" />
+          <img class="char char-r" src="/images/hero-right.png" alt="" />
                 </div>
         <div class="wrap hero-in">
           <div class="carousel">
@@ -316,21 +317,33 @@ const madPillar: PillarItem[] = [
       position: absolute;
       inset: 0;
     }
-    .hero-bg img {
+    .hero-bg img.char {
       position: absolute;
-      left: 0;
-      right: 0;
       bottom: 0;
-      width: 100%;
-      height: 78%;
-      object-fit: contain;
-      object-position: bottom center;
+      height: 100%;
+      width: auto;
       display: block;
     }
-    /* 横長の画面では、歪ませずに幅いっぱいへ（上下は下端基準で切り抜き） */
-    @media (min-width: 1400px) {
-      .hero-bg img {
-        object-fit: cover;
+    .hero-bg img.char-l {
+      left: 1.5%;
+    }
+    .hero-bg img.char-r {
+      right: 1.5%;
+    }
+    /* 画面が狭いほどキャラを小さくして、カードの後ろから出す */
+    @media (max-width: 1400px) {
+      .hero-bg img.char {
+        height: 88%;
+      }
+    }
+    @media (max-width: 900px) {
+      .hero-bg img.char {
+        height: 68%;
+      }
+    }
+    @media (max-width: 560px) {
+      .hero-bg img.char {
+        height: 50%;
       }
     }
     .hero-in {
