@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import worksData from '../data/works.json';
 import { getNicoVideos, nicoUrl, type NicoVideo } from '../lib/nico';
+import { getSbPages, sbUrl } from '../lib/scrapbox';
 
 const posts = (await getCollection('posts')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
@@ -49,33 +50,7 @@ const heroItems: HeroItem[] = [
   .slice(0, 30);
 
 // Scrapbox（namanamanamazun）の最近更新されたページをビルド時に取得する。
-// 取得に失敗した場合はセクションごと出さない（サイト自体は通常どおり作る）。
-type SbPage = { title: string; updated: number; image: string | null };
-let sbPages: SbPage[] = [];
-try {
-  const res = await fetch(
-    'https://scrapbox.io/api/pages/namanamanamazun?limit=30&sort=updated',
-  );
-  if (res.ok) {
-    const data = await res.json();
-    sbPages = (data.pages as SbPage[])
-      .slice()
-      .sort((a, b) => b.updated - a.updated)
-      .slice(0, 8)
-      .map((p) => ({
-        ...p,
-        // i.gyazo.com の URL は末尾の /raw が付くと画像として読めない形で返ってくることがあるため外す
-        image:
-          p.image && p.image.startsWith('https://i.gyazo.com/')
-            ? p.image.replace(/\/raw$/, '')
-            : p.image,
-      }));
-  }
-} catch {
-  sbPages = [];
-}
-const sbUrl = (title: string) =>
-  `https://scrapbox.io/namanamanamazun/${encodeURIComponent(title.replace(/ /g, '_'))}`;
+const sbPages = (await getSbPages(30)).slice(0, 8);
 const heroPages = Math.max(1, Math.ceil(heroItems.length / 3));
 const pillarCats: Cat[] = ['mad', 'plug', 'diary'];
 const byCat = (cat: Cat) =>
@@ -325,9 +300,7 @@ const madPillar: PillarItem[] = [
           )}
           <a
             class="works-more"
-            href="https://scrapbox.io/namanamanamazun/"
-            target="_blank"
-            rel="noopener"
+            href="/scrapbox/"
           >
             › もっと見る
           </a>
