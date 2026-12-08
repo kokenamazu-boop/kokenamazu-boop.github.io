@@ -36,9 +36,8 @@ collections:
       - { name: title, label: タイトル, widget: string }
       - name: date
         label: 日付
-        widget: date
-        date_format: "YYYY-MM-DD"
-        time_format: false
+        widget: datetime
+        type: date
         format: "YYYY-MM-DD"
       - { name: description, label: "説明（任意）", widget: string, required: false }
       - name: tags
