@@ -1,0 +1,50 @@
+backend:
+  name: github
+  repo: kokenamazu-boop/kokenamazu-boop.github.io
+  branch: main
+  auth_methods: [token]
+  commit_messages:
+    create: "記事を追加: {{slug}}"
+    update: "記事を更新: {{slug}}"
+    delete: "記事を削除: {{slug}}"
+    uploadMedia: "画像を追加: {{path}}"
+    deleteMedia: "画像を削除: {{path}}"
+
+site_url: https://kokenamazu-boop.github.io
+display_url: https://kokenamazu-boop.github.io
+
+media_folder: public/images/posts
+public_folder: /images/posts
+
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: posts
+    label: 記事
+    label_singular: 記事
+    folder: src/content/posts
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    identifier_field: title
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    preview_path: "posts/{{slug}}/"
+    summary: "{{title}}"
+    fields:
+      - { name: title, label: タイトル, widget: string }
+      - name: date
+        label: 日付
+        widget: date
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        format: "YYYY-MM-DD"
+      - { name: description, label: "説明（任意）", widget: string, required: false }
+      - name: tags
+        label: タグ
+        widget: select
+        multiple: true
+        required: false
+        options: ["音MAD", "プラグイン", "後記", "お知らせ"]
+      - { name: body, label: 本文, widget: markdown }
