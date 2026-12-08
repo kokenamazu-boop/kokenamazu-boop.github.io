@@ -8,12 +8,13 @@
     <style>
       :root {
         --blue: #0d4f8c;
+        --blue-mid: #2b72b5;
         --ink: #102438;
         --sub: #526a82;
         --line: #d0e0ee;
+        --pale: #e3eef8;
         --cream: #fffbf3;
         --card: #fffef8;
-        --beige: #d8ceb8;
       }
       * { box-sizing: border-box; }
       html { background: var(--cream); }
@@ -32,7 +33,7 @@
         border-bottom: 1px solid var(--line);
       }
       .bar-in {
-        max-width: 780px;
+        max-width: 800px;
         margin: 0 auto;
         padding: 10px 20px;
         display: flex;
@@ -55,10 +56,11 @@
       button:disabled { opacity: 0.45; cursor: default; }
       button.ghost { border-color: var(--line); color: var(--sub); font-weight: 400; }
       main {
-        max-width: 780px;
+        max-width: 800px;
         margin: 0 auto;
-        padding: 28px 20px 120px;
+        padding: 28px 20px 100px;
       }
+      .sheet { max-width: 760px; margin: 0 auto; }
       #token-panel {
         background: var(--card);
         border: 1px solid var(--line);
@@ -81,49 +83,51 @@
         background: #fff;
         color: var(--ink);
       }
-      #title {
-        width: 100%;
-        border: none;
-        background: transparent;
-        font: inherit;
-        font-size: 30px;
-        font-weight: 700;
-        line-height: 1.4;
-        color: var(--ink);
-        padding: 6px 0;
-        outline: none;
-      }
-      #title::placeholder { color: #b9c9d8; }
+      /* --- 記事ページと同じ並び（日付・タグ → タイトル → 本文） --- */
       .meta {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
         gap: 8px 14px;
-        padding: 10px 0 4px;
-        border-bottom: 1px solid var(--line);
-        margin-bottom: 8px;
+        margin: 0 0 14px;
       }
-      .meta label { font-size: 13px; color: var(--sub); }
       #date {
         font: inherit;
         font-size: 14px;
         border: 1px solid var(--line);
         border-radius: 6px;
-        padding: 4px 8px;
+        padding: 3px 8px;
         background: var(--card);
-        color: var(--ink);
+        color: var(--sub);
       }
       .chips { display: flex; gap: 6px; flex-wrap: wrap; }
       .chip {
         border: 1.5px solid var(--line);
         background: var(--card);
         color: var(--sub);
-        border-radius: 999px;
-        padding: 3px 13px;
-        font-size: 13px;
+        border-radius: 3px;
+        padding: 3px 12px;
+        font-size: 12px;
         font-weight: 400;
       }
       .chip.on { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 700; }
+      .chip.on[data-tag="プラグイン"] { background: var(--blue-mid); border-color: var(--blue-mid); }
+      .chip.on[data-tag="後記"] { background: #fff; border-color: var(--blue); color: var(--blue); }
+      .chip.on[data-tag="お知らせ"] { background: var(--pale); border-color: var(--pale); color: var(--blue); }
+      #title {
+        width: 100%;
+        border: none;
+        background: transparent;
+        font: inherit;
+        font-size: 34px;
+        font-weight: 900;
+        line-height: 1.4;
+        color: var(--ink);
+        padding: 0;
+        margin: 0 0 10px;
+        outline: none;
+      }
+      #title::placeholder { color: #b9c9d8; }
       #desc {
         width: 100%;
         border: none;
@@ -131,7 +135,7 @@
         font: inherit;
         font-size: 14px;
         color: var(--sub);
-        padding: 8px 0 2px;
+        padding: 2px 0 8px;
         outline: none;
       }
       #desc::placeholder { color: #b9c9d8; }
@@ -140,42 +144,90 @@
         border: none;
         background: transparent;
         font: inherit;
-        font-size: 17px;
-        line-height: 1.95;
-        color: var(--ink);
-        padding: 14px 0;
-        outline: none;
-        resize: none;
-        min-height: 46vh;
-      }
-      #body::placeholder { color: #b9c9d8; }
-      #preview {
-        display: none;
         font-size: 16.5px;
         line-height: 1.95;
-        padding: 14px 0;
-        overflow-wrap: break-word;
+        color: var(--ink);
+        padding: 10px 0;
+        outline: none;
+        resize: none;
+        min-height: 40vh;
       }
-      #preview h2 { font-size: 21px; border-left: 6px solid var(--blue); padding-left: 10px; margin: 1.6em 0 0.7em; }
-      #preview h3 { font-size: 18px; border-bottom: 2px solid #b8cde0; padding-bottom: 6px; margin: 1.5em 0 0.6em; }
-      #preview img { max-width: 100%; }
-      #preview a { color: var(--blue); }
-      #preview blockquote { border-left: 4px solid var(--blue); background: #eef3f8; margin: 1em 0; padding: 10px 16px; }
-      #preview code { background: #eef3f8; padding: 1px 6px; border-radius: 4px; font-size: 0.92em; }
-      #preview pre { background: #f1f5f9; border: 1px solid #c9d7e6; border-radius: 6px; padding: 12px 14px; overflow-x: auto; }
-      #preview pre code { background: transparent; padding: 0; }
+      #body::placeholder { color: #b9c9d8; }
       .toolbar {
         display: flex;
         align-items: center;
         gap: 10px;
-        margin-top: 6px;
+        margin-top: 4px;
       }
       #status { font-size: 13px; color: var(--sub); margin-left: auto; text-align: right; }
       #status a { color: var(--blue); }
-      .note { font-size: 12.5px; color: var(--sub); line-height: 1.8; margin-top: 34px; border-top: 1px solid var(--line); padding-top: 14px; }
+      .note { font-size: 12.5px; color: var(--sub); line-height: 1.8; margin-top: 30px; border-top: 1px solid var(--line); padding-top: 14px; }
+      /* --- 完成イメージ（記事ページのスタイルをそのまま使う） --- */
+      .preview-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 56px 0 18px;
+      }
+      .preview-head::before, .preview-head::after {
+        content: "";
+        flex: 1;
+        border-top: 1px solid var(--line);
+      }
+      .preview-head span { font-size: 13px; font-weight: 700; color: var(--sub); letter-spacing: 0.08em; }
+      .pv-meta { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+      .pv-date { color: var(--sub); font-size: 14px; }
+      .pv-chip {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        color: #fff;
+        padding: 3px 12px;
+        border-radius: 3px;
+        background: var(--blue);
+      }
+      .pv-chip.plug { background: var(--blue-mid); }
+      .pv-chip.diary { background: #fff; border: 1.5px solid var(--blue); color: var(--blue); }
+      .pv-chip.news { background: var(--pale); color: var(--blue); }
+      .pv-title { font-size: 34px; font-weight: 900; line-height: 1.4; margin: 0 0 26px; overflow-wrap: break-word; }
+      .pv-eyecatch {
+        border-radius: 5px;
+        border: 1px solid var(--line);
+        aspect-ratio: 40 / 21;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        font-size: 24px;
+        color: #fff;
+        letter-spacing: 0.08em;
+        text-align: center;
+        padding: 16px;
+        margin-bottom: 34px;
+        background: var(--blue);
+        overflow-wrap: break-word;
+      }
+      .pv-eyecatch.plug { background: var(--blue-mid); }
+      .pv-eyecatch.diary { background: var(--pale); color: var(--ink); }
+      .pv-eyecatch.news { background: var(--line); color: var(--ink); }
+      .pv-body { font-size: 16.5px; line-height: 1.95; overflow-wrap: break-word; }
+      .pv-body h2 { font-size: 24px; font-weight: 900; margin: 2em 0 0.7em; padding-left: 14px; border-left: 6px solid var(--blue); line-height: 1.5; }
+      .pv-body h3 { font-size: 19px; font-weight: 900; margin: 1.8em 0 0.6em; border-bottom: 2px solid #b8cde0; padding-bottom: 6px; }
+      .pv-body h4 { font-size: 16px; font-weight: 900; margin: 1.6em 0 0.5em; }
+      .pv-body h4::before { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--blue); margin-right: 8px; }
+      .pv-body p { margin: 0 0 1.4em; }
+      .pv-body code { background: #eef3f8; color: #08355e; padding: 2px 6px; border-radius: 3px; font-size: 0.92em; }
+      .pv-body pre { background: #f1f5f9; border: 1px solid #c9d7e6; border-radius: 4px; padding: 16px 20px; overflow-x: auto; margin: 0 0 1.4em; }
+      .pv-body pre code { background: none; color: var(--ink); padding: 0; font-size: 13.5px; line-height: 1.6; }
+      .pv-body blockquote { border-left: 4px solid var(--blue); background: #eef3f8; color: #334155; padding: 14px 18px; margin: 0 0 1.4em; }
+      .pv-body blockquote p { margin: 0; }
+      .pv-body img { max-width: 100%; }
+      .pv-body a { color: var(--blue); }
+      .pv-body ul { margin: 0 0 1.4em; padding-left: 1.4em; }
+      .pv-empty { color: #b9c9d8; }
       @media (max-width: 560px) {
-        #title { font-size: 24px; }
-        main { padding-top: 18px; }
+        #title, .pv-title { font-size: 27px; }
+        .pv-eyecatch { font-size: 19px; }
       }
     </style>
   </head>
@@ -198,24 +250,33 @@
         <p id="token-status"></p>
       </section>
 
-      <input id="title" type="text" placeholder="タイトル" autocomplete="off">
-      <div class="meta">
-        <label>日付 <input id="date" type="date"></label>
-        <div class="chips" id="chips"></div>
+      <div class="sheet">
+        <div class="meta">
+          <input id="date" type="date" aria-label="日付">
+          <div class="chips" id="chips"></div>
+        </div>
+        <input id="title" type="text" placeholder="タイトル" autocomplete="off">
+        <input id="desc" type="text" placeholder="説明（任意）" autocomplete="off">
+        <textarea id="body" placeholder="本文を書く"></textarea>
+        <div class="toolbar">
+          <button class="ghost" id="clear-btn" type="button">下書きを消す</button>
+          <span id="status"></span>
+        </div>
+        <p class="note">
+          書き方は Scrapbox と同じ感覚で大丈夫です。## で見出し、- で箇条書き、**文字** で太字になります。
+          下書きは自動でこのブラウザに保存されます。「公開する」を押すと記事がサイトに送られ、数分で反映されます。
+          すでにある記事の直しや削除は /admin/ の編集画面からできます。
+        </p>
+
+        <div class="preview-head"><span>完成イメージ</span></div>
+        <div class="pv-meta">
+          <span class="pv-date" id="pv-date"></span>
+          <span class="pv-chip" id="pv-chip">お知らせ</span>
+        </div>
+        <h1 class="pv-title" id="pv-title">タイトル</h1>
+        <div class="pv-eyecatch" id="pv-eyecatch">タイトル</div>
+        <div class="pv-body" id="pv-body"><p class="pv-empty">本文を書くと、ここに完成イメージが出ます。</p></div>
       </div>
-      <input id="desc" type="text" placeholder="説明（任意）" autocomplete="off">
-      <textarea id="body" placeholder="本文を書く"></textarea>
-      <div id="preview"></div>
-      <div class="toolbar">
-        <button class="ghost" id="preview-btn" type="button">プレビュー</button>
-        <button class="ghost" id="clear-btn" type="button">下書きを消す</button>
-        <span id="status"></span>
-      </div>
-      <p class="note">
-        書き方は Scrapbox と同じ感覚で大丈夫です。## で見出し、- で箇条書き、**文字** で太字になります。
-        下書きは自動でこのブラウザに保存されます。「公開する」を押すと記事がサイトに送られ、数分で反映されます。
-        すでにある記事の直しや削除は /admin/ の編集画面からできます。
-      </p>
     </main>
 
     <script>
@@ -243,6 +304,7 @@
           if (selectedTags.has(t.value)) { selectedTags.delete(t.value); b.classList.remove("on"); }
           else { selectedTags.add(t.value); b.classList.add("on"); }
           saveDraft();
+          updatePreview();
         });
         b.dataset.tag = t.value;
         chipsEl.appendChild(b);
@@ -283,10 +345,10 @@
           });
         } catch {}
       }
-      [titleEl, dateEl, descEl, bodyEl].forEach((el) => el.addEventListener("input", () => { saveDraft(); grow(); }));
+      [titleEl, dateEl, descEl, bodyEl].forEach((el) => el.addEventListener("input", () => { saveDraft(); grow(); updatePreview(); }));
       function grow() {
         bodyEl.style.height = "auto";
-        bodyEl.style.height = Math.max(bodyEl.scrollHeight, window.innerHeight * 0.46) + "px";
+        bodyEl.style.height = Math.max(bodyEl.scrollHeight, window.innerHeight * 0.4) + "px";
       }
 
       $("clear-btn").addEventListener("click", () => {
@@ -298,6 +360,7 @@
         chipsEl.querySelectorAll(".chip").forEach((b) => b.classList.remove("on"));
         statusEl.textContent = "下書きを消しました";
         grow();
+        updatePreview();
       });
 
       // --- token ---
@@ -328,7 +391,7 @@
         return { "Authorization": `Bearer ${getToken()}`, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
       }
 
-      // --- markdown preview (simple) ---
+      // --- markdown rendering (preview) ---
       function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
       function inline(s) {
         return esc(s)
@@ -371,20 +434,40 @@
         closeBlocks();
         return html;
       }
-      let previewOn = false;
-      $("preview-btn").addEventListener("click", () => {
-        previewOn = !previewOn;
-        if (previewOn) {
-          $("preview").innerHTML = renderMarkdown(bodyEl.value) || "<p>（本文が空です）</p>";
-          $("preview").style.display = "block";
-          bodyEl.style.display = "none";
-          $("preview-btn").textContent = "書く画面に戻る";
-        } else {
-          $("preview").style.display = "none";
-          bodyEl.style.display = "";
-          $("preview-btn").textContent = "プレビュー";
-        }
-      });
+
+      // --- live preview (mirrors the article page) ---
+      function catOf(tags) {
+        if (tags.includes("音MAD")) return ["mad", "音MAD"];
+        if (tags.includes("プラグイン")) return ["plug", "技術共有"];
+        if (tags.includes("後記")) return ["diary", "後記"];
+        return ["news", "お知らせ"];
+      }
+      function formatDate(v) {
+        if (!v) return "";
+        const [y, m, d] = v.split("-").map(Number);
+        if (!y || !m || !d) return v;
+        return `${y}年${m}月${d}日`;
+      }
+      let pvTimer = null;
+      function updatePreview() {
+        clearTimeout(pvTimer);
+        pvTimer = setTimeout(() => {
+          const tags = TAG_OPTIONS.filter((o) => selectedTags.has(o.value)).map((o) => o.value);
+          const [cat, label] = catOf(tags);
+          $("pv-date").textContent = formatDate(dateEl.value);
+          const chip = $("pv-chip");
+          chip.className = `pv-chip ${cat}`;
+          chip.textContent = label;
+          const t = titleEl.value.trim() || "タイトル";
+          $("pv-title").textContent = t;
+          const eye = $("pv-eyecatch");
+          eye.className = `pv-eyecatch ${cat}`;
+          eye.textContent = t;
+          $("pv-body").innerHTML = bodyEl.value.trim()
+            ? renderMarkdown(bodyEl.value)
+            : '<p class="pv-empty">本文を書くと、ここに完成イメージが出ます。</p>';
+        }, 250);
+      }
 
       // --- publish ---
       function slugify(title) {
@@ -430,7 +513,6 @@
             body: JSON.stringify({ message: `記事を追加: ${name}`, content: b64encode(buildFile()), branch: BRANCH }),
           });
           if (!res.ok) {
-            const data = await res.json().catch(() => ({}));
             statusEl.textContent = `送信できませんでした（${res.status}）。トークンの期限切れの場合は、接続設定で貼り直してください。`;
             btn.disabled = false;
             return;
@@ -446,6 +528,7 @@
 
       loadDraft();
       grow();
+      updatePreview();
     </script>
   </body>
 </html>
