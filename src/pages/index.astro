@@ -337,12 +337,16 @@ const madPillar: PillarItem[] = [
       height: 100%;
       width: auto;
       display: none;
+      bottom: -14px;
+      transform-origin: bottom center;
     }
     .hero-bg img.char.left {
       left: 0;
+      transform: rotate(4deg);
     }
     .hero-bg img.char.right {
       right: 0;
+      transform: rotate(-4deg);
     }
     @media (min-width: 761px) {
       .hero-bg img.single {
