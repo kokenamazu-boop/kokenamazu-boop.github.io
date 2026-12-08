@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>記事を書く | みみっちファンクラブ</title>
+    <style>
+      :root {
+        --blue: #0d4f8c;
+        --ink: #102438;
+        --sub: #526a82;
+        --line: #d0e0ee;
+        --cream: #fffbf3;
+        --card: #fffef8;
+        --beige: #d8ceb8;
+      }
+      * { box-sizing: border-box; }
+      html { background: var(--cream); }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--cream);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      header.bar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: var(--cream);
+        border-bottom: 1px solid var(--line);
+      }
+      .bar-in {
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .bar-title { font-size: 14px; font-weight: 700; color: var(--blue); margin-right: auto; }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border-radius: 999px;
+        border: 1.5px solid var(--blue);
+        background: var(--card);
+        color: var(--blue);
+        padding: 7px 18px;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      button.primary { background: var(--blue); color: #fff; }
+      button:disabled { opacity: 0.45; cursor: default; }
+      button.ghost { border-color: var(--line); color: var(--sub); font-weight: 400; }
+      main {
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 28px 20px 120px;
+      }
+      #token-panel {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 18px 20px;
+        margin-bottom: 28px;
+        font-size: 14px;
+        line-height: 1.8;
+      }
+      #token-panel h2 { font-size: 15px; margin: 0 0 6px; color: var(--blue); }
+      #token-panel p { margin: 0 0 10px; color: var(--sub); }
+      #token-panel .row { display: flex; gap: 8px; flex-wrap: wrap; }
+      #token-input {
+        flex: 1;
+        min-width: 220px;
+        font: inherit;
+        padding: 8px 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fff;
+        color: var(--ink);
+      }
+      #title {
+        width: 100%;
+        border: none;
+        background: transparent;
+        font: inherit;
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1.4;
+        color: var(--ink);
+        padding: 6px 0;
+        outline: none;
+      }
+      #title::placeholder { color: #b9c9d8; }
+      .meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        padding: 10px 0 4px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 8px;
+      }
+      .meta label { font-size: 13px; color: var(--sub); }
+      #date {
+        font: inherit;
+        font-size: 14px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 4px 8px;
+        background: var(--card);
+        color: var(--ink);
+      }
+      .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+      .chip {
+        border: 1.5px solid var(--line);
+        background: var(--card);
+        color: var(--sub);
+        border-radius: 999px;
+        padding: 3px 13px;
+        font-size: 13px;
+        font-weight: 400;
+      }
+      .chip.on { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 700; }
+      #desc {
+        width: 100%;
+        border: none;
+        background: transparent;
+        font: inherit;
+        font-size: 14px;
+        color: var(--sub);
+        padding: 8px 0 2px;
+        outline: none;
+      }
+      #desc::placeholder { color: #b9c9d8; }
+      #body {
+        width: 100%;
+        border: none;
+        background: transparent;
+        font: inherit;
+        font-size: 17px;
+        line-height: 1.95;
+        color: var(--ink);
+        padding: 14px 0;
+        outline: none;
+        resize: none;
+        min-height: 46vh;
+      }
+      #body::placeholder { color: #b9c9d8; }
+      #preview {
+        display: none;
+        font-size: 16.5px;
+        line-height: 1.95;
+        padding: 14px 0;
+        overflow-wrap: break-word;
+      }
+      #preview h2 { font-size: 21px; border-left: 6px solid var(--blue); padding-left: 10px; margin: 1.6em 0 0.7em; }
+      #preview h3 { font-size: 18px; border-bottom: 2px solid #b8cde0; padding-bottom: 6px; margin: 1.5em 0 0.6em; }
+      #preview img { max-width: 100%; }
+      #preview a { color: var(--blue); }
+      #preview blockquote { border-left: 4px solid var(--blue); background: #eef3f8; margin: 1em 0; padding: 10px 16px; }
+      #preview code { background: #eef3f8; padding: 1px 6px; border-radius: 4px; font-size: 0.92em; }
+      #preview pre { background: #f1f5f9; border: 1px solid #c9d7e6; border-radius: 6px; padding: 12px 14px; overflow-x: auto; }
+      #preview pre code { background: transparent; padding: 0; }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 6px;
+      }
+      #status { font-size: 13px; color: var(--sub); margin-left: auto; text-align: right; }
+      #status a { color: var(--blue); }
+      .note { font-size: 12.5px; color: var(--sub); line-height: 1.8; margin-top: 34px; border-top: 1px solid var(--line); padding-top: 14px; }
+      @media (max-width: 560px) {
+        #title { font-size: 24px; }
+        main { padding-top: 18px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="bar">
+      <div class="bar-in">
+        <span class="bar-title">記事を書く</span>
+        <button class="ghost" id="token-open" type="button">接続設定</button>
+        <button class="primary" id="publish" type="button">公開する</button>
+      </div>
+    </header>
+    <main>
+      <section id="token-panel" hidden>
+        <h2>接続設定（最初に1回だけ）</h2>
+        <p>編集画面で使ったのと同じ GitHub トークンを貼ってください。このブラウザの中にだけ保存されます。</p>
+        <div class="row">
+          <input id="token-input" type="password" placeholder="github_pat_..." autocomplete="off">
+          <button id="token-save" type="button">保存する</button>
+        </div>
+        <p id="token-status"></p>
+      </section>
+
+      <input id="title" type="text" placeholder="タイトル" autocomplete="off">
+      <div class="meta">
+        <label>日付 <input id="date" type="date"></label>
+        <div class="chips" id="chips"></div>
+      </div>
+      <input id="desc" type="text" placeholder="説明（任意）" autocomplete="off">
+      <textarea id="body" placeholder="本文を書く"></textarea>
+      <div id="preview"></div>
+      <div class="toolbar">
+        <button class="ghost" id="preview-btn" type="button">プレビュー</button>
+        <button class="ghost" id="clear-btn" type="button">下書きを消す</button>
+        <span id="status"></span>
+      </div>
+      <p class="note">
+        書き方は Scrapbox と同じ感覚で大丈夫です。## で見出し、- で箇条書き、**文字** で太字になります。
+        下書きは自動でこのブラウザに保存されます。「公開する」を押すと記事がサイトに送られ、数分で反映されます。
+        すでにある記事の直しや削除は /admin/ の編集画面からできます。
+      </p>
+    </main>
+
+    <script>
+      const REPO = "kokenamazu-boop/kokenamazu-boop.github.io";
+      const BRANCH = "main";
+      const POSTS_DIR = "src/content/posts";
+      const SITE = "https://kokenamazu-boop.github.io";
+      const TAG_OPTIONS = ["音MAD", "プラグイン", "後記", "お知らせ"];
+      const TOKEN_KEY = "mcw-token";
+      const DRAFT_KEY = "mcw-draft";
+
+      const $ = (id) => document.getElementById(id);
+      const titleEl = $("title"), dateEl = $("date"), descEl = $("desc"), bodyEl = $("body");
+      const statusEl = $("status");
+      const selectedTags = new Set();
+
+      // --- tags chips ---
+      const chipsEl = $("chips");
+      TAG_OPTIONS.forEach((t) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.textContent = t;
+        b.addEventListener("click", () => {
+          if (selectedTags.has(t)) { selectedTags.delete(t); b.classList.remove("on"); }
+          else { selectedTags.add(t); b.classList.add("on"); }
+          saveDraft();
+        });
+        b.dataset.tag = t;
+        chipsEl.appendChild(b);
+      });
+
+      // --- date default: today ---
+      function todayStr() {
+        const d = new Date();
+        const p = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+      }
+      dateEl.value = todayStr();
+
+      // --- draft autosave ---
+      let saveTimer = null;
+      function saveDraft() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          const draft = { title: titleEl.value, date: dateEl.value, desc: descEl.value, body: bodyEl.value, tags: [...selectedTags] };
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+          statusEl.textContent = "下書きを保存しました";
+        }, 500);
+      }
+      function loadDraft() {
+        try {
+          const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+          if (!d) return;
+          titleEl.value = d.title || "";
+          if (d.date) dateEl.value = d.date;
+          descEl.value = d.desc || "";
+          bodyEl.value = d.body || "";
+          (d.tags || []).forEach((t) => {
+            if (TAG_OPTIONS.includes(t)) {
+              selectedTags.add(t);
+              const b = chipsEl.querySelector(`[data-tag="${t}"]`);
+              if (b) b.classList.add("on");
+            }
+          });
+        } catch {}
+      }
+      [titleEl, dateEl, descEl, bodyEl].forEach((el) => el.addEventListener("input", () => { saveDraft(); grow(); }));
+      function grow() {
+        bodyEl.style.height = "auto";
+        bodyEl.style.height = Math.max(bodyEl.scrollHeight, window.innerHeight * 0.46) + "px";
+      }
+
+      $("clear-btn").addEventListener("click", () => {
+        if (!confirm("下書きを消して、まっさらにしますか？")) return;
+        localStorage.removeItem(DRAFT_KEY);
+        titleEl.value = ""; descEl.value = ""; bodyEl.value = "";
+        dateEl.value = todayStr();
+        selectedTags.clear();
+        chipsEl.querySelectorAll(".chip").forEach((b) => b.classList.remove("on"));
+        statusEl.textContent = "下書きを消しました";
+        grow();
+      });
+
+      // --- token ---
+      function getToken() { return localStorage.getItem(TOKEN_KEY) || ""; }
+      function showTokenPanel(show) { $("token-panel").hidden = !show; }
+      if (!getToken()) showTokenPanel(true);
+      $("token-open").addEventListener("click", () => showTokenPanel($("token-panel").hidden));
+      $("token-save").addEventListener("click", async () => {
+        const v = $("token-input").value.trim();
+        if (!v) { $("token-status").textContent = "トークンが入力されていません。"; return; }
+        localStorage.setItem(TOKEN_KEY, v);
+        $("token-status").textContent = "保存しました。";
+        const ok = await checkToken();
+        if (ok) { showTokenPanel(false); statusEl.textContent = "接続できています"; }
+      });
+      async function checkToken() {
+        try {
+          const res = await fetch(`https://api.github.com/repos/${REPO}`, { headers: ghHeaders() });
+          if (res.ok) return true;
+          $("token-status").textContent = "そのトークンでは接続できませんでした。";
+          return false;
+        } catch {
+          $("token-status").textContent = "接続の確認に失敗しました。";
+          return false;
+        }
+      }
+      function ghHeaders() {
+        return { "Authorization": `Bearer ${getToken()}`, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+      }
+
+      // --- markdown preview (simple) ---
+      function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+      function inline(s) {
+        return esc(s)
+          .replace(/`([^`]+)`/g, "<code>$1</code>")
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+          .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img alt="$1" src="$2">')
+          .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+      }
+      function renderMarkdown(md) {
+        const lines = md.split("\n");
+        let html = "", inCode = false, codeBuf = [], inList = false, inQuote = false;
+        const closeBlocks = () => {
+          if (inList) { html += "</ul>"; inList = false; }
+          if (inQuote) { html += "</blockquote>"; inQuote = false; }
+        };
+        for (const line of lines) {
+          if (line.startsWith("```")) {
+            if (inCode) { html += `<pre><code>${esc(codeBuf.join("\n"))}</code></pre>`; inCode = false; codeBuf = []; }
+            else { closeBlocks(); inCode = true; }
+            continue;
+          }
+          if (inCode) { codeBuf.push(line); continue; }
+          if (/^#{4}\s/.test(line)) { closeBlocks(); html += `<h4>${inline(line.replace(/^#{4}\s/, ""))}</h4>`; continue; }
+          if (/^#{3}\s/.test(line)) { closeBlocks(); html += `<h3>${inline(line.replace(/^#{3}\s/, ""))}</h3>`; continue; }
+          if (/^#{2}\s/.test(line)) { closeBlocks(); html += `<h2>${inline(line.replace(/^#{2}\s/, ""))}</h2>`; continue; }
+          if (/^#\s/.test(line)) { closeBlocks(); html += `<h2>${inline(line.replace(/^#\s/, ""))}</h2>`; continue; }
+          if (/^>\s?/.test(line)) {
+            if (!inQuote) { closeBlocks(); html += "<blockquote>"; inQuote = true; }
+            html += `<p>${inline(line.replace(/^>\s?/, ""))}</p>`; continue;
+          }
+          if (/^\s*-\s+/.test(line)) {
+            if (!inList) { closeBlocks(); html += "<ul>"; inList = true; }
+            html += `<li>${inline(line.replace(/^\s*-\s+/, ""))}</li>`; continue;
+          }
+          if (line.trim() === "") { closeBlocks(); continue; }
+          closeBlocks();
+          html += `<p>${inline(line)}</p>`;
+        }
+        if (inCode) html += `<pre><code>${esc(codeBuf.join("\n"))}</code></pre>`;
+        closeBlocks();
+        return html;
+      }
+      let previewOn = false;
+      $("preview-btn").addEventListener("click", () => {
+        previewOn = !previewOn;
+        if (previewOn) {
+          $("preview").innerHTML = renderMarkdown(bodyEl.value) || "<p>（本文が空です）</p>";
+          $("preview").style.display = "block";
+          bodyEl.style.display = "none";
+          $("preview-btn").textContent = "書く画面に戻る";
+        } else {
+          $("preview").style.display = "none";
+          bodyEl.style.display = "";
+          $("preview-btn").textContent = "プレビュー";
+        }
+      });
+
+      // --- publish ---
+      function slugify(title) {
+        let s = title.trim().replace(/\s+/g, "-").replace(/[\\/:*?"<>|#%{}()[\]!@$^&+=~`,;]/g, "");
+        s = s.replace(/-+/g, "-").replace(/^-|-$/g, "");
+        if (s.length > 40) s = s.slice(0, 40);
+        return s || "post";
+      }
+      function b64encode(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        return btoa(bin);
+      }
+      function buildFile() {
+        const fm = ["---", `title: ${JSON.stringify(titleEl.value.trim())}`, `date: ${dateEl.value}`];
+        if (descEl.value.trim()) fm.push(`description: ${JSON.stringify(descEl.value.trim())}`);
+        const tags = TAG_OPTIONS.filter((t) => selectedTags.has(t));
+        fm.push(`tags: [${tags.map((t) => JSON.stringify(t)).join(", ")}]`);
+        fm.push("---", "");
+        return fm.join("\n") + bodyEl.value.trim() + "\n";
+      }
+      $("publish").addEventListener("click", async () => {
+        const btn = $("publish");
+        if (!getToken()) { showTokenPanel(true); statusEl.textContent = "先に接続設定でトークンを保存してください"; return; }
+        if (!titleEl.value.trim()) { statusEl.textContent = "タイトルを入れてください"; titleEl.focus(); return; }
+        if (!bodyEl.value.trim()) { statusEl.textContent = "本文を書いてください"; bodyEl.focus(); return; }
+        if (!dateEl.value) { statusEl.textContent = "日付を選んでください"; return; }
+        const name = `${dateEl.value}-${slugify(titleEl.value)}.md`;
+        const path = `${POSTS_DIR}/${name}`;
+        btn.disabled = true;
+        statusEl.textContent = "送信しています…";
+        try {
+          const head = await fetch(`https://api.github.com/repos/${REPO}/contents/${encodeURIComponent(path)}?ref=${BRANCH}`, { headers: ghHeaders() });
+          if (head.ok) {
+            statusEl.textContent = "同じ名前の記事がすでにあります。タイトルを少し変えてください。";
+            btn.disabled = false;
+            return;
+          }
+          const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${encodeURIComponent(path)}`, {
+            method: "PUT",
+            headers: { ...ghHeaders(), "Content-Type": "application/json" },
+            body: JSON.stringify({ message: `記事を追加: ${name}`, content: b64encode(buildFile()), branch: BRANCH }),
+          });
+          if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            statusEl.textContent = `送信できませんでした（${res.status}）。トークンの期限切れの場合は、接続設定で貼り直してください。`;
+            btn.disabled = false;
+            return;
+          }
+          localStorage.removeItem(DRAFT_KEY);
+          const url = `${SITE}/posts/${name.replace(/\.md$/, "")}/`;
+          statusEl.innerHTML = `公開しました。数分でサイトに反映されます。<br><a href="${url}" target="_blank" rel="noopener">記事ページ（反映後に開けます）</a>`;
+        } catch {
+          statusEl.textContent = "送信に失敗しました。接続を確認してください。";
+        }
+        btn.disabled = false;
+      });
+
+      loadDraft();
+      grow();
+    </script>
+  </body>
+</html>
