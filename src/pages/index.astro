@@ -91,7 +91,9 @@ const madPillar: PillarItem[] = [
     heroItems.length > 0 && (
       <section class="hero">
         <div class="hero-bg" aria-hidden="true">
-          <img src="/images/hero-art.png?v=2" alt="" />
+          <img class="single" src="/images/hero-art.png?v=2" alt="" />
+          <img class="char left" src="/images/hero-side-left.png" alt="" />
+          <img class="char right" src="/images/hero-side-right.png" alt="" />
                 </div>
         <div class="wrap hero-in">
           <div class="carousel">
@@ -320,14 +322,35 @@ const madPillar: PillarItem[] = [
     }
     .hero-bg img {
       position: absolute;
+      bottom: 0;
+      display: block;
+    }
+    .hero-bg img.single {
       left: 0;
       right: 0;
-      bottom: 0;
       width: 100%;
       height: 100%;
       object-fit: contain;
       object-position: bottom center;
-      display: block;
+    }
+    .hero-bg img.char {
+      height: 100%;
+      width: auto;
+      display: none;
+    }
+    .hero-bg img.char.left {
+      left: 0;
+    }
+    .hero-bg img.char.right {
+      right: 0;
+    }
+    @media (min-width: 761px) {
+      .hero-bg img.single {
+        display: none;
+      }
+      .hero-bg img.char {
+        display: block;
+      }
     }
     .hero-in {
       position: relative;
