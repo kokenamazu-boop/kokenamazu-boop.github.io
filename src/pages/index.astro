@@ -103,6 +103,7 @@ const madPillar: PillarItem[] = [
                 item.kind === 'post' ? (
                   <article class="fcard">
                     <a class={`fthumb ${catOf(item.post.data.tags)}`} href={`/posts/${item.post.id}/`}>
+                      <span class={`fbadge b-${catOf(item.post.data.tags)}`}>{catLabel[catOf(item.post.data.tags)]}</span>
                       <span>{item.post.data.title}</span>
                     </a>
                     <a class="bar" href={`/posts/${item.post.id}/`}>{item.post.data.title}</a>
@@ -110,6 +111,7 @@ const madPillar: PillarItem[] = [
                 ) : (
                   <article class="fcard">
                     <a class="fthumb video" href={nicoUrl(item.video.id)} target="_blank" rel="noopener">
+                      <span class="fbadge b-mad">音MAD</span>
                       <img src={item.video.thumb} alt={item.video.title} />
                     </a>
                     <a class="bar" href={nicoUrl(item.video.id)} target="_blank" rel="noopener">{item.video.title}</a>
@@ -368,8 +370,9 @@ const madPillar: PillarItem[] = [
     .fcard {
       flex: 0 0 calc((100% - 40px) / 3);
       max-width: 420px;
-      background: #fff;
-      border: 1px solid var(--line);
+      background: var(--card);
+      border: 1px solid var(--blue);
+      box-shadow: 6px 6px 0 #d8ceb8;
       border-radius: 5px;
       overflow: hidden;
       scroll-snap-align: start;
@@ -380,6 +383,7 @@ const madPillar: PillarItem[] = [
       }
     }
     .fthumb {
+      position: relative;
       aspect-ratio: 16 / 9;
       display: flex;
       align-items: center;
@@ -416,6 +420,35 @@ const madPillar: PillarItem[] = [
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+    .fbadge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      height: 21px;
+      line-height: 21px;
+      padding: 0 8px;
+      border-radius: 3px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .fbadge.b-mad {
+      background: var(--blue);
+      color: #fff;
+    }
+    .fbadge.b-plug {
+      background: var(--blue-mid);
+      color: #fff;
+    }
+    .fbadge.b-diary {
+      background: var(--card);
+      border: 1.5px solid var(--blue);
+      color: var(--blue);
+    }
+    .fbadge.b-news {
+      background: #e3eef8;
+      color: var(--blue);
     }
     .fcard .bar {
       display: block;
