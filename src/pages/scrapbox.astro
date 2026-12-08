@@ -18,7 +18,7 @@ const formatDate = (d: Date) => {
 <BaseLayout title="Scrapbox">
   <section class="section">
     <div class="wrap">
-      <h2 class="sec">Scrapbox</h2>
+      <div class="page-head"><h2>Scrapbox</h2><span class="ph-line"></span></div>
       {
         pages.length > 0 ? (
           <div class="grid">
@@ -57,22 +57,22 @@ const formatDate = (d: Date) => {
     .section {
       padding: 48px 0;
     }
-    h2.sec {
-      font-size: 26px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin: 0 0 26px;
-      justify-content: center;
+    .page-head {
       text-align: center;
+      margin: 0 0 26px;
     }
-    h2.sec::before,
-    h2.sec::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--line);
+    .page-head h2 {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--ink);
+      margin: 0;
+    }
+    .page-head .ph-line {
+      display: block;
+      width: 48px;
+      height: 2px;
+      background: var(--blue);
+      margin: 10px auto 0;
     }
     .grid {
       display: grid;
