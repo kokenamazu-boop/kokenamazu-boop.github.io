@@ -239,6 +239,40 @@
       .post-item:hover { background: #f2f7fb; }
       .post-item .pdate { color: var(--sub); font-size: 12.5px; margin-right: 10px; }
       #list-status { color: var(--sub); font-size: 13px; margin: 8px 0 0; }
+      /* --- 選択時に出る装飾バー（note式） --- */
+      #fmtbar {
+        position: fixed;
+        z-index: 50;
+        display: none;
+        align-items: center;
+        background: var(--blue);
+        border-radius: 8px;
+        padding: 4px;
+        gap: 2px;
+        box-shadow: 0 4px 14px rgba(16, 36, 56, 0.28);
+      }
+      #fmtbar.show { display: flex; }
+      #fmtbar button {
+        border: none;
+        background: transparent;
+        color: #fff;
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 5px 9px;
+        border-radius: 5px;
+      }
+      #fmtbar button:hover { background: rgba(255, 255, 255, 0.18); }
+      #fmtbar .sep { width: 1px; align-self: stretch; background: rgba(255, 255, 255, 0.3); margin: 4px 2px; }
+      #fmtbar input {
+        font: inherit;
+        font-size: 13px;
+        border: none;
+        border-radius: 5px;
+        padding: 5px 8px;
+        width: 230px;
+        color: var(--ink);
+        outline: none;
+      }
       @media (max-width: 560px) {
         #title { font-size: 27px; }
       }
@@ -279,12 +313,26 @@
         <input id="title" type="text" placeholder="タイトル" autocomplete="off">
         <input id="desc" type="text" placeholder="説明（任意）" autocomplete="off">
         <div id="editor" aria-label="本文"></div>
+        <div id="fmtbar" role="toolbar">
+          <button type="button" data-act="bold">太字</button>
+          <button type="button" data-act="strike">取消線</button>
+          <button type="button" data-act="code">コード</button>
+          <button type="button" data-act="link">リンク</button>
+          <span class="sep"></span>
+          <button type="button" data-act="h2">大見出し</button>
+          <button type="button" data-act="h3">小見出し</button>
+          <button type="button" data-act="quote">引用</button>
+          <button type="button" data-act="list">箇条書き</button>
+          <input id="link-url" type="url" placeholder="https://..." hidden>
+          <button type="button" data-act="link-ok" hidden>付ける</button>
+        </div>
         <div class="toolbar">
           <button class="ghost" id="clear-btn" type="button">下書きを消す</button>
           <span id="status"></span>
         </div>
         <p class="note">
           本文は Scrapbox と同じで、打った行がその場で姿を変えます。## で見出し、- で箇条書き、**文字** で太字、&gt; で引用です。
+          文字を選ぶと装飾バーが出ます。ショートカットは、太字 Ctrl+B／リンク Ctrl+K／取消線 Ctrl+Shift+X、選択して [ や * のキーでも装飾できます。
           下書きは自動でこのブラウザに保存されます。「公開する」を押すと記事がサイトに送られ、数分で反映されます。
           過去の記事は上の「過去の記事」から開いて直せます。記事の削除は /admin/ の編集画面からできます。
         </p>
@@ -368,6 +416,8 @@
         s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img alt="$1" src="$2">');
         // 太字
         s = s.replace(/\*\*([^*]+)\*\*/g, '<span class="mk">**</span><strong>$1</strong><span class="mk">**</span>');
+        // 取り消し線
+        s = s.replace(/~~([^~]+)~~/g, '<span class="mk">~~</span><del>$1</del><span class="mk">~~</span>');
         // インラインコード
         s = s.replace(/`([^`]+)`/g, '<span class="mk">`</span><code>$1</code><span class="mk">`</span>');
         // リンク
@@ -452,6 +502,23 @@
       });
       editor.addEventListener("keydown", (e) => {
         if (!currentLine) return;
+        // --- 装飾ショートカット（note式＋Scrapbox式） ---
+        const mod = e.ctrlKey || e.metaKey;
+        if (mod && e.key.toLowerCase() === "b") { e.preventDefault(); wrapSelection("**", "**"); return; }
+        if (mod && e.key.toLowerCase() === "k") { e.preventDefault(); startLink(); return; }
+        if (mod && e.shiftKey && e.key.toLowerCase() === "x") { e.preventDefault(); wrapSelection("~~", "~~"); return; }
+        if (e.ctrlKey && e.altKey && e.key === "2") { e.preventDefault(); setLinePrefix("h2"); return; }
+        if (e.ctrlKey && e.altKey && e.key === "3") { e.preventDefault(); setLinePrefix("h3"); return; }
+        if (e.ctrlKey && e.altKey && e.key === "0") { e.preventDefault(); setLinePrefix(""); return; }
+        if (!mod && !e.altKey && (e.key === "[" || e.key === "*")) {
+          const s = selOffsets();
+          if (s && !s.collapsed) {
+            e.preventDefault();
+            if (e.key === "[") startLink();
+            else wrapSelection("**", "**");
+            return;
+          }
+        }
         const raw = currentLine.textContent.replace(/​/g, "");
         const off = caretOffset();
         if (e.key === "Enter") {
@@ -513,8 +580,135 @@
         refreshKinds();
         saveDraft();
       });
+      /* ================= 選択範囲の装飾（note式バー＋Scrapbox式キー） ================= */
+      const fmtbar = $("fmtbar");
+      const linkInput = $("link-url");
+      let linkMode = false;
+      let savedSel = null; // {a, b} リンク入力中に選択範囲を保持
+
+      function selOffsets() {
+        if (!currentLine) return null;
+        const sel = window.getSelection();
+        if (!sel.rangeCount) return null;
+        const r = sel.getRangeAt(0);
+        if (!currentLine.contains(r.startContainer) || !currentLine.contains(r.endContainer)) return null;
+        const a = Math.min(r.startOffset, r.endOffset);
+        const b = Math.max(r.startOffset, r.endOffset);
+        return { a, b, collapsed: r.collapsed };
+      }
+      function selectRange(a, b) {
+        if (!currentLine || !currentLine.firstChild) return;
+        const sel = window.getSelection();
+        const range = document.createRange();
+        const node = currentLine.firstChild;
+        range.setStart(node, Math.min(a, node.textContent.length));
+        range.setEnd(node, Math.min(b, node.textContent.length));
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      function syncRaw() {
+        if (!currentLine) return;
+        currentLine.dataset.raw = currentLine.textContent.replace(/​/g, "");
+        refreshKinds();
+        saveDraft();
+      }
+      function wrapSelection(open, close) {
+        const s = selOffsets();
+        if (!s || s.collapsed || !currentLine) return;
+        const raw = currentLine.textContent.replace(/​/g, "");
+        const inner = raw.slice(s.a, s.b);
+        currentLine.textContent = raw.slice(0, s.a) + open + inner + close + raw.slice(s.b);
+        syncRaw();
+        selectRange(s.a + open.length, s.a + open.length + inner.length);
+        updateFmtbar();
+      }
+      function setLinePrefix(kind) {
+        if (!currentLine) return;
+        const off = caretOffset();
+        let raw = currentLine.textContent.replace(/​/g, "");
+        const m = raw.match(/^(#{1,4}\s|>\s?|\s*-\s+)/);
+        const cur = m ? m[1] : "";
+        const want = kind === "h2" ? "## " : kind === "h3" ? "### " : kind === "quote" ? "> " : kind === "list" ? "- " : "";
+        const next = (cur === want) ? "" : want;
+        raw = next + raw.slice(cur.length);
+        currentLine.textContent = raw;
+        syncRaw();
+        placeCaret(currentLine, Math.max(0, off + (next.length - cur.length)));
+      }
+      function startLink() {
+        const s = selOffsets();
+        if (!s || s.collapsed) return;
+        savedSel = s;
+        linkMode = true;
+        fmtbar.querySelectorAll("button[data-act]:not([data-act='link-ok'])").forEach((b) => { b.hidden = true; });
+        fmtbar.querySelectorAll(".sep").forEach((x) => { x.hidden = true; });
+        linkInput.hidden = false;
+        fmtbar.querySelector("[data-act='link-ok']").hidden = false;
+        linkInput.value = "";
+        showFmtbar();
+        linkInput.focus();
+      }
+      function endLink() {
+        linkMode = false;
+        savedSel = null;
+        linkInput.hidden = true;
+        fmtbar.querySelector("[data-act='link-ok']").hidden = true;
+        fmtbar.querySelectorAll("button[data-act]").forEach((b) => { if (b.dataset.act !== "link-ok") b.hidden = false; });
+        fmtbar.querySelectorAll(".sep").forEach((x) => { x.hidden = false; });
+      }
+      function applyLink() {
+        const url = linkInput.value.trim();
+        if (!url || !savedSel || !currentLine) { endLink(); updateFmtbar(); return; }
+        const raw = currentLine.textContent.replace(/​/g, "");
+        const inner = raw.slice(savedSel.a, savedSel.b);
+        currentLine.textContent = raw.slice(0, savedSel.a) + `[${inner}](${url})` + raw.slice(savedSel.b);
+        syncRaw();
+        const pos = savedSel.a + inner.length + url.length + 4;
+        endLink();
+        if (currentLine) { currentLine.focus(); placeCaret(currentLine, pos); }
+        hideFmtbar();
+      }
+      function showFmtbar() {
+        if (!currentLine) return;
+        const sel = window.getSelection();
+        if (!sel.rangeCount) return;
+        const rect = sel.getRangeAt(0).getBoundingClientRect();
+        fmtbar.classList.add("show");
+        const w = fmtbar.offsetWidth, h = fmtbar.offsetHeight;
+        let left = rect.left + rect.width / 2 - w / 2;
+        left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
+        let top = rect.top - h - 8;
+        if (top < 64) top = rect.bottom + 8;
+        fmtbar.style.left = left + "px";
+        fmtbar.style.top = top + "px";
+      }
+      function hideFmtbar() { fmtbar.classList.remove("show"); }
+      function updateFmtbar() {
+        if (linkMode) return;
+        const s = selOffsets();
+        if (s && !s.collapsed) showFmtbar();
+        else hideFmtbar();
+      }
+      document.addEventListener("selectionchange", () => { if (!linkMode) updateFmtbar(); });
+      fmtbar.addEventListener("mousedown", (e) => { e.preventDefault(); e.stopPropagation(); });
+      fmtbar.querySelectorAll("button[data-act]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const act = b.dataset.act;
+          if (act === "bold") wrapSelection("**", "**");
+          else if (act === "strike") wrapSelection("~~", "~~");
+          else if (act === "code") wrapSelection("`", "`");
+          else if (act === "link") startLink();
+          else if (act === "link-ok") applyLink();
+          else if (act === "h2" || act === "h3" || act === "quote" || act === "list") { setLinePrefix(act); updateFmtbar(); }
+        });
+      });
+      linkInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); applyLink(); }
+        if (e.key === "Escape") { endLink(); if (currentLine) currentLine.focus(); hideFmtbar(); }
+      });
+
       document.addEventListener("mousedown", (e) => {
-        if (currentLine && !editor.contains(e.target)) {
+        if (currentLine && !editor.contains(e.target) && !fmtbar.contains(e.target)) {
           currentLine.dataset.raw = currentLine.textContent.replace(/​/g, "");
           renderLine(currentLine);
           currentLine = null;
