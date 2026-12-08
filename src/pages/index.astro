@@ -50,7 +50,42 @@ const heroItems: HeroItem[] = [
   .slice(0, 30);
 
 // Scrapbox（namanamanamazun）の最近更新されたページをビルド時に取得する。
-const sbPages = (await getSbPages(30)).slice(0, 8);
+const sbFetched = await getSbPages(30);
+const sbPages = sbFetched.slice(0, 8);
+
+// 流れる帯（オモコロのバナー帯が手本）：記事・作品・Scrapbox を日付順に混ぜて流す。画像だけのカード
+type StripItem = {
+  title: string;
+  date: Date;
+  href: string;
+  external: boolean;
+  thumb?: string | null;
+};
+const stripItems: StripItem[] = [
+  ...posts.map((p) => ({
+    title: p.data.title,
+    date: p.data.date,
+    href: `/posts/${p.id}/`,
+    external: false,
+    thumb: null,
+  })),
+  ...nicoVideos.map((v) => ({
+    title: v.title,
+    date: v.date,
+    href: nicoUrl(v.id),
+    external: true,
+    thumb: v.thumb,
+  })),
+  ...sbFetched.map((p) => ({
+    title: p.title,
+    date: new Date(p.updated * 1000),
+    href: sbUrl(p.title),
+    external: true,
+    thumb: p.image,
+  })),
+]
+  .sort((a, b) => b.date.getTime() - a.date.getTime())
+  .slice(0, 24);
 const heroPages = Math.max(1, Math.ceil(heroItems.length / 3));
 const pillarCats: Cat[] = ['mad', 'plug', 'diary'];
 const byCat = (cat: Cat) =>
@@ -137,8 +172,41 @@ const madPillar: PillarItem[] = [
     )
   }
 
+
+    {
+    stripItems.length > 0 && (
+      <section class="strip" aria-label="まとめて新着">
+        <div
+          class="strip-track"
+          style={`animation-duration: ${Math.round(stripItems.length * 4.5)}s`}
+        >
+          {[0, 1].map((copy) => (
+            <div class="strip-set" aria-hidden={copy === 1 ? 'true' : undefined}>
+              {stripItems.map((it) => (
+                <a
+                  class="st-card"
+                  href={it.href}
+                  target={it.external ? '_blank' : undefined}
+                  rel={it.external ? 'noopener' : undefined}
+                  title={it.title}
+                  tabindex={copy === 1 ? -1 : undefined}
+                >
+                  {it.thumb ? (
+                    <img src={it.thumb} alt="" loading="lazy" />
+                  ) : (
+                    <span class="st-typo">{it.title}</span>
+                  )}
+                </a>
+              ))}
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
   {posts.length > 0 && (
-    <section class="section" id="posts">
+
+  <section class="section" id="posts">
       <div class="wrap">
         <h2 class="sec">新着記事</h2>
         <div class="grid">
@@ -354,6 +422,66 @@ const madPillar: PillarItem[] = [
       }
       .hero-bg img.char {
         display: block;
+      }
+    }
+    .strip {
+      background: #0d4f8c;
+      padding: 14px 0;
+      overflow: hidden;
+    }
+    .strip-track {
+      display: flex;
+      width: max-content;
+      animation-name: stflow;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+    .strip:hover .strip-track {
+      animation-play-state: paused;
+    }
+    @keyframes stflow {
+      to {
+        transform: translateX(-50%);
+      }
+    }
+    .strip-set {
+      display: flex;
+      gap: 14px;
+      padding-right: 14px;
+    }
+    .st-card {
+      flex: none;
+      width: 236px;
+      height: 133px;
+      background: #e3eef8;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+    .st-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .st-typo {
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.5;
+      text-align: center;
+      padding: 10px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .strip-track {
+        animation: none;
       }
     }
     .hero-in {
