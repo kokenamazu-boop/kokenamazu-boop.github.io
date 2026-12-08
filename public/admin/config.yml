@@ -45,5 +45,9 @@ collections:
         widget: select
         multiple: true
         required: false
-        options: ["音MAD", "プラグイン", "後記", "お知らせ"]
+        options:
+          - { label: "音MAD", value: "音MAD" }
+          - { label: "技術共有", value: "プラグイン" }
+          - { label: "後記", value: "後記" }
+          - { label: "お知らせ", value: "お知らせ" }
       - { name: body, label: 本文, widget: markdown }
