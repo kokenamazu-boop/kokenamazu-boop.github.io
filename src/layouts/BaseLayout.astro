@@ -66,37 +66,25 @@ const siteName = 'みみっちファンクラブ';
         padding: 0 24px;
       }
 
-      /* ヘッダー：中央対称、二重線で締める */
+      /* ヘッダー：フッターと同じ真っ青な帯、ロゴ画像を中央に */
       header.site-header {
-        border-bottom: 3px solid var(--blue);
-        position: relative;
-      }
-      header.site-header::after {
-        content: '';
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: -7px;
-        height: 1px;
         background: var(--blue);
       }
       header.site-header .wrap {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 10px;
-        padding-top: 20px;
-        padding-bottom: 16px;
+        padding-top: 14px;
+        padding-bottom: 14px;
       }
-      .site-name {
-        font-size: 30px;
-        font-weight: 900;
-        letter-spacing: 0.04em;
-        line-height: 1.15;
+      .site-logo {
+        display: block;
+        line-height: 0;
       }
-      .site-name a {
-        color: var(--ink);
-        text-decoration: none;
+      .site-logo img {
+        height: 76px;
+        width: auto;
+        display: block;
       }
 
 
@@ -132,9 +120,9 @@ const siteName = 'みみっちファンクラブ';
   <body>
     <header class="site-header">
       <div class="wrap">
-        <div class="site-name">
-          <a href="/">{siteName}</a>
-        </div>
+        <a class="site-logo" href="/">
+          <img src="/images/logo.png" alt={siteName} />
+        </a>
       </div>
     </header>
 
