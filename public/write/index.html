@@ -223,7 +223,7 @@
       const BRANCH = "main";
       const POSTS_DIR = "src/content/posts";
       const SITE = "https://kokenamazu-boop.github.io";
-      const TAG_OPTIONS = ["音MAD", "プラグイン", "後記", "お知らせ"];
+      const TAG_OPTIONS = [{ label: "音MAD", value: "音MAD" }, { label: "技術共有", value: "プラグイン" }, { label: "後記", value: "後記" }, { label: "お知らせ", value: "お知らせ" }];
       const TOKEN_KEY = "mcw-token";
       const DRAFT_KEY = "mcw-draft";
 
@@ -238,13 +238,13 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = "chip";
-        b.textContent = t;
+        b.textContent = t.label;
         b.addEventListener("click", () => {
-          if (selectedTags.has(t)) { selectedTags.delete(t); b.classList.remove("on"); }
-          else { selectedTags.add(t); b.classList.add("on"); }
+          if (selectedTags.has(t.value)) { selectedTags.delete(t.value); b.classList.remove("on"); }
+          else { selectedTags.add(t.value); b.classList.add("on"); }
           saveDraft();
         });
-        b.dataset.tag = t;
+        b.dataset.tag = t.value;
         chipsEl.appendChild(b);
       });
 
@@ -275,7 +275,7 @@
           descEl.value = d.desc || "";
           bodyEl.value = d.body || "";
           (d.tags || []).forEach((t) => {
-            if (TAG_OPTIONS.includes(t)) {
+            if (TAG_OPTIONS.some((o) => o.value === t)) {
               selectedTags.add(t);
               const b = chipsEl.querySelector(`[data-tag="${t}"]`);
               if (b) b.classList.add("on");
@@ -402,7 +402,7 @@
       function buildFile() {
         const fm = ["---", `title: ${JSON.stringify(titleEl.value.trim())}`, `date: ${dateEl.value}`];
         if (descEl.value.trim()) fm.push(`description: ${JSON.stringify(descEl.value.trim())}`);
-        const tags = TAG_OPTIONS.filter((t) => selectedTags.has(t));
+        const tags = TAG_OPTIONS.filter((o) => selectedTags.has(o.value)).map((o) => o.value);
         fm.push(`tags: [${tags.map((t) => JSON.stringify(t)).join(", ")}]`);
         fm.push("---", "");
         return fm.join("\n") + bodyEl.value.trim() + "\n";
