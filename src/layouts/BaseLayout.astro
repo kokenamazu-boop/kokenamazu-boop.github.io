@@ -93,9 +93,15 @@ const siteName = 'みみっちファンクラブ';
 
       /* フッター：深い青の帯 */
       footer.site-footer {
-        background: var(--blue);
         color: #dbe9f7;
         position: relative;
+      }
+      footer.site-footer::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--blue);
+        clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 100%);
       }
       footer.site-footer .foot-char {
         position: absolute;
@@ -114,7 +120,9 @@ const siteName = 'みみっちファンクラブ';
         }
       }
       footer.site-footer .wrap {
-        padding-top: 18px;
+        position: relative;
+        z-index: 1;
+        padding-top: 34px;
         padding-bottom: 18px;
         font-size: 13px;
         text-align: center;
