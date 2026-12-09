@@ -204,6 +204,7 @@ const madPillar: PillarItem[] = [
           ))}
         </div>
         <img class="strip-char" src="/images/deco-strip.png" alt="" />
+        <img class="strip-char-l" src="/images/deco-strip-left.png" alt="" />
       </section>
     )
   }
@@ -242,7 +243,7 @@ const madPillar: PillarItem[] = [
     <div class="wrap">
       <div class="pillars">
         <section class="works-block">
-          <h3 class="works-head">音MAD</h3>
+          <h3 class="works-head">音MAD<img class="block-char" src="/images/deco-block-mad.png" alt="" /></h3>
           {
             madPillar.length > 0 && (
               <>
@@ -293,7 +294,7 @@ const madPillar: PillarItem[] = [
           }
         </section>
         <section class="works-block">
-          <h3 class="works-head">{catLabel.plug}</h3>
+          <h3 class="works-head">{catLabel.plug}<img class="block-char" src="/images/deco-block-tech.png" alt="" /></h3>
           {plugPosts.length > 0 && (
             <>
               <a class="works-feature" href={`/posts/${plugPosts[0].id}/`}>
@@ -318,7 +319,7 @@ const madPillar: PillarItem[] = [
           <a class="works-more" href="/tech/">› もっと見る</a>
         </section>
         <section class="works-block">
-          <h3 class="works-head">Scrapbox</h3>
+          <h3 class="works-head">Scrapbox<img class="block-char" src="/images/deco-block-sb.png" alt="" /></h3>
           {sbPages.length > 0 && (
             <>
               <a
@@ -464,6 +465,21 @@ const madPillar: PillarItem[] = [
       .strip-char {
         height: 84px;
         right: 12px;
+      }
+    }
+    .strip-char-l {
+      position: absolute;
+      left: 26px;
+      bottom: 0;
+      height: 106px;
+      width: auto;
+      z-index: 2;
+      pointer-events: none;
+    }
+    @media (max-width: 760px) {
+      .strip-char-l {
+        height: 76px;
+        left: 12px;
       }
     }
     .strip-track {
@@ -932,6 +948,16 @@ const madPillar: PillarItem[] = [
       padding: 10px 12px;
       margin: 0;
       box-shadow: inset 0 -4px 0 var(--blue2);
+      position: relative;
+    }
+    .works-head .block-char {
+      position: absolute;
+      right: 10px;
+      bottom: -8px;
+      height: 60px;
+      width: auto;
+      z-index: 2;
+      pointer-events: none;
     }
     .works-feature {
       display: block;
