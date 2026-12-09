@@ -86,47 +86,7 @@ const stripItems: StripItem[] = [
 ]
   .sort((a, b) => b.date.getTime() - a.date.getTime())
   .slice(0, 24);
-const newsLabel = { ...catLabel, sb: 'Scrapbox' };
-const newsPool = [
-  ...posts.map((p) => ({
-    date: new Date(p.data.date),
-    cat: catOf(p.data.tags),
-    title: p.data.title,
-    href: `/posts/${p.id}/`,
-    external: false,
-    src: 'post',
-  })),
-  ...nicoVideos.map((v) => ({
-    date: v.date,
-    cat: 'mad',
-    title: v.title,
-    href: nicoUrl(v.id),
-    external: true,
-    src: 'nico',
-  })),
-  ...sbFetched.map((pg) => ({
-    date: new Date(pg.updated * 1000),
-    cat: 'sb',
-    title: pg.title,
-    href: sbUrl(pg.title),
-    external: true,
-    src: 'sb',
-  })),
-].sort((a, b) => b.date.getTime() - a.date.getTime());
-// 1つの出所だけに偏らないよう、出所ごとに最大2件までで5件を選ぶ
-const newsItems = [];
-const newsCount = {};
-for (const item of newsPool) {
-  if (newsItems.length >= 5) break;
-  newsCount[item.src] = (newsCount[item.src] ?? 0) + 1;
-  if (newsCount[item.src] <= 2) newsItems.push(item);
-}
-for (const item of newsPool) {
-  if (newsItems.length >= 5) break;
-  if (!newsItems.includes(item)) newsItems.push(item);
-}
-newsItems.sort((a, b) => b.date.getTime() - a.date.getTime());
-const weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
+const isNew = (d) => new Date(d).getTime() > Date.now() - 7 * 24 * 3600 * 1000;
 const heroPages = Math.max(1, Math.ceil(heroItems.length / 3));
 const pillarCats: Cat[] = ['mad', 'plug', 'diary'];
 const byCat = (cat: Cat) =>
@@ -276,31 +236,6 @@ const madPillar: PillarItem[] = [
     </section>
   )}
 
-  {newsItems.length > 0 && (
-    <section class="section" id="news">
-      <div class="wrap">
-        <h2 class="sec"><img class="sec-char" src="/images/deco-heading.png" alt="" />最新情報<img class="sec-char flip" src="/images/deco-heading.png" alt="" /></h2>
-        <ul class="news-list">
-          {newsItems.map((n) => (
-            <li>
-              <a
-                class="news-row"
-                href={n.href}
-                target={n.external ? '_blank' : undefined}
-                rel={n.external ? 'noopener' : undefined}
-              >
-                <span class="date">{formatDate(n.date)}</span>
-                <span class={`chip ${n.cat}`}>{newsLabel[n.cat]}</span>
-                <span class="news-title">{n.title}</span>
-                {n.date.getTime() > weekAgo && <span class="new-badge">NEW</span>}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )}
-
   <section class="section alt" id="pillars">
     <div class="wrap">
       <div class="pillars">
@@ -327,7 +262,7 @@ const madPillar: PillarItem[] = [
                   <span class="wf-meta end">
                     <span class="date">{formatDate(madPillar[0].date)}</span>
                   </span>
-                  <span class="wf-title">{madPillar[0].title}</span>
+                  <span class="wf-title">{madPillar[0].title}{isNew(madPillar[0].date) && <span class="new-badge">NEW</span>}</span>
                 </a>
                 {madPillar.slice(1, 6).map((item) => (
                   <a
@@ -345,7 +280,7 @@ const madPillar: PillarItem[] = [
                         <span>{item.title}</span>
                       </span>
                     )}
-                    <span class="wr-title">{item.title}</span>
+                    <span class="wr-title">{item.title}{isNew(item.date) && <span class="new-badge">NEW</span>}</span>
                   </a>
                 ))}
                 <a class="works-more" href="/works/">
@@ -366,14 +301,14 @@ const madPillar: PillarItem[] = [
                 <span class="wf-meta end">
                   <span class="date">{formatDate(plugPosts[0].data.date)}</span>
                 </span>
-                <span class="wf-title">{plugPosts[0].data.title}</span>
+                <span class="wf-title">{plugPosts[0].data.title}{isNew(plugPosts[0].data.date) && <span class="new-badge">NEW</span>}</span>
               </a>
               {plugPosts.slice(1, 6).map((post) => (
                 <a class="wrow" href={`/posts/${post.id}/`}>
                   <span class="wr-thumb typo plug">
                     <span>{post.data.title}</span>
                   </span>
-                  <span class="wr-title">{post.data.title}</span>
+                  <span class="wr-title">{post.data.title}{isNew(post.data.date) && <span class="new-badge">NEW</span>}</span>
                 </a>
               ))}
             </>
@@ -404,7 +339,7 @@ const madPillar: PillarItem[] = [
                     {formatDate(new Date(sbPages[0].updated * 1000))}
                   </span>
                 </span>
-                <span class="wf-title">{sbPages[0].title}</span>
+                <span class="wf-title">{sbPages[0].title}{isNew(new Date(sbPages[0].updated * 1000)) && <span class="new-badge">NEW</span>}</span>
               </a>
               <div class="sb-list">
                 {sbPages.slice(1, 6).map((p) => (
@@ -424,7 +359,7 @@ const madPillar: PillarItem[] = [
                       </span>
                     )}
                     <span class="sb-text">
-                      <span class="sb-title">{p.title}</span>
+                      <span class="sb-title">{p.title}{isNew(new Date(p.updated * 1000)) && <span class="new-badge">NEW</span>}</span>
                     </span>
                   </a>
                 ))}
@@ -857,48 +792,10 @@ const madPillar: PillarItem[] = [
       color: var(--sub);
       font-size: 13px;
     }
-    .chip.sb {
-      background: #fff;
-      border: 1.5px solid var(--blue-mid);
-      color: var(--blue-mid);
-    }
-    .news-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      border-top: 1px solid var(--line);
-    }
-    .news-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 13px 10px;
-      border-bottom: 1px solid var(--line);
-      text-decoration: none;
-    }
-    .news-row:hover {
-      background: var(--card);
-    }
-    .news-row .date {
-      flex: none;
-    }
-    .news-row .chip {
-      flex: none;
-    }
-    .news-title {
-      font-weight: 700;
-      color: var(--ink);
-      font-size: 15px;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .news-row:hover .news-title {
-      color: var(--blue);
-    }
     .new-badge {
-      flex: none;
+      display: inline-block;
+      margin-left: 8px;
+      vertical-align: 2px;
       background: var(--blue);
       color: #fff;
       font-size: 10.5px;
