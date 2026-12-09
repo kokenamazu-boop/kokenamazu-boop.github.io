@@ -175,7 +175,7 @@ const madPillar: PillarItem[] = [
         <div class="strip-slope">
         <div
           class="strip-track"
-          style={`animation-duration: ${Math.round(stripItems.length * 4.5)}s`}
+          style={`animation-duration: ${Math.round(stripItems.length * 5.6)}s`}
         >
           {[0, 1].map((copy) => (
             <div class="strip-set" aria-hidden={copy === 1 ? 'true' : undefined}>
@@ -521,7 +521,7 @@ const madPillar: PillarItem[] = [
       background: #0d4f8c;
       margin-top: -40px;
       margin-bottom: -36px;
-      padding: 46px 0;
+      padding: 40px 0;
       overflow: hidden;
       position: relative;
       z-index: 3;
@@ -559,13 +559,13 @@ const madPillar: PillarItem[] = [
     }
     .strip-set {
       display: flex;
-      gap: 14px;
-      padding-right: 14px;
+      gap: 16px;
+      padding-right: 16px;
     }
     .st-card {
       flex: none;
-      width: 236px;
-      height: 133px;
+      width: 296px;
+      height: 167px;
       background: #e3eef8;
       border-radius: 6px;
       overflow: hidden;
@@ -589,7 +589,7 @@ const madPillar: PillarItem[] = [
       transition: transform 0.18s;
       color: var(--ink);
       font-weight: 700;
-      font-size: 14px;
+      font-size: 15px;
       line-height: 1.5;
       text-align: center;
       padding: 10px;
@@ -991,6 +991,10 @@ const madPillar: PillarItem[] = [
         margin-bottom: -20px;
         padding: 32px 0;
         transform: rotate(-4.9deg);
+      }
+      .st-card {
+        width: 248px;
+        height: 140px;
       }
       .hero-in {
         padding-bottom: 72px;
