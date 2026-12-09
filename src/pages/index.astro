@@ -236,6 +236,22 @@ const madPillar: PillarItem[] = [
     </section>
   )}
 
+  <section class="section model-sec" id="model">
+    <div class="wrap">
+      <h2 class="sec"><img class="sec-char" src="/images/deco-heading.png" alt="" />みみっち<img class="sec-char flip" src="/images/deco-heading.png" alt="" /></h2>
+      <div class="model-stage" id="model-stage">
+        <div class="model-shadow"></div>
+        <div class="model-quip" id="model-quip" aria-hidden="true"></div>
+        <p class="model-loading" id="model-loading">よみこみちゅう…</p>
+        <div class="model-fallback" id="model-fallback" hidden>
+          <img src="/images/deco-hero-right.png" alt="みみっち" />
+          <p>3Dの表示ができませんでした</p>
+        </div>
+      </div>
+      <p class="model-hint">ドラッグで まわるよ ／ タップすると 反応するよ</p>
+    </div>
+  </section>
+
   <section class="section alt" id="pillars">
     <div class="wrap">
       <div class="pillars">
@@ -998,6 +1014,125 @@ const madPillar: PillarItem[] = [
       transform: scaleX(-1);
     }
 
+    /* 触れるキャラ（3D）セクション：青地にモデルを置く */
+    .model-sec {
+      background: var(--blue);
+    }
+    .model-sec h2.sec {
+      color: #fff;
+    }
+    .model-sec h2.sec::before,
+    .model-sec h2.sec::after {
+      background: rgba(255, 255, 255, 0.45);
+    }
+    .model-stage {
+      position: relative;
+      height: 460px;
+    }
+    .model-stage canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      cursor: grab;
+      touch-action: pan-y;
+    }
+    .model-stage canvas:active {
+      cursor: grabbing;
+    }
+    .model-shadow {
+      position: absolute;
+      left: 50%;
+      bottom: 30px;
+      width: 250px;
+      height: 36px;
+      transform: translateX(-50%);
+      background: rgba(4, 34, 62, 0.4);
+      border-radius: 50%;
+      filter: blur(9px);
+      pointer-events: none;
+    }
+    .model-loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      pointer-events: none;
+    }
+    .model-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 700;
+    }
+    .model-fallback[hidden] {
+      display: none;
+    }
+    .model-fallback img {
+      height: 220px;
+      width: auto;
+    }
+    .model-fallback p {
+      margin: 0;
+    }
+    .model-quip {
+      position: absolute;
+      top: 4%;
+      left: 50%;
+      z-index: 3;
+      background: #fff;
+      border: 1.5px solid var(--blue);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate(-50%, 6px) scale(0.9);
+      transition:
+        opacity 0.25s ease,
+        transform 0.25s ease;
+      pointer-events: none;
+    }
+    .model-quip.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    .model-stage .bub {
+      position: absolute;
+      z-index: 2;
+      border: 2.5px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: bubUp 1.4s ease-out forwards;
+    }
+    .model-hint {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 13.5px;
+      margin: 4px 0 0;
+    }
+    @media (max-width: 760px) {
+      .model-stage {
+        height: 350px;
+      }
+      .model-shadow {
+        width: 190px;
+        bottom: 22px;
+      }
+    }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -1362,5 +1497,284 @@ const madPillar: PillarItem[] = [
           }
         });
       });
+  </script>
+
+  <script is:inline type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script is:inline type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const stage = document.getElementById('model-stage');
+    const loadingEl = document.getElementById('model-loading');
+    const fallbackEl = document.getElementById('model-fallback');
+    const quipEl = document.getElementById('model-quip');
+    const reducedM = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    const modelQuips = [
+      'ぷくぷく…',
+      'みずの なかは きもちいい',
+      'ぽよん',
+      'きょうも およぐぞ',
+      'あわ あわ…',
+      'なまずに あえたら ラッキー',
+    ];
+    // 表情アトラス（4列×2段）のセル位置。順にタップで切り替える
+    const exprCells = [
+      [0, 0],
+      [0.25, 0],
+      [0.5, 0],
+      [0.75, 0],
+      [0, 0.5],
+      [0.25, 0.5],
+      [0.5, 0.5],
+    ];
+
+    function showFallback() {
+      if (loadingEl) loadingEl.style.display = 'none';
+      if (fallbackEl) fallbackEl.hidden = false;
+    }
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch (e) {
+      showFallback();
+      throw e;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8fb9e2, 1.6));
+    const key = new THREE.DirectionalLight(0xffffff, 1.1);
+    key.position.set(2.5, 4, 4);
+    scene.add(key);
+    const fill = new THREE.DirectionalLight(0xd6e9ff, 0.4);
+    fill.position.set(-3, 1.5, -2);
+    scene.add(fill);
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    let faceMap = null;
+    let exprIdx = 0;
+    let modelH = 1;
+    let modelSize = null;
+    function frameCamera() {
+      if (!modelSize) return;
+      const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const fitH = modelSize.y / 2 / tanV;
+      const fitW = modelSize.x / 2 / (tanV * camera.aspect);
+      const fit = Math.max(fitH, fitW) * 1.28;
+      camera.position.set(0, modelSize.y * 0.52, fit);
+      camera.lookAt(0, modelSize.y * 0.46, 0);
+    }
+    const bones = {};
+    function setExpr(i) {
+      exprIdx = i;
+      if (faceMap) {
+        faceMap.offset.set(exprCells[i][0], exprCells[i][1]);
+      }
+    }
+
+    function resize() {
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      frameCamera();
+    }
+    new ResizeObserver(resize).observe(stage);
+    resize();
+
+    let visible = true;
+    new IntersectionObserver((es) => {
+      visible = es[0].isIntersecting;
+    }).observe(stage);
+
+    // ドラッグで回転、タップで反応
+    let baseRotY = 0;
+    let baseRotX = 0;
+    let targetRotY = 0;
+    let targetRotX = 0;
+    let dragging = false;
+    let moved = false;
+    let downX = 0;
+    let downY = 0;
+    let downT = 0;
+    const el = renderer.domElement;
+    el.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      moved = false;
+      downX = e.clientX;
+      downY = e.clientY;
+      downT = performance.now();
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - downX;
+      const dy = e.clientY - downY;
+      if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+      if (moved) {
+        targetRotY += dx * 0.012;
+        targetRotX = THREE.MathUtils.clamp(targetRotX + dy * 0.004, -0.06, 0.3);
+        downX = e.clientX;
+        downY = e.clientY;
+      }
+    });
+    el.addEventListener('pointerup', () => {
+      if (dragging && !moved && performance.now() - downT < 400) tap();
+      dragging = false;
+    });
+    el.addEventListener('pointercancel', () => {
+      dragging = false;
+    });
+
+    let hopStart = -1;
+    let quipTimer = 0;
+    function tap() {
+      setExpr((exprIdx + 1) % exprCells.length);
+      if (quipEl) {
+        quipEl.textContent =
+          modelQuips[Math.floor(Math.random() * modelQuips.length)];
+        quipEl.classList.add('show');
+        window.clearTimeout(quipTimer);
+        quipTimer = window.setTimeout(
+          () => quipEl.classList.remove('show'),
+          2200,
+        );
+      }
+      if (reducedM) return;
+      hopStart = performance.now();
+      const sr = stage.getBoundingClientRect();
+      for (let i = 0; i < 5; i++) {
+        const b = document.createElement('span');
+        b.className = 'bub';
+        const size = 10 + Math.random() * 14;
+        b.style.width = `${size}px`;
+        b.style.height = `${size}px`;
+        b.style.left = `${sr.width * (0.38 + Math.random() * 0.24)}px`;
+        b.style.top = `${sr.height * 0.3}px`;
+        b.style.animationDelay = `${Math.random() * 0.25}s`;
+        stage.appendChild(b);
+        window.setTimeout(() => b.remove(), 1900);
+      }
+    }
+
+    new GLTFLoader().load(
+      '/models/c004.glb',
+      (gltf) => {
+        const obj = gltf.scene;
+        const box = new THREE.Box3().setFromObject(obj);
+        const center = box.getCenter(new THREE.Vector3());
+        const size = box.getSize(new THREE.Vector3());
+        obj.position.set(-center.x, -box.min.y, -center.z);
+        group.add(obj);
+        modelH = size.y;
+        modelSize = size;
+        frameCamera();
+        obj.traverse((o) => {
+          if (o.isMesh) {
+            const mats = Array.isArray(o.material)
+              ? o.material
+              : [o.material];
+            for (const m of mats) {
+              // 金属っぽく見える元の質感を、絵柄に合うフラットな質感へ寄せる
+              m.metalness = 0;
+              m.roughness = 0.95;
+              if ('specularIntensity' in m) m.specularIntensity = 0;
+              if ('clearcoat' in m) m.clearcoat = 0;
+              if (m.name === 'c004_mat_face' && m.map) {
+                faceMap = m.map;
+                faceMap.wrapS = THREE.RepeatWrapping;
+                faceMap.wrapT = THREE.RepeatWrapping;
+              }
+            }
+          }
+          if (o.isBone) bones[o.name] = o;
+        });
+        for (const name of Object.keys(bones)) {
+          bones[name].userData.base = bones[name].rotation.clone();
+        }
+        if (loadingEl) loadingEl.style.display = 'none';
+      },
+      undefined,
+      () => showFallback(),
+    );
+
+    let nextBlink = performance.now() + 2400;
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!visible) return;
+      const t = clock.getElapsedTime();
+      const now = performance.now();
+
+      baseRotY += (targetRotY - baseRotY) * 0.12;
+      baseRotX += (targetRotX - baseRotX) * 0.12;
+      const sway = reducedM ? 0 : Math.sin(t * 0.5) * 0.14;
+      group.rotation.y = baseRotY + sway;
+      group.rotation.x = baseRotX;
+
+      let hopY = 0;
+      let squash = 1;
+      if (hopStart > 0) {
+        const d = (now - hopStart) / 550;
+        if (d >= 1) {
+          hopStart = -1;
+        } else {
+          hopY = Math.sin(d * Math.PI) * modelH * 0.16;
+          squash = 1 + Math.sin(d * Math.PI * 2) * 0.05 * (1 - d);
+        }
+      }
+      const bob = reducedM ? 0 : Math.sin(t * 1.6) * modelH * 0.015;
+      group.position.y = hopY + bob;
+      group.scale.set(1 / squash, squash, 1 / squash);
+
+      if (!reducedM) {
+        if (bones.head) {
+          bones.head.rotation.z =
+            bones.head.userData.base.z + Math.sin(t * 0.9) * 0.045;
+        }
+        if (bones.l_ear) {
+          bones.l_ear.rotation.z =
+            bones.l_ear.userData.base.z + Math.sin(t * 1.7) * 0.06;
+        }
+        if (bones.r_ear) {
+          bones.r_ear.rotation.z =
+            bones.r_ear.userData.base.z + Math.sin(t * 1.7 + 0.6) * 0.06;
+        }
+        if (bones.tail) {
+          bones.tail.rotation.y =
+            bones.tail.userData.base.y + Math.sin(t * 2.1) * 0.18;
+        }
+        // まばたき（通常顔のときだけ、閉じ目セルへ一瞬切り替える）
+        if (exprIdx === 0 && now > nextBlink) {
+          setExpr(2);
+          const back = exprIdx;
+          window.setTimeout(() => {
+            if (exprIdx === back) setExpr(0);
+          }, 140);
+          nextBlink = now + 2600 + Math.random() * 2200;
+        }
+      }
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // 検証用フック（見た目には影響しない）
+    window.__mimiExpr = (i) => setExpr(i);
+    window.__mimiTap = () => tap();
   </script>
 </BaseLayout>
