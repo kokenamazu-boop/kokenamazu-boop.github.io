@@ -687,8 +687,13 @@ const madPillar: PillarItem[] = [
       object-fit: cover;
       transform: scale(1.05);
       display: block;
+      transition: transform 0.25s;
+    }
+    .st-card:hover img {
+      transform: scale(1.13);
     }
     .st-typo {
+      transition: transform 0.18s;
       color: var(--ink);
       font-weight: 700;
       font-size: 14px;
@@ -699,6 +704,15 @@ const madPillar: PillarItem[] = [
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
+    }
+    .st-card {
+      transition: background-color 0.18s;
+    }
+    .st-card:hover {
+      background: #d3e5f6;
+    }
+    .st-card:hover .st-typo {
+      transform: scale(1.08);
     }
     @media (prefers-reduced-motion: reduce) {
       .strip-track {
