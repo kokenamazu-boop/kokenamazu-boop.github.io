@@ -13,6 +13,7 @@ const formatDate = (d: Date) => {
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
   return `${get('year')}年${get('month')}月${get('day')}日`;
 };
+const isNew = (d: Date) => d.getTime() > Date.now() - 7 * 24 * 3600 * 1000;
 ---
 
 <BaseLayout title="Scrapbox">
@@ -41,6 +42,7 @@ const formatDate = (d: Date) => {
                   <a href={sbUrl(p.title)} target="_blank" rel="noopener">
                     {p.title}
                   </a>
+                  {isNew(new Date(p.updated * 1000)) && <span class="new-badge">NEW</span>}
                 </h3>
                 <p class="date">{formatDate(new Date(p.updated * 1000))}</p>
               </article>
@@ -131,6 +133,18 @@ const formatDate = (d: Date) => {
     }
     .card h3 a {
       color: var(--ink);
+    }
+    .new-badge {
+      display: inline-block;
+      margin-left: 8px;
+      vertical-align: 2px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 3px;
+      letter-spacing: 0.08em;
     }
     .date {
       color: var(--sub);
