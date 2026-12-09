@@ -1086,7 +1086,7 @@ const madPillar: PillarItem[] = [
     }
     .model-quip {
       position: absolute;
-      top: 4%;
+      top: 2%;
       left: 50%;
       z-index: 3;
       background: #fff;
@@ -1574,7 +1574,7 @@ const madPillar: PillarItem[] = [
       const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const fitH = modelSize.y / 2 / tanV;
       const fitW = modelSize.x / 2 / (tanV * camera.aspect);
-      const fit = Math.max(fitH, fitW) * 1.28;
+      const fit = Math.max(fitH, fitW) * 1.45;
       camera.position.set(0, modelSize.y * 0.52, fit);
       camera.lookAt(0, modelSize.y * 0.46, 0);
     }
@@ -1734,7 +1734,7 @@ const madPillar: PillarItem[] = [
         if (d >= 1) {
           hopStart = -1;
         } else {
-          hopY = Math.sin(d * Math.PI) * modelH * 0.16;
+          hopY = Math.sin(d * Math.PI) * modelH * 0.1;
           squash = 1 + Math.sin(d * Math.PI * 2) * 0.05 * (1 - d);
         }
       }
