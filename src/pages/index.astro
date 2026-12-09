@@ -220,7 +220,7 @@ const madPillar: PillarItem[] = [
                   <span class={`tag ${catOf(post.data.tags)}`}>
                     {catLabel[catOf(post.data.tags)]}
                   </span>
-                  <span>{post.data.title}</span>
+                  <span class="tt">{post.data.title}</span>
                 </a>
                 <h3>
                   <a href={`/posts/${post.id}/`}>{post.data.title}</a>
@@ -793,9 +793,7 @@ const madPillar: PillarItem[] = [
       padding: 16px;
       position: relative;
       text-decoration: none;
-      transition:
-        transform 0.15s,
-        box-shadow 0.15s;
+      transition: background-color 0.18s;
     }
     .thumb.mad {
       background: var(--blue);
@@ -811,9 +809,28 @@ const madPillar: PillarItem[] = [
       background: var(--line);
       color: var(--ink);
     }
-    a.thumb:hover {
-      box-shadow: 5px 5px 0 var(--blue);
-      transform: translate(-2px, -2px);
+    .thumb .tt {
+      transition: transform 0.18s;
+    }
+    a.thumb:hover .tt {
+      transform: scale(1.12);
+    }
+    a.thumb.mad:hover {
+      background: #2068a8;
+    }
+    a.thumb.plug:hover {
+      background: #3580c4;
+    }
+    a.thumb.diary:hover {
+      background: #d3e5f6;
+    }
+    a.thumb.news:hover {
+      background: #bcd6f0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      a.thumb:hover .tt {
+        transform: none;
+      }
     }
     .tag {
       position: absolute;
