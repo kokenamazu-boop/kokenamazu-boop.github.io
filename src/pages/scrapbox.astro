@@ -18,7 +18,7 @@ const formatDate = (d: Date) => {
 <BaseLayout title="Scrapbox">
   <section class="section">
     <div class="wrap">
-      <div class="page-head"><h2>Scrapbox</h2><span class="ph-line"></span></div>
+      <div class="page-head"><h2>Scrapbox</h2><span class="ph-line"></span><img class="ph-char" src="/images/deco-head-sb.png" alt="" /></div>
       {
         pages.length > 0 ? (
           <div class="grid">
@@ -73,6 +73,12 @@ const formatDate = (d: Date) => {
       height: 2px;
       background: var(--blue);
       margin: 10px auto 0;
+    }
+    .page-head .ph-char {
+      display: block;
+      height: 44px;
+      width: auto;
+      margin: 12px auto 0;
     }
     .grid {
       display: grid;
