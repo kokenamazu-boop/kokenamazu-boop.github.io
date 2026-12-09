@@ -92,6 +92,23 @@ const siteName = 'みみっちファンクラブ';
       footer.site-footer {
         background: var(--blue);
         color: #dbe9f7;
+        position: relative;
+      }
+      footer.site-footer .foot-char {
+        position: absolute;
+        top: -58px;
+        right: 30px;
+        height: 104px;
+        width: auto;
+        z-index: 2;
+        pointer-events: none;
+      }
+      @media (max-width: 760px) {
+        footer.site-footer .foot-char {
+          height: 76px;
+          top: -42px;
+          right: 16px;
+        }
       }
       footer.site-footer .wrap {
         padding-top: 18px;
@@ -131,6 +148,7 @@ const siteName = 'みみっちファンクラブ';
     </main>
 
     <footer class="site-footer">
+      <img class="foot-char" src="/images/deco-footer.png" alt="" />
       <div class="wrap">
         <p class="foot-links">
           <a href="https://x.com/namazun_2525">X</a>
