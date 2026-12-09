@@ -172,6 +172,7 @@ const madPillar: PillarItem[] = [
     {
     stripItems.length > 0 && (
       <section class="strip" aria-label="まとめて新着">
+        <div class="strip-slope">
         <div
           class="strip-track"
           style={`animation-duration: ${Math.round(stripItems.length * 4.5)}s`}
@@ -196,6 +197,7 @@ const madPillar: PillarItem[] = [
               ))}
             </div>
           ))}
+        </div>
         </div>
       </section>
     )
@@ -518,6 +520,9 @@ const madPillar: PillarItem[] = [
       position: relative;
       z-index: 3;
       clip-path: polygon(0 72px, 100% 0, 100% calc(100% - 72px), 0 100%);
+    }
+    .strip-slope {
+      transform: rotate(-2.9deg);
     }
     .strip-track {
       display: flex;
@@ -972,6 +977,9 @@ const madPillar: PillarItem[] = [
       }
       .hero-in {
         padding-bottom: 72px;
+      }
+      .strip-slope {
+        transform: rotate(-4.9deg);
       }
       .model-sec {
         clip-path: polygon(0 0, 100% 30px, 100% 100%, 0 calc(100% - 30px));
