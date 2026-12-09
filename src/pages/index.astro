@@ -132,6 +132,8 @@ const madPillar: PillarItem[] = [
           <img class="char right" src="/images/hero-side-right.png" alt="" />
           <img class="char2 left" src="/images/deco-hero-left.png" alt="" />
           <img class="char2 right" src="/images/deco-hero-right.png" alt="" />
+          <div class="quip" id="quip-l" aria-hidden="true"></div>
+          <div class="quip" id="quip-r" aria-hidden="true"></div>
                 </div>
         <div class="wrap hero-in">
           <div class="carousel">
@@ -426,6 +428,78 @@ const madPillar: PillarItem[] = [
         animation: none;
       }
     }
+    .hero-bg img.char,
+    .hero-bg img.char2 {
+      cursor: pointer;
+    }
+    .hero-bg img.poyon {
+      animation: poyon 0.6s ease;
+    }
+    @keyframes poyon {
+      0% {
+        transform: var(--bt) scale(1, 1);
+      }
+      30% {
+        transform: var(--bt) scale(1.08, 0.88);
+      }
+      55% {
+        transform: var(--bt) scale(0.94, 1.1);
+      }
+      75% {
+        transform: var(--bt) scale(1.03, 0.97);
+      }
+      100% {
+        transform: var(--bt) scale(1, 1);
+      }
+    }
+    .hero-bg .quip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 3;
+      background: #fff;
+      border: 1.5px solid var(--blue);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate(-50%, calc(-100% + 6px)) scale(0.9);
+      transition:
+        opacity 0.25s ease,
+        transform 0.25s ease;
+      pointer-events: none;
+    }
+    .hero-bg .quip.show {
+      opacity: 1;
+      transform: translate(-50%, -100%);
+    }
+    .hero-bg .bub {
+      position: absolute;
+      z-index: 2;
+      border: 2.5px solid #2b72b5;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: bubUp 1.4s ease-out forwards;
+    }
+    @keyframes bubUp {
+      to {
+        transform: translateY(-110px);
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-bg img.poyon {
+        animation: none;
+      }
+      .hero-bg .bub {
+        animation: none;
+        display: none;
+      }
+    }
     .hero-bg img.single {
       left: 0;
       right: 0;
@@ -443,11 +517,13 @@ const madPillar: PillarItem[] = [
     }
     .hero-bg img.char.left {
       left: 0;
-      transform: rotate(4deg);
+      --bt: rotate(4deg);
+      transform: var(--bt);
     }
     .hero-bg img.char.right {
       right: 0;
-      transform: translateX(11%) rotate(-4deg);
+      --bt: translateX(11%) rotate(-4deg);
+      transform: var(--bt);
     }
     .hero-bg img.char2 {
       display: none;
@@ -457,12 +533,14 @@ const madPillar: PillarItem[] = [
     .hero-bg img.char2.left {
       left: 185px;
       height: 54%;
-      transform: rotate(3deg);
+      --bt: rotate(3deg);
+      transform: var(--bt);
     }
     .hero-bg img.char2.right {
       right: 200px;
       height: 57%;
-      transform: rotate(-3deg);
+      --bt: rotate(-3deg);
+      transform: var(--bt);
     }
     @media (min-width: 761px) {
       .hero-bg img.single {
@@ -1184,5 +1262,54 @@ const madPillar: PillarItem[] = [
         { passive: true },
       );
     }
+
+    // ヒーローの子たち：クリックで跳ねて、泡と一言が出る
+    const quips = [
+      'ぷくぷく…',
+      'みずの なかは きもちいい',
+      'ぽよん',
+      'きょうも およぐぞ',
+      'あわ あわ…',
+      'なまずに あえたら ラッキー',
+    ];
+    const heroBg = document.querySelector('.hero-bg');
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    document
+      .querySelectorAll('.hero-bg img.char, .hero-bg img.char2')
+      .forEach((img) => {
+        img.addEventListener('click', () => {
+          if (!heroBg) return;
+          const side = img.classList.contains('left') ? 'l' : 'r';
+          const quip = document.getElementById(`quip-${side}`);
+          const bg = heroBg.getBoundingClientRect();
+          const r = img.getBoundingClientRect();
+          if (quip) {
+            quip.textContent =
+              quips[Math.floor(Math.random() * quips.length)];
+            quip.style.left = `${r.left - bg.left + r.width / 2}px`;
+            quip.style.top = `${r.top - bg.top - 8}px`;
+            quip.classList.add('show');
+            window.setTimeout(() => quip.classList.remove('show'), 2200);
+          }
+          if (reduced) return;
+          img.classList.remove('poyon');
+          void img.offsetWidth;
+          img.classList.add('poyon');
+          for (let i = 0; i < 5; i++) {
+            const b = document.createElement('span');
+            b.className = 'bub';
+            const size = 10 + Math.random() * 14;
+            b.style.width = `${size}px`;
+            b.style.height = `${size}px`;
+            b.style.left = `${r.left - bg.left + r.width * (0.25 + Math.random() * 0.5)}px`;
+            b.style.top = `${r.top - bg.top + r.height * 0.12}px`;
+            b.style.animationDelay = `${Math.random() * 0.25}s`;
+            heroBg.appendChild(b);
+            window.setTimeout(() => b.remove(), 1900);
+          }
+        });
+      });
   </script>
 </BaseLayout>
