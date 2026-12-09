@@ -93,8 +93,14 @@ const formatDate = (d: Date) => {
       background: var(--blue-mid);
       color: #fff;
       padding: 14px;
+      text-decoration: none;
+      transition: background-color 0.18s;
+    }
+    .thumb:hover {
+      background: #3580c4;
     }
     .thumb-title {
+      transition: transform 0.18s;
       font-weight: 800;
       font-size: 17px;
       line-height: 1.5;
@@ -103,6 +109,9 @@ const formatDate = (d: Date) => {
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
+    }
+    .thumb:hover .thumb-title {
+      transform: scale(1.12);
     }
     .tag {
       position: absolute;
