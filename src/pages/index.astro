@@ -172,32 +172,34 @@ const madPillar: PillarItem[] = [
     {
     stripItems.length > 0 && (
       <section class="strip" aria-label="まとめて新着">
-        <div class="strip-slope">
-        <div
-          class="strip-track"
-          style={`animation-duration: ${Math.round(stripItems.length * 5.6)}s`}
-        >
-          {[0, 1].map((copy) => (
-            <div class="strip-set" aria-hidden={copy === 1 ? 'true' : undefined}>
-              {stripItems.map((it) => (
-                <a
-                  class="st-card"
-                  href={it.href}
-                  target={it.external ? '_blank' : undefined}
-                  rel={it.external ? 'noopener' : undefined}
-                  title={it.title}
-                  tabindex={copy === 1 ? -1 : undefined}
-                >
-                  {it.thumb ? (
-                    <img src={it.thumb} alt="" loading="lazy" />
-                  ) : (
-                    <span class="st-typo">{it.title}</span>
-                  )}
-                </a>
+        <div class="strip-clip maskband">
+          <div class="strip-slope">
+            <div
+              class="strip-track"
+              style={`animation-duration: ${Math.round(stripItems.length * 5.6)}s`}
+            >
+              {[0, 1].map((copy) => (
+                <div class="strip-set" aria-hidden={copy === 1 ? 'true' : undefined}>
+                  {stripItems.map((it) => (
+                    <a
+                      class="st-card"
+                      href={it.href}
+                      target={it.external ? '_blank' : undefined}
+                      rel={it.external ? 'noopener' : undefined}
+                      title={it.title}
+                      tabindex={copy === 1 ? -1 : undefined}
+                    >
+                      {it.thumb ? (
+                        <img src={it.thumb} alt="" loading="lazy" />
+                      ) : (
+                        <span class="st-typo">{it.title}</span>
+                      )}
+                    </a>
+                  ))}
+                </div>
               ))}
             </div>
-          ))}
-        </div>
+          </div>
         </div>
       </section>
     )
@@ -234,6 +236,7 @@ const madPillar: PillarItem[] = [
   )}
 
   <section class="section model-sec" id="model">
+    <div class="bandwrap masktop" aria-hidden="true"><div class="bandbot maskbot"></div></div>
     <div class="wrap">
       <h2 class="sec"><img class="sec-char" src="/images/deco-heading.png" alt="" />みみっち<img class="sec-char flip" src="/images/deco-heading.png" alt="" /></h2>
       <div class="model-stage" id="model-stage">
@@ -505,7 +508,7 @@ const madPillar: PillarItem[] = [
     }
     .hero-bg img.char.right {
       right: 0;
-      bottom: 24px;
+      bottom: 38px;
       --bt: translateX(11%) rotate(-4deg);
       transform: var(--bt);
     }
@@ -517,15 +520,24 @@ const madPillar: PillarItem[] = [
         display: block;
       }
     }
+    /* 流れる帯：回転は .strip に残し、背景と余白は内側の .strip-clip へ移す。
+       -76px = 本番の -40px − 波タイル高 36px、66px = 本番の 30px + 36px
+       （mock/README.md「モック内部の値と本番の対応」）。 */
     .strip {
-      background: #0d4f8c;
-      margin-top: -40px;
+      background: transparent;
+      margin-top: -76px;
       margin-bottom: -36px;
-      padding: 30px 0;
-      overflow: hidden;
+      padding: 0;
+      overflow: visible;
       position: relative;
       z-index: 3;
       transform: rotate(-3.3deg);
+    }
+    .strip-clip {
+      position: relative;
+      overflow: hidden;
+      background: #0d4f8c;
+      padding: 66px 0;
     }
     @media (min-width: 1300px) {
       .strip {
@@ -956,14 +968,33 @@ const madPillar: PillarItem[] = [
       transform: scaleX(-1);
     }
 
-    /* 触れるキャラ（3D）セクション：青地にモデルを置く */
+    /* 触れるキャラ（3D）セクション：青は回転した内側（.bandbot）が描き、
+       外側ラッパー（.bandwrap）の上端マスクで波にする。clip-path は使わない。 */
     .model-sec {
-      background: var(--blue);
-      clip-path: polygon(0 0, 100% 56px, 100% 100%, 0 calc(100% - 56px));
+      background: transparent;
       margin-top: -30px;
       padding-top: 92px;
-      padding-bottom: 92px;
+      padding-bottom: 148px;
       position: relative;
+    }
+    .bandwrap {
+      position: absolute;
+      inset: 20px -120px -90px;
+      z-index: 0;
+      transform: rotate(4.3deg);
+    }
+    .bandbot {
+      position: absolute;
+      left: -60px;
+      right: -60px;
+      top: -160px;
+      height: calc(100% + 88px);
+      background: #0d4f8c;
+      transform: rotate(-7.7deg);
+    }
+    .model-sec > .wrap {
+      position: relative;
+      z-index: 2;
     }
     #pillars {
       position: relative;
@@ -987,9 +1018,7 @@ const madPillar: PillarItem[] = [
     }
     @media (max-width: 760px) {
       .strip {
-        margin-top: -44px;
         margin-bottom: -20px;
-        padding: 24px 0;
         transform: rotate(-4.9deg);
       }
       .st-card {
@@ -1000,9 +1029,8 @@ const madPillar: PillarItem[] = [
         padding-bottom: 72px;
       }
       .model-sec {
-        clip-path: polygon(0 0, 100% 30px, 100% 100%, 0 calc(100% - 30px));
         padding-top: 72px;
-        padding-bottom: 72px;
+        padding-bottom: 128px;
       }
       .model-sec-char {
         height: 84px;
@@ -1489,6 +1517,162 @@ const madPillar: PillarItem[] = [
           }
         });
       });
+  </script>
+
+  <script>
+    // 波の境界のジオメトリ。CSS で書ける角度は CSS に置き、
+    // 幅に依存して計算が必要な位置（帯の下端フィット・キャラの足元・
+    // 右の子の舌の逃げ）だけをここで求める（承認済みモックと同じ式）。
+    (() => {
+      const TILE = 36;
+      const TA = 4.3; // みみっち帯の上端の角度（度）
+      const BA = 3.4; // みみっち帯の下端の角度（度、右が上がる）
+      const MOB = 64; // 760px 以下のみみっち帯の落差（px）
+      const WRAP_X = 120;
+      const INNER_X = 60;
+      const WRAP_TOP = 20;
+      const INNER_TOP = 160;
+      const INNER_EXTRA = 88;
+      const WRAP_BOTTOM = 90;
+
+      // 帯の下端（マスク前の内側 div の下端線）のページ y。
+      // 外側ラッパー rotate(+a1) の中の内側 div rotate(-(a1+a2)) の下端。
+      const bandBottomLineY = (model, xPage, a1, a2, b, extra) => {
+        const mr = model.getBoundingClientRect();
+        const sy = window.scrollY;
+        const sx = window.scrollX;
+        const top = mr.top + sy;
+        const left = mr.left + sx;
+        const W = mr.width;
+        const Hm = mr.height;
+        const wrapL = left - WRAP_X;
+        const wrapT = top + WRAP_TOP;
+        const wrapW = W + 2 * WRAP_X;
+        const wrapH = Hm - WRAP_TOP + b;
+        const inL = wrapL - INNER_X;
+        const inT = wrapT - INNER_TOP;
+        const Wi = wrapW + 2 * INNER_X;
+        const Hi = wrapH + extra;
+        const th = -(a1 + a2);
+        const cw = [wrapL + wrapW / 2, wrapT + wrapH / 2];
+        const ci = [inL + Wi / 2, inT + Hi / 2];
+        const rot = (p, c, a) => {
+          const x = p[0] - c[0];
+          const y = p[1] - c[1];
+          return [
+            c[0] + x * Math.cos(a) - y * Math.sin(a),
+            c[1] + x * Math.sin(a) + y * Math.cos(a),
+          ];
+        };
+        const xf = (p) => rot(rot(p, ci, th), cw, a1);
+        const bl = xf([inL, inT + Hi]);
+        const br = xf([inL + Wi, inT + Hi]);
+        const t = (xPage - bl[0]) / (br[0] - bl[0]);
+        return bl[1] + t * (br[1] - bl[1]);
+      };
+
+      // 帯の下端の最も低い点（左端）を、セクション下端の 2px 上へ収める。
+      // 下端線は内側の高さにほぼ 1:1 で動くので、数回の固定点反復で足りる。
+      // ラッパーの下端はマスクのクリップ箱なので、内側の下端より下に残す。
+      const fitBandBottom = (model, a1, a2) => {
+        const wrap = model.querySelector('.bandwrap');
+        const inner = model.querySelector('.bandbot');
+        if (!wrap || !inner) {
+          return { bottom: WRAP_BOTTOM, extra: INNER_EXTRA };
+        }
+        const mr = model.getBoundingClientRect();
+        const target = mr.bottom + window.scrollY - 2;
+        const xLeft = mr.left + window.scrollX;
+        const b = Math.max(WRAP_BOTTOM, (mr.width / 2) * Math.tan(a1) + 24);
+        wrap.style.bottom = -b + 'px';
+        let extra = INNER_EXTRA;
+        for (let i = 0; i < 4; i++) {
+          const y = bandBottomLineY(model, xLeft, a1, a2, b, extra);
+          extra += target - y;
+        }
+        inner.style.height = 'calc(100% + ' + extra + 'px)';
+        return { bottom: b, extra };
+      };
+
+      const update = () => {
+        const model = document.querySelector('.model-sec');
+        let bottomFit = { bottom: WRAP_BOTTOM, extra: INNER_EXTRA };
+        if (model) {
+          const W = model.offsetWidth || 1;
+          const mob = window.innerWidth <= 760;
+          // デスクトップは角度固定。760px 以下は落差 64px から角度を出す。
+          const a1 = mob ? Math.atan(MOB / W) : (TA * Math.PI) / 180;
+          const a2 = mob ? Math.atan(MOB / W) : (BA * Math.PI) / 180;
+          const wrap = model.querySelector('.bandwrap');
+          const inner = model.querySelector('.bandbot');
+          if (wrap) {
+            wrap.style.transform =
+              'rotate(' + (a1 * 180) / Math.PI + 'deg)';
+          }
+          if (inner) {
+            inner.style.transform =
+              'rotate(' + (-(a1 + a2) * 180) / Math.PI + 'deg)';
+          }
+          bottomFit = fitBandBottom(model, a1, a2);
+          // お座りキャラの足を、帯の下端の最も低い位置（波の谷）に乗せる。
+          const char = document.querySelector('.model-sec-char');
+          const pillars = document.querySelector('#pillars');
+          if (char && pillars) {
+            const cr = char.getBoundingClientRect();
+            const pr = pillars.getBoundingClientRect();
+            const xc = cr.left + window.scrollX + cr.width / 2;
+            const lineY = bandBottomLineY(
+              model,
+              xc,
+              a1,
+              a2,
+              bottomFit.bottom,
+              bottomFit.extra,
+            );
+            const feet = lineY - (TILE - 2);
+            char.style.top =
+              feet - cr.height - (pr.top + window.scrollY) + 'px';
+          }
+        }
+        // ヒーロー右の子：舌（絵の上から 0.710〜0.833）が流れる帯の
+        // 最も高い山にも隠れないよう、bottom を測って上げる。
+        const rightChar = document.querySelector('.hero-bg img.char.right');
+        const strip = document.querySelector('.strip');
+        if (
+          rightChar &&
+          strip &&
+          getComputedStyle(rightChar).display !== 'none'
+        ) {
+          const baseBottom = 38;
+          rightChar.style.setProperty('bottom', baseBottom + 'px', 'important');
+          const sb = strip.getBoundingClientRect();
+          const rc = rightChar.getBoundingClientRect();
+          const tongueBottomRatio = 0.833;
+          const desiredBoxBottom =
+            sb.top +
+            window.scrollY -
+            6 +
+            (1 - tongueBottomRatio) * rc.height;
+          const delta = rc.bottom + window.scrollY - desiredBoxBottom;
+          rightChar.style.setProperty(
+            'bottom',
+            baseBottom + delta + 'px',
+            'important',
+          );
+        }
+      };
+
+      update();
+      window.addEventListener('resize', update);
+      window.addEventListener('load', update);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(update);
+      }
+      const modelEl = document.querySelector('.model-sec');
+      if (window.ResizeObserver && modelEl) {
+        new ResizeObserver(update).observe(modelEl);
+      }
+    })();
   </script>
 
   <script is:inline type="importmap">

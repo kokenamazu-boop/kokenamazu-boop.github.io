@@ -6,6 +6,8 @@ interface Props {
 
 const { title, description } = Astro.props;
 const siteName = 'みみっちファンクラブ';
+
+import '../styles/wave-masks.css';
 ---
 
 <!doctype html>
@@ -37,6 +39,8 @@ const siteName = 'みみっちファンクラブ';
       html {
         /* フッターの下に白が覗いて「途切れた」ように見えないよう、地は青にしておく */
         background: var(--blue);
+        /* 回転した帯・フッターのはみ出しで横スクロールを出さない（clip は sticky を壊さない） */
+        overflow-x: clip;
       }
 
       body {
@@ -46,6 +50,7 @@ const siteName = 'みみっちファンクラブ';
         display: flex;
         flex-direction: column;
         min-height: 100vh;
+        overflow-x: clip;
         font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans',
           'Noto Sans JP', sans-serif;
         line-height: 1.8;
@@ -91,17 +96,37 @@ const siteName = 'みみっちファンクラブ';
       }
 
 
-      /* フッター：深い青の帯 */
+      /* フッター：深い青の帯。上端は波（.masktop）にする */
       footer.site-footer {
         color: #dbe9f7;
         position: relative;
       }
-      footer.site-footer::before {
+      /* 回転した背景の下端が浮くため、下端を青で塞ぐ（上端の波には掛からない高さ） */
+      footer.site-footer::after {
         content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 48px;
+        background: var(--blue);
+        z-index: 0;
+        pointer-events: none;
+      }
+      .footwrap {
+        position: absolute;
+        inset: -36px -14px auto -14px;
+        height: calc(100% + 36px);
+        z-index: 0;
+      }
+      .rotin {
         position: absolute;
         inset: 0;
         background: var(--blue);
-        clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 100%);
+      }
+      footer.site-footer > *:not(.footwrap) {
+        position: relative;
+        z-index: 1;
       }
       footer.site-footer .foot-char {
         position: absolute;
@@ -248,6 +273,7 @@ const siteName = 'みみっちファンクラブ';
     </main>
 
     <footer class="site-footer">
+      <div class="footwrap" aria-hidden="true"><div class="rotin masktop"></div></div>
       <img class="foot-char" src="/images/deco-footer.png" alt="" />
       <div class="wrap">
         <p class="foot-links">
@@ -262,5 +288,28 @@ const siteName = 'みみっちファンクラブ';
       <span class="cl-eq"><i></i><i></i><i></i><i></i><i></i></span>
       <img src="/images/deco-heading.png" alt="" />
     </div>
+
+    <script is:inline>
+      // フッター上端の波の傾きは要素の実幅に対する 64px の落差で決まるため、
+      // 幅が変わったときだけ最小限の計算をする（角度は CSS では出せない）。
+      (() => {
+        const FOOT = 64;
+        const footer = document.querySelector('footer.site-footer');
+        const wrap = footer && footer.querySelector('.footwrap');
+        if (!footer || !wrap) return;
+        const update = () => {
+          const ang =
+            (Math.atan(FOOT / (footer.offsetWidth || 1)) * 180) / Math.PI;
+          wrap.style.transform = `rotate(${-ang}deg)`;
+        };
+        update();
+        window.addEventListener('resize', update);
+        window.addEventListener('load', update);
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(update);
+        }
+        if (window.ResizeObserver) new ResizeObserver(update).observe(footer);
+      })();
+    </script>
   </body>
 </html>
