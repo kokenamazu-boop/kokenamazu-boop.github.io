@@ -86,6 +86,47 @@ const stripItems: StripItem[] = [
 ]
   .sort((a, b) => b.date.getTime() - a.date.getTime())
   .slice(0, 24);
+const newsLabel = { ...catLabel, sb: 'Scrapbox' };
+const newsPool = [
+  ...posts.map((p) => ({
+    date: new Date(p.data.date),
+    cat: catOf(p.data.tags),
+    title: p.data.title,
+    href: `/posts/${p.id}/`,
+    external: false,
+    src: 'post',
+  })),
+  ...nicoVideos.map((v) => ({
+    date: v.date,
+    cat: 'mad',
+    title: v.title,
+    href: nicoUrl(v.id),
+    external: true,
+    src: 'nico',
+  })),
+  ...sbFetched.map((pg) => ({
+    date: new Date(pg.updated * 1000),
+    cat: 'sb',
+    title: pg.title,
+    href: sbUrl(pg.title),
+    external: true,
+    src: 'sb',
+  })),
+].sort((a, b) => b.date.getTime() - a.date.getTime());
+// 1つの出所だけに偏らないよう、出所ごとに最大2件までで5件を選ぶ
+const newsItems = [];
+const newsCount = {};
+for (const item of newsPool) {
+  if (newsItems.length >= 5) break;
+  newsCount[item.src] = (newsCount[item.src] ?? 0) + 1;
+  if (newsCount[item.src] <= 2) newsItems.push(item);
+}
+for (const item of newsPool) {
+  if (newsItems.length >= 5) break;
+  if (!newsItems.includes(item)) newsItems.push(item);
+}
+newsItems.sort((a, b) => b.date.getTime() - a.date.getTime());
+const weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
 const heroPages = Math.max(1, Math.ceil(heroItems.length / 3));
 const pillarCats: Cat[] = ['mad', 'plug', 'diary'];
 const byCat = (cat: Cat) =>
@@ -231,6 +272,31 @@ const madPillar: PillarItem[] = [
             ))
           }
         </div>
+      </div>
+    </section>
+  )}
+
+  {newsItems.length > 0 && (
+    <section class="section" id="news">
+      <div class="wrap">
+        <h2 class="sec"><img class="sec-char" src="/images/deco-heading.png" alt="" />最新情報<img class="sec-char flip" src="/images/deco-heading.png" alt="" /></h2>
+        <ul class="news-list">
+          {newsItems.map((n) => (
+            <li>
+              <a
+                class="news-row"
+                href={n.href}
+                target={n.external ? '_blank' : undefined}
+                rel={n.external ? 'noopener' : undefined}
+              >
+                <span class="date">{formatDate(n.date)}</span>
+                <span class={`chip ${n.cat}`}>{newsLabel[n.cat]}</span>
+                <span class="news-title">{n.title}</span>
+                {n.date.getTime() > weekAgo && <span class="new-badge">NEW</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )}
@@ -777,6 +843,56 @@ const madPillar: PillarItem[] = [
       color: var(--sub);
       font-size: 13px;
     }
+    .chip.sb {
+      background: #fff;
+      border: 1.5px solid var(--blue-mid);
+      color: var(--blue-mid);
+    }
+    .news-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--line);
+    }
+    .news-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 10px;
+      border-bottom: 1px solid var(--line);
+      text-decoration: none;
+    }
+    .news-row:hover {
+      background: var(--card);
+    }
+    .news-row .date {
+      flex: none;
+    }
+    .news-row .chip {
+      flex: none;
+    }
+    .news-title {
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 15px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .news-row:hover .news-title {
+      color: var(--blue);
+    }
+    .new-badge {
+      flex: none;
+      background: var(--blue);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 3px;
+      letter-spacing: 0.08em;
+    }
 
     .thumb {
       border-radius: 5px;
@@ -908,6 +1024,10 @@ const madPillar: PillarItem[] = [
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: transform 0.25s;
+    }
+    .sb-row:hover .sb-thumb img {
+      transform: scale(1.08);
     }
     .sb-thumb.empty {
       display: flex;
@@ -1082,6 +1202,22 @@ const madPillar: PillarItem[] = [
       object-fit: cover;
       transform: scale(1.05);
       display: block;
+      transition: transform 0.25s;
+    }
+    .works-feature:hover .wf-thumb img {
+      transform: scale(1.12);
+    }
+    .wf-thumb.typo > span {
+      transition: transform 0.18s;
+    }
+    .works-feature:hover .wf-thumb.typo {
+      background: #2068a8;
+    }
+    .works-feature:hover .wf-thumb.typo.plug {
+      background: #3580c4;
+    }
+    .works-feature:hover .wf-thumb.typo > span {
+      transform: scale(1.1);
     }
     .wf-thumb.typo.plug {
       background: var(--blue-mid);
@@ -1103,6 +1239,7 @@ const madPillar: PillarItem[] = [
       justify-content: center;
       padding: 10px;
       background: var(--blue);
+      transition: background-color 0.18s;
       color: #fff;
       font-weight: 800;
       font-size: 17px;
@@ -1155,6 +1292,22 @@ const madPillar: PillarItem[] = [
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: transform 0.25s;
+    }
+    .wrow:hover .wr-thumb img {
+      transform: scale(1.14);
+    }
+    .wr-thumb.typo > span {
+      transition: transform 0.18s;
+    }
+    .wrow:hover .wr-thumb.typo {
+      background: #2068a8;
+    }
+    .wrow:hover .wr-thumb.typo.plug {
+      background: #3580c4;
+    }
+    .wrow:hover .wr-thumb.typo > span {
+      transform: scale(1.1);
     }
     .wr-thumb.typo.plug {
       background: var(--blue-mid);
@@ -1165,6 +1318,7 @@ const madPillar: PillarItem[] = [
       justify-content: center;
       padding: 4px;
       background: var(--blue);
+      transition: background-color 0.18s;
       color: #fff;
       font-size: 10px;
       font-weight: 700;
