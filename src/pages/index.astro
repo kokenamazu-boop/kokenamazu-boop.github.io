@@ -127,12 +127,9 @@ const madPillar: PillarItem[] = [
     heroItems.length > 0 && (
       <section class="hero">
         <div class="hero-bg" aria-hidden="true">
-          <svg class="hero-waves" viewBox="0 0 1600 340" preserveAspectRatio="none" aria-hidden="true"><path class="wv-back" d="M-1600,118 c533,-48 1067,48 1600,0 c533,-48 1067,48 1600,0 c533,-48 1067,48 1600,0 c533,-48 1067,48 1600,0 L4800,340 L-1600,340 Z" fill="#B2C7DA"/><path class="wv-mid" d="M-1200,188 c266,-32 534,32 800,0 c266,-32 534,32 800,0 c266,-32 534,32 800,0 c266,-32 534,32 800,0 c266,-32 534,32 800,0 c266,-32 534,32 800,0 L3600,340 L-1200,340 Z" fill="#6992B8"/><path class="wv-front" d="M-400,256 c266,-22 534,22 800,0 c266,-22 534,22 800,0 c266,-22 534,22 800,0 c266,-22 534,22 800,0 c266,-22 534,22 800,0 L3600,340 L-400,340 Z" fill="#0D4F8C"/></svg>
           <img class="single" src="/images/hero-art.png?v=2" alt="" />
           <img class="char left" src="/images/hero-side-left.png" alt="" />
           <img class="char right" src="/images/hero-side-right.png" alt="" />
-          <img class="char2 left" src="/images/deco-hero-left.png" alt="" />
-          <img class="char2 right" src="/images/deco-hero-right.png" alt="" />
           <div class="quip" id="quip-l" aria-hidden="true"></div>
           <div class="quip" id="quip-r" aria-hidden="true"></div>
                 </div>
@@ -200,8 +197,6 @@ const madPillar: PillarItem[] = [
             </div>
           ))}
         </div>
-        <img class="strip-char" src="/images/deco-strip.png" alt="" />
-        <img class="strip-char-l" src="/images/deco-strip-left.png" alt="" />
       </section>
     )
   }
@@ -253,6 +248,7 @@ const madPillar: PillarItem[] = [
   </section>
 
   <section class="section alt" id="pillars">
+    <img class="model-sec-char" src="/images/deco-strip-left.png" alt="" />
     <div class="wrap">
       <div class="pillars">
         <section class="works-block">
@@ -409,37 +405,7 @@ const madPillar: PillarItem[] = [
       bottom: 0;
       display: block;
     }
-    .hero-bg .hero-waves {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-    .hero-bg .hero-waves path {
-      animation: heroWave 30s linear infinite;
-    }
-    .hero-bg .hero-waves .wv-mid {
-      animation-duration: 20s;
-      animation-direction: reverse;
-    }
-    .hero-bg .hero-waves .wv-front {
-      animation-duration: 13s;
-    }
-    @keyframes heroWave {
-      from {
-        transform: translateX(0);
-      }
-      to {
-        transform: translateX(-1600px);
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .hero-bg .hero-waves path {
-        animation: none;
-      }
-    }
-    .hero-bg img.char,
-    .hero-bg img.char2 {
+    .hero-bg img.char {
       cursor: pointer;
     }
     .hero-bg img.poyon {
@@ -532,24 +498,8 @@ const madPillar: PillarItem[] = [
     }
     .hero-bg img.char.right {
       right: 0;
+      bottom: -2px;
       --bt: translateX(11%) rotate(-4deg);
-      transform: var(--bt);
-    }
-    .hero-bg img.char2 {
-      display: none;
-      width: auto;
-      transform-origin: bottom center;
-    }
-    .hero-bg img.char2.left {
-      left: 185px;
-      height: 54%;
-      --bt: rotate(3deg);
-      transform: var(--bt);
-    }
-    .hero-bg img.char2.right {
-      right: 200px;
-      height: 57%;
-      --bt: rotate(-3deg);
       transform: var(--bt);
     }
     @media (min-width: 761px) {
@@ -559,46 +509,15 @@ const madPillar: PillarItem[] = [
       .hero-bg img.char {
         display: block;
       }
-      .hero-bg img.char2 {
-        display: block;
-      }
     }
     .strip {
       background: #0d4f8c;
-      margin-top: -1px;
-      padding: 14px 0;
+      margin-top: -84px;
+      padding: 88px 0;
       overflow: hidden;
       position: relative;
-    }
-    .strip-char {
-      position: absolute;
-      right: 26px;
-      bottom: 0;
-      height: 118px;
-      width: auto;
-      z-index: 2;
-      pointer-events: none;
-    }
-    @media (max-width: 760px) {
-      .strip-char {
-        height: 84px;
-        right: 12px;
-      }
-    }
-    .strip-char-l {
-      position: absolute;
-      left: 26px;
-      bottom: 0;
-      height: 106px;
-      width: auto;
-      z-index: 2;
-      pointer-events: none;
-    }
-    @media (max-width: 760px) {
-      .strip-char-l {
-        height: 76px;
-        left: 12px;
-      }
+      z-index: 3;
+      clip-path: polygon(0 72px, 100% 0, 100% calc(100% - 72px), 0 100%);
     }
     .strip-track {
       display: flex;
@@ -672,13 +591,15 @@ const madPillar: PillarItem[] = [
     }
     .hero-in {
       position: relative;
-      padding-top: 26px;
-      padding-bottom: 24px;
+      padding-top: 22px;
+      padding-bottom: 118px;
     }
     .carousel {
       display: flex;
       align-items: center;
       gap: 10px;
+      max-width: 900px;
+      margin: 0 auto;
     }
     .arrow {
       flex: 0 0 auto;
@@ -1017,6 +938,51 @@ const madPillar: PillarItem[] = [
     /* 触れるキャラ（3D）セクション：青地にモデルを置く */
     .model-sec {
       background: var(--blue);
+      clip-path: polygon(0 0, 100% 56px, 100% 100%, 0 calc(100% - 56px));
+      margin-top: -30px;
+      padding-top: 92px;
+      padding-bottom: 92px;
+      position: relative;
+    }
+    #pillars {
+      position: relative;
+    }
+    .model-sec-char {
+      position: absolute;
+      top: -112px;
+      right: 48px;
+      height: 118px;
+      width: auto;
+      z-index: 3;
+      pointer-events: none;
+    }
+    @media (min-width: 761px) {
+      .pillars .works-block:nth-child(2) {
+        margin-top: 22px;
+      }
+      .pillars .works-block:nth-child(3) {
+        margin-top: 44px;
+      }
+    }
+    @media (max-width: 760px) {
+      .strip {
+        margin-top: -44px;
+        padding: 48px 0;
+        clip-path: polygon(0 34px, 100% 0, 100% calc(100% - 34px), 0 100%);
+      }
+      .hero-in {
+        padding-bottom: 72px;
+      }
+      .model-sec {
+        clip-path: polygon(0 0, 100% 30px, 100% 100%, 0 calc(100% - 30px));
+        padding-top: 72px;
+        padding-bottom: 72px;
+      }
+      .model-sec-char {
+        height: 84px;
+        top: -80px;
+        right: 16px;
+      }
     }
     .model-sec h2.sec {
       color: #fff;
@@ -1463,7 +1429,7 @@ const madPillar: PillarItem[] = [
       '(prefers-reduced-motion: reduce)',
     ).matches;
     document
-      .querySelectorAll('.hero-bg img.char, .hero-bg img.char2')
+      .querySelectorAll('.hero-bg img.char')
       .forEach((img) => {
         img.addEventListener('click', () => {
           if (!heroBg) return;
