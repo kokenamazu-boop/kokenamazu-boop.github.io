@@ -380,6 +380,12 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
       background: linear-gradient(#102438, #0d4f8c);
       overflow: visible;
     }
+    /* スマホはフッターのみみっちが最後の白い箱に重ならないよう、箱の下に余白を置く */
+    @media (max-width: 760px) {
+      .zmain {
+        padding-bottom: 50px;
+      }
+    }
   </style>
   <style>
     /* ヒーロー：イラスト帯＋記事カルーセル（公開中のまま） */
@@ -1528,8 +1534,10 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
 
     const secById = (id: string) => secs.find((s) => s.id === id);
 
-    // 最初の画面の大きいみみっちの「下の切れ目」を、紺の境目の下へ隠す。
-    // 境目はまっすぐ（グラデーションの上端）。切れ目の最も高い点より 2px 上にする。
+    // 最初の画面の大きいみみっちの見え方を、公開中の帯の上端に合わせる。
+    // 境目はまっすぐ（グラデーションの上端）。公開版の 1440px では帯の上端が
+    // 最初の画面の下端より約 9px 上だったので、境目も下端から 9px 上に置く。
+    // 右の絵は下端が左より高いため、切れ目が境目の下へ隠れるまで下げる。
     function imgBottomEdgeTop(img: HTMLImageElement): number {
       const cs = getComputedStyle(img);
       const m = new DOMMatrix(cs.transform === 'none' ? '' : cs.transform);
@@ -1562,16 +1570,22 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
     function fitBoundary(mobile: boolean) {
       if (!hero || !zmain) return;
       const hb = hero.getBoundingClientRect().bottom;
-      let cutTop = hb;
+      const right = hero.querySelector<HTMLImageElement>('img.char.right');
+      let overlap = 2;
       if (mobile) {
-        const art = hero.querySelector<HTMLImageElement>('img.single');
-        if (art) cutTop = Math.min(cutTop, art.getBoundingClientRect().bottom);
+        // スマホは絵の下端より 2px 上（従来どおり）。
+        if (right) right.style.removeProperty('bottom');
       } else {
-        hero.querySelectorAll<HTMLImageElement>('img.char').forEach((img) => {
-          cutTop = Math.min(cutTop, imgBottomEdgeTop(img));
-        });
+        // 公開版の帯の上端に合わせる（画像の大きさは変えない）。
+        overlap = 9;
+        if (right) {
+          // 右の切れ目が境目の下へ隠れるまで下げる。位置は毎回 CSS の値から計算する。
+          const baseBottom = 38;
+          right.style.bottom = `${baseBottom}px`;
+          const delta = hb - overlap + 2 - imgBottomEdgeTop(right);
+          if (delta > 0) right.style.bottom = `${baseBottom - delta}px`;
+        }
       }
-      const overlap = Math.max(0, Math.round(hb - cutTop + 2));
       zmain.style.marginTop = `${-overlap}px`;
 
       // 帯の上の耳がカルーセルに重ならない位置まで、最初の帯を下げる。
