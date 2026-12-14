@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import worksData from '../data/works.json';
+import ZSection from '../components/ZSection.astro';
 import { getNicoVideos, nicoUrl, type NicoVideo } from '../lib/nico';
 import { getSbPages, sbUrl } from '../lib/scrapbox';
 
@@ -38,7 +38,7 @@ const catLabel: Record<Cat, string> = {
 // ニコニコの「作品」（works.json の show リストで選んだ動画だけ。取得は lib/nico）
 const nicoVideos: NicoVideo[] = await getNicoVideos();
 
-// ヒーローのカードは、記事と作品（動画）を日付順に混ぜて新しいものから6件
+// ヒーローのカードは、記事と作品（動画）を日付順に混ぜて新しいものから
 type HeroItem =
   | { kind: 'post'; date: Date; post: (typeof posts)[number] }
   | { kind: 'video'; date: Date; video: NicoVideo };
@@ -53,47 +53,12 @@ const heroItems: HeroItem[] = [
 const sbFetched = await getSbPages(30);
 const sbPages = sbFetched.slice(0, 8);
 
-// 流れる帯（オモコロのバナー帯が手本）：記事・作品・Scrapbox を日付順に混ぜて流す。画像だけのカード
-type StripItem = {
-  title: string;
-  date: Date;
-  href: string;
-  external: boolean;
-  thumb?: string | null;
-};
-const stripItems: StripItem[] = [
-  ...posts.map((p) => ({
-    title: p.data.title,
-    date: p.data.date,
-    href: `/posts/${p.id}/`,
-    external: false,
-    thumb: null,
-  })),
-  ...nicoVideos.map((v) => ({
-    title: v.title,
-    date: v.date,
-    href: nicoUrl(v.id),
-    external: true,
-    thumb: v.thumb,
-  })),
-  ...sbFetched.map((p) => ({
-    title: p.title,
-    date: new Date(p.updated * 1000),
-    href: sbUrl(p.title),
-    external: true,
-    thumb: p.image,
-  })),
-]
-  .sort((a, b) => b.date.getTime() - a.date.getTime())
-  .slice(0, 24);
-const isNew = (d) => new Date(d).getTime() > Date.now() - 7 * 24 * 3600 * 1000;
-const heroPages = Math.max(1, Math.ceil(heroItems.length / 3));
-const pillarCats: Cat[] = ['mad', 'plug', 'diary'];
-const byCat = (cat: Cat) =>
-  posts.filter((p) => catOf(p.data.tags) === cat).slice(0, 6);
-const plugPosts = byCat('plug');
+const isNew = (d: Date) => new Date(d).getTime() > Date.now() - 7 * 24 * 3600 * 1000;
 
-// 柱の音MAD列は、記事と作品（動画）を日付順に混ぜて並べる（作品は選んだ分を全部出す）
+// 新着記事は新しい順に3件（取得元・件数の上限は変えない）
+const latestPosts = posts.slice(0, 3);
+
+// つくったもの：各列は大きいの1件＋小さいの2件＋もっと見る
 type PillarItem = {
   title: string;
   date: Date;
@@ -120,9 +85,10 @@ const madPillar: PillarItem[] = [
 ]
   .sort((a, b) => b.date.getTime() - a.date.getTime())
   .slice(0, 12);
+const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6);
 ---
 
-<BaseLayout title="トップ">
+<BaseLayout title="トップ" footer="plain">
   {
     heroItems.length > 0 && (
       <section class="hero">
@@ -132,7 +98,7 @@ const madPillar: PillarItem[] = [
           <img class="char right" src="/images/hero-side-right.png" alt="" />
           <div class="quip" id="quip-l" aria-hidden="true"></div>
           <div class="quip" id="quip-r" aria-hidden="true"></div>
-                </div>
+        </div>
         <div class="wrap hero-in">
           <div class="carousel">
             {heroItems.length > 3 && (
@@ -168,239 +134,255 @@ const madPillar: PillarItem[] = [
     )
   }
 
-
-    {
-    stripItems.length > 0 && (
-      <section class="strip" aria-label="まとめて新着">
-        <div class="strip-clip maskband">
-          <div class="strip-slope">
-            <div
-              class="strip-track"
-              style={`animation-duration: ${Math.round(stripItems.length * 5.6)}s`}
-            >
-              {[0, 1].map((copy) => (
-                <div class="strip-set" aria-hidden={copy === 1 ? 'true' : undefined}>
-                  {stripItems.map((it) => (
-                    <a
-                      class="st-card"
-                      href={it.href}
-                      target={it.external ? '_blank' : undefined}
-                      rel={it.external ? 'noopener' : undefined}
-                      title={it.title}
-                      tabindex={copy === 1 ? -1 : undefined}
-                    >
-                      {it.thumb ? (
-                        <img src={it.thumb} alt="" loading="lazy" />
-                      ) : (
-                        <span class="st-typo">{it.title}</span>
-                      )}
-                    </a>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-    )
-  }
-  {posts.length > 0 && (
-
-  <section class="section" id="posts">
-      <div class="wrap">
-        <h2 class="sec"><img class="sec-char" src="/images/deco-heading.png" alt="" />新着記事<img class="sec-char flip" src="/images/deco-heading.png" alt="" /></h2>
-        <div class="grid">
-          {
-            posts.slice(0, 6).map((post) => (
-              <article class="card">
+  <div class="zmain">
+    <ZSection id="posts" side="L" title={['新着記事']} first={true} uid="posts">
+      {latestPosts.length > 0 && (
+        <>
+          <div class="z-cards">
+            {latestPosts.map((post) => (
+              <article class="z-card">
                 <a
-                  class={`thumb ${catOf(post.data.tags)}`}
+                  class={`z-thumb ${catOf(post.data.tags)}`}
                   href={`/posts/${post.id}/`}
                 >
-                  <span class={`tag ${catOf(post.data.tags)}`}>
+                  <span class={`z-tag ${catOf(post.data.tags)}`}>
                     {catLabel[catOf(post.data.tags)]}
                   </span>
-                  <span class="tt">{post.data.title}</span>
+                  <span class="z-tt">{post.data.title}</span>
                 </a>
-                <h3>
-                  <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-                </h3>
-                {post.data.description && <p class="lead">{post.data.description}</p>}
-                <p class="date">{formatDate(post.data.date)}</p>
+                <div class="z-card-text">
+                  <h3 class="z-card-title">
+                    <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                    {isNew(post.data.date) && <span class="new-badge">NEW</span>}
+                  </h3>
+                  {post.data.description && <p class="z-lead">{post.data.description}</p>}
+                  <p class="z-date">{formatDate(post.data.date)}</p>
+                </div>
               </article>
-            ))
-          }
-        </div>
-      </div>
-    </section>
-  )}
+            ))}
+          </div>
+          <a class="z-more" href="/posts/">もっと見る ›</a>
+        </>
+      )}
+    </ZSection>
 
-  <section class="section model-sec" id="model">
-    <div class="bandwrap masktop" aria-hidden="true"><div class="bandbot maskbot"></div></div>
-    <div class="wrap">
-      <h2 class="sec"><img class="sec-char" src="/images/deco-heading.png" alt="" />みみっち<img class="sec-char flip" src="/images/deco-heading.png" alt="" /></h2>
-      <div class="model-stage" id="model-stage">
-        <div class="model-shadow"></div>
-        <div class="model-quip" id="model-quip" aria-hidden="true"></div>
-        <p class="model-loading" id="model-loading">よみこみちゅう…</p>
-        <div class="model-fallback" id="model-fallback" hidden>
-          <img src="/images/deco-hero-right.png" alt="みみっち" />
-          <p>3Dの表示ができませんでした</p>
+    <ZSection id="model" side="R" title={['みみっち']} uid="model">
+      <div class="z-model">
+        <div class="model-stage" id="model-stage">
+          <div class="model-shadow"></div>
+          <div class="model-quip" id="model-quip" aria-hidden="true"></div>
+          <p class="model-loading" id="model-loading">よみこみちゅう…</p>
+          <div class="model-fallback" id="model-fallback" hidden>
+            <img src="/images/deco-hero-right.png" alt="みみっち" />
+            <p>3Dの表示ができませんでした</p>
+          </div>
         </div>
+        <p class="model-hint">ドラッグで まわるよ ／ タップすると 反応するよ</p>
       </div>
-      <p class="model-hint">ドラッグで まわるよ ／ タップすると 反応するよ</p>
-    </div>
-  </section>
+    </ZSection>
 
-  <section class="section alt" id="pillars">
-    <img class="model-sec-char" src="/images/deco-strip-left.png" alt="" />
-    <div class="wrap">
-      <div class="pillars">
-        <section class="works-block">
-          <h3 class="works-head">音MAD<img class="block-char" src="/images/deco-block-mad.png" alt="" /></h3>
-          {
-            madPillar.length > 0 && (
-              <>
+    <ZSection id="pillars" side="L" title={['つくった', 'もの']} uid="pillars">
+      <div class="z-pillars">
+        <section class="z-col">
+          <h3 class="z-col-head">
+            音MAD
+            <img class="z-col-mimi" src="/images/deco-block-mad.png" alt="" />
+          </h3>
+          {madPillar.length > 0 && (
+            <>
+              <a
+                class="z-feature"
+                href={madPillar[0].href}
+                target={madPillar[0].external ? '_blank' : undefined}
+                rel={madPillar[0].external ? 'noopener' : undefined}
+              >
+                {madPillar[0].thumb ? (
+                  <span class="z-fthumb">
+                    <img src={madPillar[0].thumb} alt={madPillar[0].title} />
+                  </span>
+                ) : (
+                  <span class="z-fthumb typo">
+                    <span>{madPillar[0].title}</span>
+                  </span>
+                )}
+                <span class="z-metaline">
+                  <span class="z-date">{formatDate(madPillar[0].date)}</span>
+                </span>
+                <span class="z-ftitle">
+                  {madPillar[0].title}
+                  {isNew(madPillar[0].date) && <span class="new-badge">NEW</span>}
+                </span>
+              </a>
+              {madPillar.slice(1, 3).map((item) => (
                 <a
-                  class="works-feature"
-                  href={madPillar[0].href}
-                  target={madPillar[0].external ? '_blank' : undefined}
-                  rel={madPillar[0].external ? 'noopener' : undefined}
+                  class="z-row"
+                  href={item.href}
+                  target={item.external ? '_blank' : undefined}
+                  rel={item.external ? 'noopener' : undefined}
                 >
-                  {madPillar[0].thumb ? (
-                    <span class="wf-thumb">
-                      <img src={madPillar[0].thumb} alt={madPillar[0].title} />
+                  {item.thumb ? (
+                    <span class="z-row-thumb">
+                      <img src={item.thumb} alt={item.title} />
                     </span>
                   ) : (
-                    <span class="wf-thumb typo">
-                      <span>{madPillar[0].title}</span>
+                    <span class="z-row-thumb typo">
+                      <span>{item.title}</span>
                     </span>
                   )}
-                  <span class="wf-meta end">
-                    <span class="date">{formatDate(madPillar[0].date)}</span>
+                  <span class="z-row-title">
+                    {item.title}
+                    {isNew(item.date) && <span class="new-badge">NEW</span>}
                   </span>
-                  <span class="wf-title">{madPillar[0].title}{isNew(madPillar[0].date) && <span class="new-badge">NEW</span>}</span>
-                </a>
-                {madPillar.slice(1, 6).map((item) => (
-                  <a
-                    class="wrow"
-                    href={item.href}
-                    target={item.external ? '_blank' : undefined}
-                    rel={item.external ? 'noopener' : undefined}
-                  >
-                    {item.thumb ? (
-                      <span class="wr-thumb">
-                        <img src={item.thumb} alt={item.title} />
-                      </span>
-                    ) : (
-                      <span class="wr-thumb typo">
-                        <span>{item.title}</span>
-                      </span>
-                    )}
-                    <span class="wr-title">{item.title}{isNew(item.date) && <span class="new-badge">NEW</span>}</span>
-                  </a>
-                ))}
-                <a class="works-more" href="/works/">
-                  › もっと見る
-                </a>
-              </>
-            )
-          }
-        </section>
-        <section class="works-block">
-          <h3 class="works-head">{catLabel.plug}<img class="block-char" src="/images/deco-block-tech.png" alt="" /></h3>
-          {plugPosts.length > 0 && (
-            <>
-              <a class="works-feature" href={`/posts/${plugPosts[0].id}/`}>
-                <span class="wf-thumb typo plug">
-                  <span>{plugPosts[0].data.title}</span>
-                </span>
-                <span class="wf-meta end">
-                  <span class="date">{formatDate(plugPosts[0].data.date)}</span>
-                </span>
-                <span class="wf-title">{plugPosts[0].data.title}{isNew(plugPosts[0].data.date) && <span class="new-badge">NEW</span>}</span>
-              </a>
-              {plugPosts.slice(1, 6).map((post) => (
-                <a class="wrow" href={`/posts/${post.id}/`}>
-                  <span class="wr-thumb typo plug">
-                    <span>{post.data.title}</span>
-                  </span>
-                  <span class="wr-title">{post.data.title}{isNew(post.data.date) && <span class="new-badge">NEW</span>}</span>
                 </a>
               ))}
             </>
           )}
-          <a class="works-more" href="/tech/">› もっと見る</a>
+          <a class="z-more" href="/works/">もっと見る ›</a>
         </section>
-        <section class="works-block">
-          <h3 class="works-head">Scrapbox<img class="block-char" src="/images/deco-block-sb.png" alt="" /></h3>
+
+        <section class="z-col">
+          <h3 class="z-col-head">
+            {catLabel.plug}
+            <img class="z-col-mimi" src="/images/deco-block-tech.png" alt="" />
+          </h3>
+          {plugPosts.length > 0 && (
+            <>
+              <a class="z-feature" href={`/posts/${plugPosts[0].id}/`}>
+                <span class="z-fthumb typo plug">
+                  <span>{plugPosts[0].data.title}</span>
+                </span>
+                <span class="z-metaline">
+                  <span class="z-date">{formatDate(plugPosts[0].data.date)}</span>
+                </span>
+                <span class="z-ftitle">
+                  {plugPosts[0].data.title}
+                  {isNew(plugPosts[0].data.date) && <span class="new-badge">NEW</span>}
+                </span>
+              </a>
+              {plugPosts.slice(1, 3).map((post) => (
+                <a class="z-row" href={`/posts/${post.id}/`}>
+                  <span class="z-row-thumb typo plug">
+                    <span>{post.data.title}</span>
+                  </span>
+                  <span class="z-row-title">
+                    {post.data.title}
+                    {isNew(post.data.date) && <span class="new-badge">NEW</span>}
+                  </span>
+                </a>
+              ))}
+            </>
+          )}
+          <a class="z-more" href="/tech/">もっと見る ›</a>
+        </section>
+
+        <section class="z-col">
+          <h3 class="z-col-head">
+            Scrapbox
+            <img class="z-col-mimi" src="/images/deco-block-sb.png" alt="" />
+          </h3>
           {sbPages.length > 0 && (
             <>
               <a
-                class="works-feature"
+                class="z-feature"
                 href={sbUrl(sbPages[0].title)}
                 target="_blank"
                 rel="noopener"
               >
                 {sbPages[0].image ? (
-                  <span class="wf-thumb">
+                  <span class="z-fthumb">
                     <img src={sbPages[0].image} alt="" />
                   </span>
                 ) : (
-                  <span class="wf-thumb sb-empty">
+                  <span class="z-fthumb sb-empty">
                     <span>{sbPages[0].title.slice(0, 1)}</span>
                   </span>
                 )}
-                <span class="wf-meta end">
-                  <span class="date">
+                <span class="z-metaline">
+                  <span class="z-date">
                     {formatDate(new Date(sbPages[0].updated * 1000))}
                   </span>
                 </span>
-                <span class="wf-title">{sbPages[0].title}{isNew(new Date(sbPages[0].updated * 1000)) && <span class="new-badge">NEW</span>}</span>
+                <span class="z-ftitle">
+                  {sbPages[0].title}
+                  {isNew(new Date(sbPages[0].updated * 1000)) && <span class="new-badge">NEW</span>}
+                </span>
               </a>
-              <div class="sb-list">
-                {sbPages.slice(1, 6).map((p) => (
-                  <a
-                    class="sb-row"
-                    href={sbUrl(p.title)}
-                    target="_blank"
-                    rel="noopener"
-                  >
-                    {p.image ? (
-                      <span class="sb-thumb">
-                        <img src={p.image} alt="" />
-                      </span>
-                    ) : (
-                      <span class="sb-thumb empty">
-                        <span>{p.title.slice(0, 1)}</span>
-                      </span>
-                    )}
-                    <span class="sb-text">
-                      <span class="sb-title">{p.title}{isNew(new Date(p.updated * 1000)) && <span class="new-badge">NEW</span>}</span>
+              {sbPages.slice(1, 3).map((p) => (
+                <a
+                  class="z-row"
+                  href={sbUrl(p.title)}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  {p.image ? (
+                    <span class="z-row-thumb">
+                      <img src={p.image} alt="" />
                     </span>
-                  </a>
-                ))}
-              </div>
+                  ) : (
+                    <span class="z-row-thumb typo">
+                      <span>{p.title.slice(0, 1)}</span>
+                    </span>
+                  )}
+                  <span class="z-row-title">
+                    {p.title}
+                    {isNew(new Date(p.updated * 1000)) && <span class="new-badge">NEW</span>}
+                  </span>
+                </a>
+              ))}
             </>
           )}
-          <a
-            class="works-more"
-            href="/scrapbox/"
-          >
-            › もっと見る
-          </a>
+          <a class="z-more" href="/scrapbox/">もっと見る ›</a>
         </section>
       </div>
-    </div>
-  </section>
+    </ZSection>
+  </div>
+
+  <nav class="z-nav" id="z-nav" aria-label="区切り">
+    <a class="z-nav-item" href="#posts" data-target="posts" aria-label="新着記事">
+      <span class="z-nav-dot"></span>
+      <svg class="z-nav-mimi" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <ellipse cx="13" cy="12" rx="5.5" ry="12" fill="#0D4F8C" stroke="#102438" stroke-width="2.4" />
+        <ellipse cx="27" cy="12" rx="5.5" ry="12" fill="#0D4F8C" stroke="#102438" stroke-width="2.4" />
+        <ellipse cx="20" cy="25" rx="12" ry="10" fill="#FFFFFF" stroke="#102438" stroke-width="2.4" />
+        <circle cx="15.4" cy="24.6" r="1.7" fill="#102438" />
+        <circle cx="24.6" cy="24.6" r="1.7" fill="#102438" />
+      </svg>
+    </a>
+    <a class="z-nav-item" href="#model" data-target="model" aria-label="みみっち">
+      <span class="z-nav-dot"></span>
+      <svg class="z-nav-mimi" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <ellipse cx="13" cy="12" rx="5.5" ry="12" fill="#0D4F8C" stroke="#102438" stroke-width="2.4" />
+        <ellipse cx="27" cy="12" rx="5.5" ry="12" fill="#0D4F8C" stroke="#102438" stroke-width="2.4" />
+        <ellipse cx="20" cy="25" rx="12" ry="10" fill="#FFFFFF" stroke="#102438" stroke-width="2.4" />
+        <circle cx="15.4" cy="24.6" r="1.7" fill="#102438" />
+        <circle cx="24.6" cy="24.6" r="1.7" fill="#102438" />
+      </svg>
+    </a>
+    <a class="z-nav-item" href="#pillars" data-target="pillars" aria-label="つくったもの">
+      <span class="z-nav-dot"></span>
+      <svg class="z-nav-mimi" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <ellipse cx="13" cy="12" rx="5.5" ry="12" fill="#0D4F8C" stroke="#102438" stroke-width="2.4" />
+        <ellipse cx="27" cy="12" rx="5.5" ry="12" fill="#0D4F8C" stroke="#102438" stroke-width="2.4" />
+        <ellipse cx="20" cy="25" rx="12" ry="10" fill="#FFFFFF" stroke="#102438" stroke-width="2.4" />
+        <circle cx="15.4" cy="24.6" r="1.7" fill="#102438" />
+        <circle cx="24.6" cy="24.6" r="1.7" fill="#102438" />
+      </svg>
+    </a>
+  </nav>
 
   <style is:global>
     body {
       overflow-x: clip;
     }
+    .zmain {
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(#102438, #0d4f8c);
+      overflow: visible;
+    }
   </style>
   <style>
-    /* ヒーロー：イラスト帯＋記事カルーセル（オモコロ対応付け、モックv12） */
+    /* ヒーロー：イラスト帯＋記事カルーセル（公開中のまま） */
     .hero {
       position: relative;
       background: #fffbf3;
@@ -518,110 +500,6 @@ const madPillar: PillarItem[] = [
       }
       .hero-bg img.char {
         display: block;
-      }
-    }
-    /* 流れる帯：回転は .strip に残し、背景と余白は内側の .strip-clip へ移す。
-       -76px = 本番の -40px − 波タイル高 36px、66px = 本番の 30px + 36px
-       （mock/README.md「モック内部の値と本番の対応」）。 */
-    .strip {
-      background: transparent;
-      margin-top: -76px;
-      margin-bottom: -36px;
-      padding: 0;
-      overflow: visible;
-      position: relative;
-      z-index: 3;
-      transform: rotate(-3.3deg);
-    }
-    .strip-clip {
-      position: relative;
-      overflow: hidden;
-      background: #0d4f8c;
-      padding: 66px 0;
-    }
-    @media (min-width: 1300px) {
-      .strip {
-        transform: rotate(-2.7deg);
-      }
-    }
-    @media (min-width: 1700px) {
-      .strip {
-        transform: rotate(-2.1deg);
-      }
-    }
-    @media (min-width: 2200px) {
-      .strip {
-        transform: rotate(-1.6deg);
-      }
-    }
-    .strip-track {
-      display: flex;
-      width: max-content;
-      animation-name: stflow;
-      animation-timing-function: linear;
-      animation-iteration-count: infinite;
-    }
-    .strip:hover .strip-track {
-      animation-play-state: paused;
-    }
-    @keyframes stflow {
-      to {
-        transform: translateX(-50%);
-      }
-    }
-    .strip-set {
-      display: flex;
-      gap: 16px;
-      padding-right: 16px;
-    }
-    .st-card {
-      flex: none;
-      width: 296px;
-      height: 167px;
-      background: #e3eef8;
-      border-radius: 6px;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-    }
-    .st-card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transform: scale(1.05);
-      display: block;
-      transition: transform 0.25s;
-    }
-    .st-card:hover img {
-      transform: scale(1.13);
-    }
-    .st-typo {
-      transition: transform 0.18s;
-      color: var(--ink);
-      font-weight: 700;
-      font-size: 15px;
-      line-height: 1.5;
-      text-align: center;
-      padding: 10px;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .st-card {
-      transition: background-color 0.18s;
-    }
-    .st-card:hover {
-      background: #d3e5f6;
-    }
-    .st-card:hover .st-typo {
-      transform: scale(1.08);
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .strip-track {
-        animation: none;
       }
     }
     .hero-in {
@@ -760,294 +638,215 @@ const madPillar: PillarItem[] = [
       min-height: 66px;
       text-decoration: none;
     }
-    .date {
+
+    /* 現在地（区切りの目印） */
+    .z-nav {
+      position: fixed;
+      top: 50%;
+      right: calc(12px * var(--zs, 1));
+      transform: translateY(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: calc(10px * var(--zs, 1));
+      padding: calc(30px * var(--zs, 1)) calc(20px * var(--zs, 1));
+      width: calc(90px * var(--zs, 1));
+      background: #102438;
+      border-radius: calc(45px * var(--zs, 1));
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease;
+    }
+    .z-nav.is-on {
+      opacity: 1;
+      visibility: visible;
+    }
+    .z-nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: calc(85px * var(--zs, 1));
+      text-decoration: none;
+    }
+    .z-nav-dot {
+      width: calc(26px * var(--zs, 1));
+      height: calc(26px * var(--zs, 1));
+      border-radius: 50%;
+      background: #fff;
+      display: block;
+    }
+    .z-nav-mimi {
+      display: none;
+      width: calc(52px * var(--zs, 1));
+      height: auto;
+    }
+    .z-nav-item[aria-current] .z-nav-dot {
+      display: none;
+    }
+    .z-nav-item[aria-current] .z-nav-mimi {
+      display: block;
+    }
+    @media (max-width: 760px) {
+      .z-nav {
+        top: auto;
+        right: auto;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        left: 50%;
+        transform: translateX(-50%);
+        flex-direction: row;
+        gap: 2px;
+        padding: 6px 12px;
+        width: auto;
+        border-radius: 22px;
+      }
+      .z-nav-item {
+        width: 44px;
+        height: 40px;
+      }
+      .z-nav-dot {
+        width: 13px;
+        height: 13px;
+      }
+      .z-nav-mimi {
+        width: 30px;
+      }
+    }
+
+    /* 中身：新着記事 */
+    .z-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: calc(15px * var(--zs, 1));
+    }
+    .z-card {
+      min-width: 0;
+    }
+    .z-thumb {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 4 / 3;
+      border-radius: 5px;
+      overflow: hidden;
+      padding: 10px;
+      text-decoration: none;
+      font-weight: 800;
+      color: #fff;
+      text-align: center;
+    }
+    .z-thumb.mad {
+      background: var(--blue);
+    }
+    .z-thumb.plug {
+      background: var(--blue-mid);
+    }
+    .z-thumb.diary {
+      background: var(--pale);
+      color: var(--ink);
+    }
+    .z-thumb.news {
+      background: var(--line);
+      color: var(--ink);
+    }
+    .z-tag {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 3px;
+      background: var(--blue);
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
+    .z-tag.plug {
+      background: var(--blue-mid);
+    }
+    .z-tag.diary {
+      background: #fff;
+      border: 1px solid var(--blue);
+      color: var(--blue);
+    }
+    .z-tag.news {
+      background: var(--pale);
+      color: var(--blue);
+    }
+    .z-tt {
+      overflow-wrap: anywhere;
+      font-size: clamp(11px, calc(10px + 4px * var(--zs, 1)), 15px);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .z-card-title {
+      overflow-wrap: anywhere;
+      font-size: clamp(12px, calc(15px * var(--zs, 1)), 18px);
+      font-weight: 800;
+      line-height: 1.5;
+      margin: 8px 0 2px;
+    }
+    .z-card-title a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .z-card-title a:hover {
+      color: var(--blue);
+    }
+    .z-lead {
       color: var(--sub);
-      font-size: 13px;
+      font-size: clamp(11.5px, calc(10.5px + 2px * var(--zs, 1)), 13.5px);
+      line-height: 1.55;
+      margin: 0 0 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .z-date {
+      color: var(--sub);
+      font-size: clamp(9.5px, calc(9px + 3px * var(--zs, 1)), 13px);
+      margin: 0;
     }
     .new-badge {
       display: inline-block;
-      margin-left: 8px;
+      margin-left: 6px;
       vertical-align: 2px;
       background: var(--blue);
       color: #fff;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
-      padding: 2px 7px;
+      padding: 1px 6px;
       border-radius: 3px;
       letter-spacing: 0.08em;
     }
-
-    .thumb {
-      border-radius: 5px;
-      border: 1px solid var(--line);
-      aspect-ratio: 40 / 21;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 22px;
-      color: #fff;
-      letter-spacing: 0.08em;
-      text-align: center;
-      padding: 16px;
-      position: relative;
-      text-decoration: none;
-      transition: background-color 0.18s;
-    }
-    .thumb.mad {
-      background: var(--blue);
-    }
-    .thumb.plug {
-      background: var(--blue-mid);
-    }
-    .thumb.diary {
-      background: var(--pale);
-      color: var(--ink);
-    }
-    .thumb.news {
-      background: var(--line);
-      color: var(--ink);
-    }
-    .thumb .tt {
-      transition: transform 0.18s;
-    }
-    a.thumb:hover .tt {
-      transform: scale(1.12);
-    }
-    a.thumb.mad:hover {
-      background: #2068a8;
-    }
-    a.thumb.plug:hover {
-      background: #3580c4;
-    }
-    a.thumb.diary:hover {
-      background: #d3e5f6;
-    }
-    a.thumb.news:hover {
-      background: #bcd6f0;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      a.thumb:hover .tt {
-        transform: none;
-      }
-    }
-    .tag {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 3px;
-      background: var(--blue);
-      color: #fff;
-      letter-spacing: 0.05em;
-    }
-    .tag.plug {
-      background: var(--blue-mid);
-    }
-    .tag.diary {
-      background: #fff;
-      border: 1.5px solid var(--blue);
-      color: var(--blue);
-    }
-    .tag.news {
-      background: var(--pale);
-      color: var(--blue);
-    }
-
-    .chip {
+    .z-more {
       display: inline-block;
-      font-size: 12px;
+      margin-top: calc(14px * var(--zs, 1));
+      color: var(--blue);
+      font-size: 13.5px;
       font-weight: 700;
-      color: #fff;
-      padding: 3px 12px;
-      border-radius: 3px;
-      background: var(--blue);
-    }
-    .chip.plug {
-      background: var(--blue-mid);
-    }
-    .chip.diary {
-      background: #fff;
-      border: 1.5px solid var(--blue);
-      color: var(--blue);
-    }
-    .chip.news {
-      background: var(--pale);
-      color: var(--blue);
-    }
-
-    .sb-list {
-      display: flex;
-      flex-direction: column;
-    }
-    .sb-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      padding: 10px 14px;
-      border-top: 1px solid var(--line);
       text-decoration: none;
     }
-    .sb-row:hover .sb-title {
-      color: var(--blue);
-    }
-    .sb-thumb {
-      flex: none;
-      width: 96px;
-      aspect-ratio: 16 / 9;
-      border-radius: 4px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      background: var(--paper);
-    }
-    .sb-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.25s;
-    }
-    .sb-row:hover .sb-thumb img {
-      transform: scale(1.08);
-    }
-    .sb-thumb.empty {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--sub);
-      font-weight: 800;
-      font-size: 15px;
-    }
-    .sb-text {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-    .sb-title {
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 1.45;
-      color: var(--ink);
-    }
-    .sb-row .date {
-      font-size: 12px;
+    .z-more:hover {
+      text-decoration: underline;
     }
 
-    .section {
-      padding: 48px 0;
-    }
-    .section.alt {
-      background: var(--cream);
-    }
-    h2.sec {
-      font-size: 26px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin: 0 0 26px;
-      justify-content: center;
+    /* 中身：みみっち（白い面の上） */
+    .z-model {
       text-align: center;
-    }
-    h2.sec::before,
-    h2.sec::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--line);
-    }
-    h2.sec .sec-char {
-      height: 48px;
-      width: auto;
-      flex: none;
-    }
-    h2.sec .sec-char.flip {
-      transform: scaleX(-1);
-    }
-
-    /* 触れるキャラ（3D）セクション：青は回転した内側（.bandbot）が描き、
-       外側ラッパー（.bandwrap）の上端マスクで波にする。clip-path は使わない。 */
-    .model-sec {
-      background: transparent;
-      margin-top: -30px;
-      padding-top: 92px;
-      padding-bottom: 148px;
-      position: relative;
-    }
-    .bandwrap {
-      position: absolute;
-      inset: 20px -120px -90px;
-      z-index: 0;
-      transform: rotate(4.3deg);
-    }
-    .bandbot {
-      position: absolute;
-      left: -60px;
-      right: -60px;
-      top: -160px;
-      height: calc(100% + 88px);
-      background: #0d4f8c;
-      transform: rotate(-7.7deg);
-    }
-    .model-sec > .wrap {
-      position: relative;
-      z-index: 2;
-    }
-    #pillars {
-      position: relative;
-    }
-    .model-sec-char {
-      position: absolute;
-      top: -112px;
-      right: 48px;
-      height: 118px;
-      width: auto;
-      z-index: 3;
-      pointer-events: none;
-    }
-    @media (min-width: 761px) {
-      .pillars .works-block:nth-child(2) {
-        margin-top: 22px;
-      }
-      .pillars .works-block:nth-child(3) {
-        margin-top: 44px;
-      }
-    }
-    @media (max-width: 760px) {
-      .strip {
-        margin-bottom: -20px;
-        transform: rotate(-4.9deg);
-      }
-      .st-card {
-        width: 248px;
-        height: 140px;
-      }
-      .hero-in {
-        padding-bottom: 72px;
-      }
-      .model-sec {
-        padding-top: 72px;
-        padding-bottom: 128px;
-      }
-      .model-sec-char {
-        height: 84px;
-        top: -80px;
-        right: 16px;
-      }
-    }
-    .model-sec h2.sec {
-      color: #fff;
-    }
-    .model-sec h2.sec::before,
-    .model-sec h2.sec::after {
-      background: rgba(255, 255, 255, 0.45);
     }
     .model-stage {
       position: relative;
-      height: 460px;
+      height: calc(280px * var(--zs, 1));
     }
     .model-stage canvas {
       position: absolute;
@@ -1062,11 +861,11 @@ const madPillar: PillarItem[] = [
     .model-shadow {
       position: absolute;
       left: 50%;
-      bottom: 30px;
-      width: 250px;
-      height: 36px;
+      bottom: 7%;
+      width: 34%;
+      height: 7%;
       transform: translateX(-50%);
-      background: rgba(4, 34, 62, 0.4);
+      background: rgba(4, 34, 62, 0.22);
       border-radius: 50%;
       filter: blur(9px);
       pointer-events: none;
@@ -1077,7 +876,7 @@ const madPillar: PillarItem[] = [
       display: flex;
       align-items: center;
       justify-content: center;
-      color: rgba(255, 255, 255, 0.85);
+      color: var(--sub);
       font-size: 15px;
       font-weight: 700;
       margin: 0;
@@ -1091,7 +890,7 @@ const madPillar: PillarItem[] = [
       align-items: center;
       justify-content: center;
       gap: 10px;
-      color: rgba(255, 255, 255, 0.85);
+      color: var(--sub);
       font-weight: 700;
     }
     .model-fallback[hidden] {
@@ -1131,324 +930,236 @@ const madPillar: PillarItem[] = [
     .model-stage .bub {
       position: absolute;
       z-index: 2;
-      border: 2.5px solid rgba(255, 255, 255, 0.9);
-      background: rgba(255, 255, 255, 0.3);
+      border: 2.5px solid rgba(13, 79, 140, 0.45);
+      background: rgba(13, 79, 140, 0.08);
       border-radius: 50%;
       pointer-events: none;
       animation: bubUp 1.4s ease-out forwards;
     }
     .model-hint {
       text-align: center;
-      color: rgba(255, 255, 255, 0.85);
-      font-size: 13.5px;
-      margin: 4px 0 0;
-    }
-    @media (max-width: 760px) {
-      .model-stage {
-        height: 350px;
-      }
-      .model-shadow {
-        width: 190px;
-        bottom: 22px;
-      }
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 28px 24px;
-    }
-    .card h3 {
-      font-size: 18px;
-      font-weight: 900;
-      line-height: 1.55;
-      margin: 14px 0 6px;
-    }
-    .card h3 a {
-      color: var(--ink);
-      text-decoration: none;
-    }
-    .card .lead {
       color: var(--sub);
-      font-size: 14px;
-      margin: 0 0 6px;
-    }
-    .card .date {
-      margin: 0;
+      font-size: 13.5px;
+      margin: 2px 0 0;
     }
 
-
-    .pillars {
+    /* 中身：つくったもの */
+    .z-pillars {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: calc(15px * var(--zs, 1));
     }
-    /* 柱のブロック内リスト（プラグイン列） */
-    .col-list {
-      list-style: none;
-      margin: 0;
-      padding: 6px 14px 14px;
-    }
-    .col-list li {
-      border-top: 1px solid var(--line);
-      padding: 10px 0;
-    }
-    .col-list li:first-child {
-      border-top: none;
-    }
-    .col-list a {
-      font-weight: 700;
-      color: var(--ink);
-      text-decoration: none;
-      font-size: 14px;
-      line-height: 1.45;
-    }
-    .col-list a:hover {
-      color: var(--blue);
-    }
-    .col-list .date {
-      display: block;
-      font-size: 12px;
-      margin-top: 2px;
-    }
-
-    /* 音MAD列：オモコロのチャンネル枠型ブロック */
-    .works-block {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      overflow: hidden;
-      text-align: left;
+    .z-col {
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
-    .works-block .works-more {
-      margin-top: auto;
+    .z-col-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 8px;
+      font-size: clamp(12px, calc(19px * var(--zs, 1)), 26px);
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.3;
     }
-    .works-head {
-      background: var(--blue);
-      color: #fff;
-      text-align: center;
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      padding: 10px 12px;
-      margin: 0;
-      box-shadow: inset 0 -4px 0 var(--blue2);
-      position: relative;
-    }
-    .works-head .block-char {
-      position: absolute;
-      right: 10px;
-      bottom: -8px;
-      height: 60px;
+    .z-col-mimi {
+      height: clamp(22px, calc(30px * var(--zs, 1)), 42px);
       width: auto;
-      z-index: 2;
-      pointer-events: none;
+      margin-left: auto;
+      flex: none;
     }
-    .works-feature {
+    .z-feature {
       display: block;
-      padding: 14px 14px 12px;
       text-decoration: none;
     }
-    .works-feature:hover .wf-title {
-      color: var(--blue);
-    }
-    .wf-thumb {
+    .z-fthumb {
       display: block;
-      aspect-ratio: 16 / 9;
+      aspect-ratio: 4 / 3;
       border-radius: 5px;
       overflow: hidden;
       border: 1px solid var(--line);
-      background: var(--paper);
+      background: var(--paper, #eef4fa);
     }
-    .wf-thumb img {
+    .z-fthumb img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transform: scale(1.05);
       display: block;
       transition: transform 0.25s;
+      transform: scale(1.03);
     }
-    .works-feature:hover .wf-thumb img {
-      transform: scale(1.12);
-    }
-    .wf-thumb.typo > span {
-      transition: transform 0.18s;
-    }
-    .works-feature:hover .wf-thumb.typo {
-      background: #2068a8;
-    }
-    .works-feature:hover .wf-thumb.typo.plug {
-      background: #3580c4;
-    }
-    .works-feature:hover .wf-thumb.typo > span {
+    .z-feature:hover .z-fthumb img {
       transform: scale(1.1);
     }
-    .wf-thumb.typo.plug {
-      background: var(--blue-mid);
-    }
-    .wf-thumb.sb-empty {
+    .z-fthumb.typo {
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--sub);
-      font-weight: 800;
-      font-size: 28px;
-    }
-    .wf-meta.end {
-      justify-content: flex-end;
-    }
-    .wf-thumb.typo {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
+      padding: 8px;
       background: var(--blue);
-      transition: background-color 0.18s;
       color: #fff;
       font-weight: 800;
-      font-size: 17px;
+      font-size: 13px;
       text-align: center;
+      line-height: 1.4;
     }
-    .wf-meta {
+    .z-fthumb.typo > span {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .z-fthumb.typo.plug {
+      background: var(--blue-mid);
+    }
+    .z-fthumb.sb-empty {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-top: 10px;
-    }
-    .wf-meta .tag {
-      position: static;
-    }
-    .wf-meta .date {
-      font-size: 12px;
+      justify-content: center;
       color: var(--sub);
-    }
-    .wf-title {
-      display: block;
-      margin-top: 6px;
-      font-size: 16px;
       font-weight: 800;
-      line-height: 1.5;
+      font-size: 26px;
+    }
+    .z-metaline {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+    .z-ftitle {
+      display: block;
+      overflow-wrap: anywhere;
+      font-size: clamp(11px, calc(16px * var(--zs, 1)), 19px);
+      font-weight: 800;
+      line-height: 1.45;
       color: var(--ink);
     }
-    .wrow {
-      text-decoration: none;
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      padding: 10px 14px;
-      border-top: 1px solid var(--line);
-    }
-    .wrow:hover .wr-title {
+    .z-feature:hover .z-ftitle {
       color: var(--blue);
     }
-    .wr-thumb {
+    .z-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 7px 0;
+      text-decoration: none;
+      min-width: 0;
+    }
+    .z-row + .z-row {
+      border-top: 1px solid var(--line);
+    }
+    .z-row-thumb {
       flex: none;
-      width: 96px;
-      aspect-ratio: 16 / 9;
+      width: 38%;
+      aspect-ratio: 1 / 1;
       border-radius: 4px;
       overflow: hidden;
       border: 1px solid var(--line);
-      background: var(--paper);
+      background: var(--paper, #eef4fa);
     }
-    .wr-thumb img {
-      transform: scale(1.05);
+    .z-row-thumb img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
       transition: transform 0.25s;
     }
-    .wrow:hover .wr-thumb img {
-      transform: scale(1.14);
+    .z-row:hover .z-row-thumb img {
+      transform: scale(1.08);
     }
-    .wr-thumb.typo > span {
-      transition: transform 0.18s;
-    }
-    .wrow:hover .wr-thumb.typo {
-      background: #2068a8;
-    }
-    .wrow:hover .wr-thumb.typo.plug {
-      background: #3580c4;
-    }
-    .wrow:hover .wr-thumb.typo > span {
-      transform: scale(1.1);
-    }
-    .wr-thumb.typo.plug {
-      background: var(--blue-mid);
-    }
-    .wr-thumb.typo {
+    .z-row-thumb.typo {
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 4px;
       background: var(--blue);
-      transition: background-color 0.18s;
       color: #fff;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 700;
-      text-align: center;
       line-height: 1.3;
-    }
-    .wr-title {
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 1.45;
-      color: var(--ink);
-    }
-    .works-more {
-      text-decoration: none;
-      display: block;
-      width: fit-content;
-      margin: 14px auto 16px;
-      border: 1.5px solid var(--blue);
-      color: var(--blue);
-      background: var(--card);
-      border-radius: 999px;
-      padding: 7px 24px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-    .works-more:hover {
-      box-shadow: 3px 3px 0 var(--blue);
-    }
-    .pillar h3 {
-      font-size: 21px;
-      font-weight: 900;
-      margin: 0;
-      border-bottom: 2px solid var(--blue);
-      padding-bottom: 8px;
       text-align: center;
     }
-    .pillar ul {
-      list-style: none;
-      margin: 8px 0 0;
-      padding: 0;
+    .z-row-thumb.typo.plug {
+      background: var(--blue-mid);
     }
-    .pillar li {
-      border-top: 1px solid var(--line);
-      padding: 12px 0 4px;
-    }
-    .pillar li a {
-      color: var(--ink);
+    .z-row-title {
+      overflow-wrap: anywhere;
+      font-size: clamp(10px, calc(11px + 2px * var(--zs, 1)), 14px);
       font-weight: 700;
-      text-decoration: none;
-      display: block;
-      line-height: 1.55;
+      line-height: 1.4;
+      color: var(--ink);
+      min-width: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
-    .pillar li .date {
-      display: block;
-      margin-top: 2px;
+    .z-row:hover .z-row-title {
+      color: var(--blue);
     }
-
+    .z-col .z-more {
+      margin-top: auto;
+      padding-top: 8px;
+    }
 
     @media (max-width: 760px) {
-      .grid {
+      .z-cards {
         grid-template-columns: 1fr;
+        gap: 12px;
       }
-      .hero h1 {
-        font-size: 26px;
+      .z-card {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .z-thumb {
+        flex: 0 0 26%;
+        aspect-ratio: 16 / 10;
+        padding: 6px;
+      }
+      .z-tt {
+        display: none;
+      }
+      .z-card-text {
+        min-width: 0;
+      }
+      .z-card-title {
+        margin: 0 0 2px;
+        font-size: 14px;
+      }
+      .z-lead {
+        display: none;
+      }
+      .z-date {
+        font-size: 12px;
+      }
+      .z-pillars {
+        grid-template-columns: 1fr;
+        gap: 26px;
+      }
+      .z-col-head {
+        font-size: 16px;
+        margin-bottom: 6px;
+      }
+      .z-col-mimi {
+        height: 30px;
+      }
+      .z-fthumb {
+        aspect-ratio: 5 / 2;
+      }
+      .z-ftitle {
+        font-size: 14px;
+      }
+      .z-row-thumb {
+        width: 24%;
+        aspect-ratio: 16 / 10;
+      }
+      .z-row-title {
+        font-size: 13px;
+      }
+      .z-model .model-stage {
+        height: clamp(210px, 60vw, 360px);
       }
     }
   </style>
@@ -1482,197 +1193,39 @@ const madPillar: PillarItem[] = [
     const reduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches;
-    document
-      .querySelectorAll('.hero-bg img.char')
-      .forEach((img) => {
-        img.addEventListener('click', () => {
-          if (!heroBg) return;
-          const side = img.classList.contains('left') ? 'l' : 'r';
-          const quip = document.getElementById(`quip-${side}`);
-          const bg = heroBg.getBoundingClientRect();
-          const r = img.getBoundingClientRect();
-          if (quip) {
-            quip.textContent =
-              quips[Math.floor(Math.random() * quips.length)];
-            quip.style.left = `${r.left - bg.left + r.width / 2}px`;
-            quip.style.top = `${r.top - bg.top - 8}px`;
-            quip.classList.add('show');
-            window.setTimeout(() => quip.classList.remove('show'), 2200);
-          }
-          if (reduced) return;
-          img.classList.remove('poyon');
-          void img.offsetWidth;
-          img.classList.add('poyon');
-          for (let i = 0; i < 5; i++) {
-            const b = document.createElement('span');
-            b.className = 'bub';
-            const size = 10 + Math.random() * 14;
-            b.style.width = `${size}px`;
-            b.style.height = `${size}px`;
-            b.style.left = `${r.left - bg.left + r.width * (0.25 + Math.random() * 0.5)}px`;
-            b.style.top = `${r.top - bg.top + r.height * 0.12}px`;
-            b.style.animationDelay = `${Math.random() * 0.25}s`;
-            heroBg.appendChild(b);
-            window.setTimeout(() => b.remove(), 1900);
-          }
-        });
+    document.querySelectorAll('.hero-bg img.char').forEach((img) => {
+      img.addEventListener('click', () => {
+        if (!heroBg) return;
+        const side = img.classList.contains('left') ? 'l' : 'r';
+        const quip = document.getElementById(`quip-${side}`);
+        const bg = heroBg.getBoundingClientRect();
+        const r = img.getBoundingClientRect();
+        if (quip) {
+          quip.textContent =
+            quips[Math.floor(Math.random() * quips.length)];
+          quip.style.left = `${r.left - bg.left + r.width / 2}px`;
+          quip.style.top = `${r.top - bg.top - 8}px`;
+          quip.classList.add('show');
+          window.setTimeout(() => quip.classList.remove('show'), 2200);
+        }
+        if (reduced) return;
+        img.classList.remove('poyon');
+        void img.offsetWidth;
+        img.classList.add('poyon');
+        for (let i = 0; i < 5; i++) {
+          const b = document.createElement('span');
+          b.className = 'bub';
+          const size = 10 + Math.random() * 14;
+          b.style.width = `${size}px`;
+          b.style.height = `${size}px`;
+          b.style.left = `${r.left - bg.left + r.width * (0.25 + Math.random() * 0.5)}px`;
+          b.style.top = `${r.top - bg.top + r.height * 0.12}px`;
+          b.style.animationDelay = `${Math.random() * 0.25}s`;
+          heroBg.appendChild(b);
+          window.setTimeout(() => b.remove(), 1900);
+        }
       });
-  </script>
-
-  <script>
-    // 波の境界のジオメトリ。CSS で書ける角度は CSS に置き、
-    // 幅に依存して計算が必要な位置（帯の下端フィット・キャラの足元・
-    // 右の子の舌の逃げ）だけをここで求める（承認済みモックと同じ式）。
-    (() => {
-      const TILE = 36;
-      const TA = 4.3; // みみっち帯の上端の角度（度）
-      const BA = 3.4; // みみっち帯の下端の角度（度、右が上がる）
-      const MOB = 64; // 760px 以下のみみっち帯の落差（px）
-      const WRAP_X = 120;
-      const INNER_X = 60;
-      const WRAP_TOP = 20;
-      const INNER_TOP = 160;
-      const INNER_EXTRA = 88;
-      const WRAP_BOTTOM = 90;
-
-      // 帯の下端（マスク前の内側 div の下端線）のページ y。
-      // 外側ラッパー rotate(+a1) の中の内側 div rotate(-(a1+a2)) の下端。
-      const bandBottomLineY = (model, xPage, a1, a2, b, extra) => {
-        const mr = model.getBoundingClientRect();
-        const sy = window.scrollY;
-        const sx = window.scrollX;
-        const top = mr.top + sy;
-        const left = mr.left + sx;
-        const W = mr.width;
-        const Hm = mr.height;
-        const wrapL = left - WRAP_X;
-        const wrapT = top + WRAP_TOP;
-        const wrapW = W + 2 * WRAP_X;
-        const wrapH = Hm - WRAP_TOP + b;
-        const inL = wrapL - INNER_X;
-        const inT = wrapT - INNER_TOP;
-        const Wi = wrapW + 2 * INNER_X;
-        const Hi = wrapH + extra;
-        const th = -(a1 + a2);
-        const cw = [wrapL + wrapW / 2, wrapT + wrapH / 2];
-        const ci = [inL + Wi / 2, inT + Hi / 2];
-        const rot = (p, c, a) => {
-          const x = p[0] - c[0];
-          const y = p[1] - c[1];
-          return [
-            c[0] + x * Math.cos(a) - y * Math.sin(a),
-            c[1] + x * Math.sin(a) + y * Math.cos(a),
-          ];
-        };
-        const xf = (p) => rot(rot(p, ci, th), cw, a1);
-        const bl = xf([inL, inT + Hi]);
-        const br = xf([inL + Wi, inT + Hi]);
-        const t = (xPage - bl[0]) / (br[0] - bl[0]);
-        return bl[1] + t * (br[1] - bl[1]);
-      };
-
-      // 帯の下端の最も低い点（左端）を、セクション下端の 2px 上へ収める。
-      // 下端線は内側の高さにほぼ 1:1 で動くので、数回の固定点反復で足りる。
-      // ラッパーの下端はマスクのクリップ箱なので、内側の下端より下に残す。
-      const fitBandBottom = (model, a1, a2) => {
-        const wrap = model.querySelector('.bandwrap');
-        const inner = model.querySelector('.bandbot');
-        if (!wrap || !inner) {
-          return { bottom: WRAP_BOTTOM, extra: INNER_EXTRA };
-        }
-        const mr = model.getBoundingClientRect();
-        const target = mr.bottom + window.scrollY - 2;
-        const xLeft = mr.left + window.scrollX;
-        const b = Math.max(WRAP_BOTTOM, (mr.width / 2) * Math.tan(a1) + 24);
-        wrap.style.bottom = -b + 'px';
-        let extra = INNER_EXTRA;
-        for (let i = 0; i < 4; i++) {
-          const y = bandBottomLineY(model, xLeft, a1, a2, b, extra);
-          extra += target - y;
-        }
-        inner.style.height = 'calc(100% + ' + extra + 'px)';
-        return { bottom: b, extra };
-      };
-
-      const update = () => {
-        const model = document.querySelector('.model-sec');
-        let bottomFit = { bottom: WRAP_BOTTOM, extra: INNER_EXTRA };
-        if (model) {
-          const W = model.offsetWidth || 1;
-          const mob = window.innerWidth <= 760;
-          // デスクトップは角度固定。760px 以下は落差 64px から角度を出す。
-          const a1 = mob ? Math.atan(MOB / W) : (TA * Math.PI) / 180;
-          const a2 = mob ? Math.atan(MOB / W) : (BA * Math.PI) / 180;
-          const wrap = model.querySelector('.bandwrap');
-          const inner = model.querySelector('.bandbot');
-          if (wrap) {
-            wrap.style.transform =
-              'rotate(' + (a1 * 180) / Math.PI + 'deg)';
-          }
-          if (inner) {
-            inner.style.transform =
-              'rotate(' + (-(a1 + a2) * 180) / Math.PI + 'deg)';
-          }
-          bottomFit = fitBandBottom(model, a1, a2);
-          // お座りキャラの足を、帯の下端の最も低い位置（波の谷）に乗せる。
-          const char = document.querySelector('.model-sec-char');
-          const pillars = document.querySelector('#pillars');
-          if (char && pillars) {
-            const cr = char.getBoundingClientRect();
-            const pr = pillars.getBoundingClientRect();
-            const xc = cr.left + window.scrollX + cr.width / 2;
-            const lineY = bandBottomLineY(
-              model,
-              xc,
-              a1,
-              a2,
-              bottomFit.bottom,
-              bottomFit.extra,
-            );
-            const feet = lineY - (TILE - 2);
-            char.style.top =
-              feet - cr.height - (pr.top + window.scrollY) + 'px';
-          }
-        }
-        // ヒーロー右の子：舌（絵の上から 0.710〜0.833）が流れる帯の
-        // 最も高い山にも隠れないよう、bottom を測って上げる。
-        const rightChar = document.querySelector('.hero-bg img.char.right');
-        const strip = document.querySelector('.strip');
-        if (
-          rightChar &&
-          strip &&
-          getComputedStyle(rightChar).display !== 'none'
-        ) {
-          const baseBottom = 38;
-          rightChar.style.setProperty('bottom', baseBottom + 'px', 'important');
-          const sb = strip.getBoundingClientRect();
-          const rc = rightChar.getBoundingClientRect();
-          const tongueBottomRatio = 0.833;
-          const desiredBoxBottom =
-            sb.top +
-            window.scrollY -
-            6 +
-            (1 - tongueBottomRatio) * rc.height;
-          const delta = rc.bottom + window.scrollY - desiredBoxBottom;
-          rightChar.style.setProperty(
-            'bottom',
-            baseBottom + delta + 'px',
-            'important',
-          );
-        }
-      };
-
-      update();
-      window.addEventListener('resize', update);
-      window.addEventListener('load', update);
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(update);
-      }
-      const modelEl = document.querySelector('.model-sec');
-      if (window.ResizeObserver && modelEl) {
-        new ResizeObserver(update).observe(modelEl);
-      }
-    })();
+    });
   </script>
 
   <script is:inline type="importmap">
@@ -1724,7 +1277,11 @@ const madPillar: PillarItem[] = [
 
     let renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: true,
+        preserveDrawingBuffer: true,
+      });
     } catch (e) {
       showFallback();
       throw e;
@@ -1956,5 +1513,226 @@ const madPillar: PillarItem[] = [
     // 検証用フック（見た目には影響しない）
     window.__mimiExpr = (i) => setExpr(i);
     window.__mimiTap = () => tap();
+  </script>
+
+  <script>
+    import { pcLayout, pcSvg } from '../lib/zgeom';
+
+    const root = document.documentElement;
+    const zmain = document.querySelector<HTMLElement>('.zmain');
+    const secs = Array.from(
+      document.querySelectorAll<HTMLElement>('.zsec'),
+    );
+    const hero = document.querySelector<HTMLElement>('.hero');
+    const nav = document.querySelector<HTMLElement>('.z-nav');
+
+    const secById = (id: string) => secs.find((s) => s.id === id);
+
+    // 最初の画面の大きいみみっちの「下の切れ目」を、紺の境目の下へ隠す。
+    // 境目はまっすぐ（グラデーションの上端）。切れ目の最も高い点より 2px 上にする。
+    function imgBottomEdgeTop(img: HTMLImageElement): number {
+      const cs = getComputedStyle(img);
+      const m = new DOMMatrix(cs.transform === 'none' ? '' : cs.transform);
+      const origin = cs.transformOrigin.split(' ').map((v) => parseFloat(v));
+      const ox = origin[0] || img.offsetWidth / 2;
+      const oy = origin[1] || img.offsetHeight / 2;
+      const w = img.offsetWidth;
+      const h = img.offsetHeight;
+      // 変形前の下端の2点を、transform-origin を中心に変形する。
+      return Math.min(
+        ...[
+          [0, h],
+          [w, h],
+        ].map(([x, y]) => {
+          const vx = x - ox;
+          const vy = y - oy;
+          return (
+            (img.offsetParent as HTMLElement | null)?.getBoundingClientRect()
+              .top ?? 0
+          ) +
+            img.offsetTop +
+            oy +
+            (m.b * vx + m.d * vy + m.f);
+        }),
+      );
+    }
+
+    const isMobile = () => !window.matchMedia('(min-width: 761px)').matches;
+
+    function fitBoundary(mobile: boolean) {
+      if (!hero || !zmain) return;
+      const hb = hero.getBoundingClientRect().bottom;
+      let cutTop = hb;
+      if (mobile) {
+        const art = hero.querySelector<HTMLImageElement>('img.single');
+        if (art) cutTop = Math.min(cutTop, art.getBoundingClientRect().bottom);
+      } else {
+        hero.querySelectorAll<HTMLImageElement>('img.char').forEach((img) => {
+          cutTop = Math.min(cutTop, imgBottomEdgeTop(img));
+        });
+      }
+      const overlap = Math.max(0, Math.round(hb - cutTop + 2));
+      zmain.style.marginTop = `${-overlap}px`;
+
+      // 帯の上の耳がカルーセルに重ならない位置まで、最初の帯を下げる。
+      const W = root.clientWidth;
+      const scale = Math.min(W, 1440) / 1000;
+      const first = secs[0];
+      if (!first) return;
+      const baseGap = mobile ? (W * 12) / 390 : 36 * scale;
+      const car = hero.querySelector('#hero-cards');
+      const cb = car ? car.getBoundingClientRect().bottom : 0;
+      const earH = mobile ? (W * 38) / 390 : 101 * scale;
+      const boundary = hb - overlap;
+      let gap = baseGap;
+      if (boundary + gap - earH < cb + 12) {
+        gap += cb + 12 - (boundary + gap - earH);
+      }
+      zmain.style.paddingTop = `${gap}px`;
+    }
+
+    function layout() {
+      const W = root.clientWidth;
+      const mobile = isMobile();
+      const scale = Math.min(W, 1440) / 1000;
+      root.style.setProperty('--zs', String(scale));
+
+      secs.forEach((sec) => {
+        const side = (sec.dataset.side === 'R' ? 'R' : 'L') as 'L' | 'R';
+        const content = sec.querySelector<HTMLElement>('.zsec-content');
+        const bg = sec.querySelector<HTMLElement>('.zsec-bg');
+        if (!content || !bg) return;
+        if (mobile) {
+          sec.style.removeProperty('height');
+          sec.style.removeProperty('--zx');
+          bg.innerHTML = '';
+          return;
+        }
+        const offset = Math.max(0, (W - 1440) / 2);
+        sec.style.setProperty('--zx', `${offset}px`);
+
+        // 白い面の下端（中身の左右の端）から、必要な縦の伸び e を出す。
+        const contentTop = 260 * scale;
+        const ch = content.getBoundingClientRect().height;
+        const bottom = contentTop + ch + 18;
+        // 白い面の下端は x によって違う（左端と右端の両方を見る）。
+        const baseAt = (x: number) => {
+          if (side === 'L') {
+            if (x <= 352) return 540;
+            return 540 + (Math.min(x, 1090) - 352) / (1090 - 352) * 52;
+          }
+          if (x <= 458) return 470 + ((x + 90) / (458 + 90)) * 70;
+          if (x >= 690) return 215;
+          return 215 + ((690 - x) / (690 - 458)) * (540 - 215);
+        };
+        // R の右側は伸び e の効きが 0.776 倍になる。
+        const slopeAt = (x: number) => {
+          if (side === 'L') return 1;
+          return x <= 458 ? 1 : (690 - x) / (690 - 458);
+        };
+        const x0 = side === 'L' ? 470 : 30;
+        const x1 = x0 + 420;
+        const extra = Math.max(
+          0,
+          ...([x0, x1] as const).map((x) => {
+            const base = baseAt(x) * scale;
+            const slope = slopeAt(x);
+            return (bottom - base) / (slope * scale);
+          }),
+        );
+        const layout = pcLayout(W, side, extra);
+        bg.innerHTML = pcSvg(
+          layout,
+          side,
+          sec.dataset.uid ?? sec.id,
+          sec.dataset.first === '1',
+        );
+        sec.style.height = `${layout.height}px`;
+
+        // 右側の見出しは、現在地と帯の斜めを避けた高さへ置く。
+        if (side === 'R') {
+          const title = sec.querySelector<HTMLElement>('.zsec-title');
+          if (title) {
+            const tw = title.getBoundingClientRect().width / scale;
+            const left = 890 - tw;
+            const yDesign =
+              108 + ((930 - (left - 8)) * (432 + extra)) / 308;
+            const top = Math.max(262, yDesign + 4);
+            sec.style.setProperty('--ztop', `${top * scale}px`);
+          }
+        }
+      });
+
+      fitBoundary(mobile);
+    }
+
+    let raf = 0;
+    const request = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        layout();
+      });
+    };
+
+    layout();
+    window.addEventListener('resize', request);
+    window.addEventListener('load', request);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(request);
+    }
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(request);
+      secs.forEach((sec) => {
+        const content = sec.querySelector('.zsec-content');
+        if (content) ro.observe(content);
+      });
+    }
+
+    // ---- 現在地 ----
+    if (nav) {
+      const items = Array.from(
+        nav.querySelectorAll<HTMLAnchorElement>('.z-nav-item'),
+      );
+      const setCurrent = (id: string) => {
+        items.forEach((a) => {
+          if (a.dataset.target === id) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
+      };
+      setCurrent('posts');
+
+      const line = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) setCurrent(e.target.id);
+          });
+        },
+        { rootMargin: '-40% 0px -60% 0px', threshold: 0 },
+      );
+      secs.forEach((s) => line.observe(s));
+
+      if (zmain) {
+        // 最初の画面の「見えている下端」（グラデーションの上端）が
+        // 画面の上端に来たら出す。見ている間は出さない。
+        new IntersectionObserver(
+          (entries) => {
+            nav.classList.toggle('is-on', entries[0].isIntersecting);
+          },
+          { rootMargin: '0px 0px -80% 0px', threshold: 0 },
+        ).observe(zmain);
+      }
+
+      items.forEach((a) => {
+        a.addEventListener('click', (ev) => {
+          const id = a.dataset.target;
+          if (!id) return;
+          const target = secById(id);
+          if (!target) return;
+          ev.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    }
   </script>
 </BaseLayout>
