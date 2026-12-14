@@ -135,24 +135,34 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
   }
 
   <div class="zmain">
-    <ZSection id="posts" side="L" title={['新着記事']} first={true} uid="posts">
+    <ZSection id="posts" side="L" title={['新着記事']} first={true} uid="posts" contentTop={240}>
       {latestPosts.length > 0 && (
-        <>
+        <div class="z-posts">
           <div class="z-cards">
-            {latestPosts.map((post) => (
-              <article class="z-card">
+            {latestPosts.map((post, i) => (
+              <article class:list={['z-card', i === 0 && 'z-card-main']}>
                 <a
-                  class={`z-thumb ${catOf(post.data.tags)}`}
+                  class:list={[
+                    'z-thumb',
+                    catOf(post.data.tags),
+                    post.data.image && 'has-img',
+                  ]}
                   href={`/posts/${post.id}/`}
                 >
                   <span class={`z-tag ${catOf(post.data.tags)}`}>
                     {catLabel[catOf(post.data.tags)]}
                   </span>
-                  <span class="z-tt">{post.data.title}</span>
+                  {post.data.image ? (
+                    <img src={post.data.image} alt="" />
+                  ) : (
+                    <span class="z-tt">{post.data.title}</span>
+                  )}
                 </a>
                 <div class="z-card-text">
                   <h3 class="z-card-title">
-                    <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                    <span class="z-card-title-text">
+                      <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                    </span>
                     {isNew(post.data.date) && <span class="new-badge">NEW</span>}
                   </h3>
                   {post.data.description && <p class="z-lead">{post.data.description}</p>}
@@ -162,7 +172,7 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
             ))}
           </div>
           <a class="z-more" href="/posts/">もっと見る ›</a>
-        </>
+        </div>
       )}
     </ZSection>
 
@@ -745,6 +755,16 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
       color: #fff;
       text-align: center;
     }
+    .z-thumb.has-img {
+      padding: 0;
+      background: var(--line);
+    }
+    .z-thumb.has-img img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
     .z-thumb.mad {
       background: var(--blue);
     }
@@ -794,11 +814,22 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
       margin-top: 12px;
     }
     .z-card-title {
-      overflow-wrap: anywhere;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
       font-size: clamp(12px, calc(15px * var(--zs, 1)), 18px);
       font-weight: 800;
       line-height: 1.5;
       margin: 8px 0 2px;
+    }
+    .z-card-title-text {
+      flex: 0 1 auto;
+      min-width: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
     }
     .z-card-title a {
       color: var(--ink);
@@ -807,15 +838,12 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
     .z-card-title a:hover {
       color: var(--blue);
     }
+    .z-card-title .new-badge {
+      flex: none;
+      margin-left: 0;
+    }
     .z-lead {
-      color: var(--sub);
-      font-size: clamp(11.5px, calc(10.5px + 2px * var(--zs, 1)), 13.5px);
-      line-height: 1.55;
-      margin: 0 0 3px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      display: none;
     }
     .z-date {
       color: var(--sub);
@@ -844,6 +872,64 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
     }
     .z-more:hover {
       text-decoration: underline;
+    }
+
+    /* 新着記事（PC）：新しい1件を大きく左に、残り2件を右の列へ */
+    @media (min-width: 761px) {
+      .z-posts {
+        display: grid;
+        grid-template-columns: 250fr 132fr;
+        column-gap: calc(38 / 420 * 100%);
+        row-gap: calc(10px * var(--zs, 1));
+        align-items: start;
+      }
+      .z-cards {
+        display: contents;
+      }
+      .z-card-main {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+      }
+      .z-card:nth-child(2) {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      .z-card:nth-child(3) {
+        grid-column: 2;
+        grid-row: 2;
+      }
+      .z-posts > .z-more {
+        grid-column: 2;
+        grid-row: 3;
+        margin-top: 0;
+      }
+      .z-card:not(.z-card-main) .z-thumb {
+        aspect-ratio: 190 / 112;
+      }
+      .z-tt {
+        margin-top: 0;
+        font-size: calc(13.194px * var(--zs, 1));
+        line-height: 1.4;
+        -webkit-line-clamp: 2;
+      }
+      .z-card-main .z-tt {
+        font-size: calc(19.444px * var(--zs, 1));
+      }
+      .z-card-title {
+        margin: calc(18px * var(--zs, 1)) 0 0;
+        font-size: calc(13.194px * var(--zs, 1));
+        line-height: 1.4;
+      }
+      .z-card-main .z-card-title {
+        font-size: calc(19.444px * var(--zs, 1));
+      }
+      .z-posts .z-tag {
+        font-size: clamp(10px, calc(9px * var(--zs, 1)), 13px);
+        padding: 2px 8px;
+      }
+      .z-posts .z-date {
+        line-height: 1.5;
+      }
     }
 
     /* 中身：みみっち（白い面の上） */
@@ -1626,7 +1712,9 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
         sec.style.setProperty('--zx', `${offset}px`);
 
         // 白い面の下端（中身の左右の端）から、必要な縦の伸び e を出す。
-        const contentTop = 260 * scale;
+        const contentTop =
+          content.getBoundingClientRect().top -
+          sec.getBoundingClientRect().top;
         const ch = content.getBoundingClientRect().height;
         const bottom = contentTop + ch + 18;
         // 白い面の下端は x によって違う（左端と右端の両方を見る）。
@@ -1662,19 +1750,6 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
           sec.dataset.first === '1',
         );
         sec.style.height = `${layout.height}px`;
-
-        // 右側の見出しは、現在地と帯の斜めを避けた高さへ置く。
-        if (side === 'R') {
-          const title = sec.querySelector<HTMLElement>('.zsec-title');
-          if (title) {
-            const tw = title.getBoundingClientRect().width / scale;
-            const left = 890 - tw;
-            const yDesign =
-              108 + ((930 - (left - 8)) * (432 + extra)) / 308;
-            const top = Math.max(262, yDesign + 4);
-            sec.style.setProperty('--ztop', `${top * scale}px`);
-          }
-        }
       });
 
       fitBoundary(mobile);

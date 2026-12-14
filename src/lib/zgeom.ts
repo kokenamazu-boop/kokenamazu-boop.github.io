@@ -35,14 +35,7 @@ const TR: Pt[] = [
 // 帯の角の丸み（pc.js の RR）。外側の曲がり角だけ。
 const RR = [0, 34, 34, 0, 0, 0, 120, 120, 0, 0];
 
-// 差し色（青緑）の面と、白い面。
-const L_ACCENT: Pt[] = [
-  [-90, 215],
-  [390, 215],
-  [150, 540],
-  [-90, 540],
-];
-const L_ACCENT_R: number[] = [0, 0, 0, 0];
+// 白い面。
 const L_FACE: Pt[] = [
   [480, 215],
   [1090, 215],
@@ -52,13 +45,6 @@ const L_FACE: Pt[] = [
 ];
 const L_FACE_R = [34, 0, 0, 0, 34];
 
-const R_ACCENT: Pt[] = [
-  [760, 215],
-  [1090, 215],
-  [1090, 590],
-  [480, 540],
-];
-const R_ACCENT_R: number[] = [0, 0, 0, 0];
 const R_FACE: Pt[] = [
   [-90, 215],
   [690, 215],
@@ -88,7 +74,6 @@ export type PcLayout = {
   extra: number;
   height: number;
   band: string;
-  accent: string;
   face: string;
   shadow: { dy: number; blur: number };
   ears: { cx: number; cy: number; rx: number; ry: number; rot: number; ox: number; oy: number }[];
@@ -155,13 +140,8 @@ export function pcLayout(width: number, side: Side, extra: number): PcLayout {
   const band = pathFromPx(
     mapPoints(bandPts, RR, layout, { stretch: true, leftBar: side === 'L' }),
   );
-  const accentPts = side === 'L' ? L_ACCENT : R_ACCENT;
-  const accentR = side === 'L' ? L_ACCENT_R : R_ACCENT_R;
   const facePts = side === 'L' ? L_FACE : R_FACE;
   const faceR = side === 'L' ? L_FACE_R : R_FACE_R;
-  const accent = pathFromPx(
-    mapPoints(accentPts, accentR, layout, { stretch: true }),
-  );
   const face = pathFromPx(
     mapPoints(facePts, faceR, layout, { stretch: true }),
   );
@@ -185,7 +165,6 @@ export function pcLayout(width: number, side: Side, extra: number): PcLayout {
     extra,
     height: (PC.base + extra) * scale,
     band,
-    accent,
     face,
     shadow: { dy: 40 * scale, blur: 50 * scale },
     ears,
@@ -209,7 +188,6 @@ export function pcSvg(
       : '';
   return `<svg class="zsvg" width="${px(width)}" height="${px(height)}" viewBox="0 0 ${px(width)} ${px(height)}" fill="none" aria-hidden="true" focusable="false" overflow="visible">
 <defs><filter id="zsh-${uid}" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="0" dy="${px(shadow.dy)}" stdDeviation="${px(shadow.blur)}" flood-color="#000" flood-opacity="0.25"/></filter></defs>
-<path d="${layout.accent}" fill="#38B39B"/>
 <g filter="url(#zsh-${uid})"><path d="${layout.band}" fill="#0D4F8C"/>${earMarkup}</g>
 <path d="${layout.face}" fill="#FFFFFF"/>
 </svg>`;
@@ -242,18 +220,6 @@ const SP_Z_R: Pt[] = [
   [-40, 66],
 ];
 const SP_Z_RR = [0, 14, 14, 0, 0, 0, 40, 40, 0, 0];
-const SP_UNDER_L: Pt[] = [
-  [-40, 66],
-  [200, 66],
-  [120, 180],
-  [-40, 180],
-];
-const SP_UNDER_R: Pt[] = [
-  [300, 66],
-  [430, 66],
-  [430, 186],
-  [220, 172],
-];
 const SP_OVER_L: Pt[] = [
   [236, 66],
   [430, 66],
@@ -292,7 +258,6 @@ function spPath(pts: Pt[], radii: number[] = []): string {
 
 export function spHeadSvg(side: Side, first: boolean, uid: string): string {
   const z = side === 'L' ? SP_Z_L : SP_Z_R;
-  const under = side === 'L' ? SP_UNDER_L : SP_UNDER_R;
   const over = side === 'L' ? SP_OVER_L : SP_OVER_R;
   const overR = side === 'L' ? [12, 0, 0, 0, 12] : [0, 12, 12, 0];
   // sp.js ears(232, y+16): cy = y+16-22, 回転中心は y+16
@@ -309,7 +274,6 @@ export function spHeadSvg(side: Side, first: boolean, uid: string): string {
     : '';
   return `<svg class="zm-svg" viewBox="0 0 390 232" fill="none" aria-hidden="true" focusable="false" overflow="visible">
 <defs><filter id="zmsh-${uid}" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000" flood-opacity="0.25"/></filter></defs>
-<path d="${spPath(under)}" fill="#38B39B"/>
 <g filter="url(#zmsh-${uid})"><path d="${spPath(z, SP_Z_RR)}" fill="#0D4F8C"/>${ears}</g>
 <path d="${spPath(over, overR)}" fill="#FFFFFF"/>
 </svg>`;
