@@ -179,6 +179,12 @@ import '../styles/wave-masks.css';
       footer.site-footer.plain .footwrap {
         display: none;
       }
+      /* トップのスマホは現在地が下中央に固定されるため、フッターの文字をその上へ逃がす */
+      @media (max-width: 760px) {
+        footer.site-footer.plain .wrap {
+          padding-bottom: 76px;
+        }
+      }
       .corner-load {
         position: fixed;
         right: 18px;
