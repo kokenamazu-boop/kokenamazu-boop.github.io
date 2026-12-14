@@ -1,0 +1,231 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('posts')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+
+const formatDate = (d: Date) => {
+  const parts = new Intl.DateTimeFormat('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  return `${get('year')}年${get('month')}月${get('day')}日`;
+};
+
+type Cat = 'mad' | 'plug' | 'diary' | 'news';
+const catOf = (tags: string[]): Cat => {
+  if (tags.includes('音MAD')) return 'mad';
+  if (tags.includes('プラグイン')) return 'plug';
+  if (tags.includes('後記')) return 'diary';
+  return 'news';
+};
+const catLabel: Record<Cat, string> = {
+  mad: '音MAD',
+  plug: '技術共有',
+  diary: '後記',
+  news: 'お知らせ',
+};
+const isNew = (d: Date) => d.getTime() > Date.now() - 7 * 24 * 3600 * 1000;
+---
+
+<BaseLayout title="記事">
+  <section class="section">
+    <div class="wrap">
+      <div class="page-head">
+        <h2>記事</h2>
+        <span class="ph-line"></span>
+        <img class="ph-char" src="/images/deco-heading.png" alt="" />
+      </div>
+      {
+        posts.length > 0 ? (
+          <div class="grid">
+            {posts.map((post) => (
+              <article class="card">
+                <a
+                  class={`thumb ${catOf(post.data.tags)}`}
+                  href={`/posts/${post.id}/`}
+                >
+                  <span class={`tag ${catOf(post.data.tags)}`}>
+                    {catLabel[catOf(post.data.tags)]}
+                  </span>
+                  <span class="tt">{post.data.title}</span>
+                </a>
+                <h3>
+                  <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                  {isNew(post.data.date) && <span class="new-badge">NEW</span>}
+                </h3>
+                {post.data.description && <p class="lead">{post.data.description}</p>}
+                <p class="date">{formatDate(post.data.date)}</p>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p class="empty">まだ記事がありません。</p>
+        )
+      }
+    </div>
+  </section>
+
+  <style>
+    .section {
+      padding: 48px 0;
+    }
+    .page-head {
+      text-align: center;
+      margin: 0 0 26px;
+    }
+    .page-head h2 {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--ink);
+      margin: 0;
+    }
+    .page-head .ph-line {
+      display: block;
+      width: 48px;
+      height: 2px;
+      background: var(--blue);
+      margin: 10px auto 0;
+    }
+    .page-head .ph-char {
+      display: block;
+      height: 44px;
+      width: auto;
+      margin: 12px auto 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px 24px;
+    }
+    @media (max-width: 760px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .thumb {
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      aspect-ratio: 40 / 21;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 22px;
+      color: #fff;
+      letter-spacing: 0.08em;
+      text-align: center;
+      padding: 16px;
+      position: relative;
+      text-decoration: none;
+      transition: background-color 0.18s;
+    }
+    .thumb.mad {
+      background: var(--blue);
+    }
+    .thumb.plug {
+      background: var(--blue-mid);
+    }
+    .thumb.diary {
+      background: var(--pale);
+      color: var(--ink);
+    }
+    .thumb.news {
+      background: var(--line);
+      color: var(--ink);
+    }
+    .thumb .tt {
+      transition: transform 0.18s;
+    }
+    a.thumb:hover .tt {
+      transform: scale(1.12);
+    }
+    a.thumb.mad:hover {
+      background: #2068a8;
+    }
+    a.thumb.plug:hover {
+      background: #3580c4;
+    }
+    a.thumb.diary:hover {
+      background: #d3e5f6;
+    }
+    a.thumb.news:hover {
+      background: #bcd6f0;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      a.thumb:hover .tt {
+        transform: none;
+      }
+    }
+    .tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 3px;
+      background: var(--blue);
+      color: #fff;
+      letter-spacing: 0.05em;
+    }
+    .tag.plug {
+      background: var(--blue-mid);
+    }
+    .tag.diary {
+      background: #fff;
+      border: 1.5px solid var(--blue);
+      color: var(--blue);
+    }
+    .tag.news {
+      background: var(--pale);
+      color: var(--blue);
+    }
+    .card h3 {
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.55;
+      margin: 14px 0 6px;
+    }
+    .card h3 a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .card h3 a:hover {
+      color: var(--blue);
+    }
+    .card .lead {
+      color: var(--sub);
+      font-size: 14px;
+      margin: 0 0 6px;
+    }
+    .card .date {
+      margin: 0;
+    }
+    .date {
+      color: var(--sub);
+      font-size: 13px;
+    }
+    .new-badge {
+      display: inline-block;
+      margin-left: 8px;
+      vertical-align: 2px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 3px;
+      letter-spacing: 0.08em;
+    }
+    .empty {
+      text-align: center;
+      color: var(--sub);
+    }
+  </style>
+</BaseLayout>
