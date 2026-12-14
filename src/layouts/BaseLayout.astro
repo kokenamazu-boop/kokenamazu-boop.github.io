@@ -2,9 +2,11 @@
 interface Props {
   title: string;
   description?: string;
+  /** トップページだけ波なしのベタ。ほかのページは今までどおり波。 */
+  footer?: 'wave' | 'plain';
 }
 
-const { title, description } = Astro.props;
+const { title, description, footer = 'wave' } = Astro.props;
 const siteName = 'みみっちファンクラブ';
 
 import '../styles/wave-masks.css';
@@ -167,6 +169,16 @@ import '../styles/wave-masks.css';
       footer.site-footer .foot-links a:hover {
         text-decoration: underline;
       }
+      /* トップページ用：波を描かず、帯の青のベタにする */
+      footer.site-footer.plain {
+        background: var(--blue);
+      }
+      footer.site-footer.plain::after {
+        display: none;
+      }
+      footer.site-footer.plain .footwrap {
+        display: none;
+      }
       .corner-load {
         position: fixed;
         right: 18px;
@@ -272,8 +284,14 @@ import '../styles/wave-masks.css';
       <slot />
     </main>
 
-    <footer class="site-footer">
-      <div class="footwrap" aria-hidden="true"><div class="rotin masktop"></div></div>
+    <footer class:list={['site-footer', footer === 'plain' && 'plain']}>
+      {
+        footer !== 'plain' && (
+          <div class="footwrap" aria-hidden="true">
+            <div class="rotin masktop" />
+          </div>
+        )
+      }
       <img class="foot-char" src="/images/deco-footer.png" alt="" />
       <div class="wrap">
         <p class="foot-links">
