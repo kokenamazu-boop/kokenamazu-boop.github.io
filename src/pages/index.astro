@@ -1762,77 +1762,288 @@ const floatsSp = (right: string, left: string) => [
   </script>
 
   <script>
-    // 流れる文字の帯：文字だけを左へ流し、帯の形は動かさない
-    const bandSvgs = Array.from(
-      document.querySelectorAll<SVGSVGElement>('.zband-svg'),
+    // 流れる文字の帯：文字だけを canvas に描いて左へ流し、帯の形は SVG のまま動かさない
+    type BandItem = {
+      canvas: HTMLCanvasElement;
+      ctx: CanvasRenderingContext2D;
+      svg: SVGSVGElement;
+      path: SVGPathElement;
+      speed: number;
+      isPc: boolean;
+      near: boolean;
+      fontSize: number;
+      fontFamily: string;
+      font: string;
+      period: number;
+      baselineShift: number;
+      pathLen: number;
+      vbWidth: number;
+      vbHeight: number;
+      chars: { ch: string; adv: number; start: number }[];
+      xs: Float32Array | null;
+      ys: Float32Array | null;
+      angs: Float32Array | null;
+      tableLen: number;
+      ready: boolean;
+      repeats: number;
+      offset: number;
+      draws: number;
+      staticKey: string | null;
+      visX0: number;
+      visX1: number;
+      clearX: number;
+      clearW: number;
+    };
+    const bandCanvases = Array.from(
+      document.querySelectorAll<HTMLCanvasElement>('.zband-canvas'),
     );
-    if (bandSvgs.length) {
+    if (bandCanvases.length) {
       const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
       const pcQuery = window.matchMedia('(min-width: 761px)');
       const bandUnit = 'MIMITCHI FAN CLUB ・ ';
-      const periods = new Map<SVGSVGElement, number>();
-      const measurePeriod = (svg: SVGSVGElement) => {
-        const refText = svg.querySelector('text');
-        if (!refText) return 0;
-        const prevDisplay = svg.style.display;
-        const prevVis = svg.style.visibility;
-        svg.style.display = 'inline';
-        svg.style.visibility = 'hidden';
-        const probe = document.createElementNS(
-          'http://www.w3.org/2000/svg',
-          'text',
+      const TABLE_STEP = 1;
+      const measureCtx = document.createElement('canvas').getContext('2d');
+      const items: BandItem[] = [];
+      for (const canvas of bandCanvases) {
+        const isPc = canvas.classList.contains('zband-canvas-pc');
+        const svg = canvas.parentElement?.querySelector<SVGSVGElement>(
+          isPc ? '.zband-svg-pc' : '.zband-svg-sp',
         );
-        probe.setAttribute('font-family', refText.getAttribute('font-family') || 'monospace');
-        probe.setAttribute('font-size', refText.getAttribute('font-size') || '30');
-        probe.setAttribute('fill', 'none');
-        probe.textContent = 'M'.repeat(20);
-        svg.appendChild(probe);
-        const w = probe.getComputedTextLength();
-        probe.remove();
-        svg.style.display = prevDisplay;
-        svg.style.visibility = prevVis;
-        periods.set(svg, w);
+        const path = svg?.querySelector<SVGPathElement>('path');
+        const ctx = canvas.getContext('2d');
+        if (!svg || !path || !ctx) continue;
+        const fontSize = parseFloat(canvas.dataset.bandFontSize || '30');
+        const fontFamily =
+          canvas.dataset.bandFontFamily ||
+          "ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace";
+        items.push({
+          canvas,
+          ctx,
+          svg,
+          path,
+          speed: parseFloat(canvas.dataset.bandSpeed || '40'),
+          isPc,
+          near: !('IntersectionObserver' in window),
+          fontSize,
+          fontFamily,
+          font: `${fontSize}px ${fontFamily}`,
+          period: 0,
+          baselineShift: 0,
+          pathLen: 0,
+          vbWidth: 0,
+          vbHeight: 0,
+          chars: [],
+          xs: null,
+          ys: null,
+          angs: null,
+          tableLen: 0,
+          ready: false,
+          repeats: 0,
+          offset: 0,
+          draws: 0,
+          staticKey: null,
+          visX0: 0,
+          visX1: 0,
+          clearX: 0,
+          clearW: 0,
+        });
+      }
+
+      const advCaches = new Map<string, Map<string, number>>();
+      const advanceOf = (p: BandItem, ch: string) => {
+        if (!measureCtx) return 0;
+        let cache = advCaches.get(p.font);
+        if (!cache) {
+          cache = new Map();
+          advCaches.set(p.font, cache);
+        }
+        let w = cache.get(ch);
+        if (w === undefined) {
+          measureCtx.font = p.font;
+          w = measureCtx.measureText(ch).width;
+          cache.set(ch, w);
+        }
         return w;
       };
-      const measureAll = () => {
-        for (const svg of bandSvgs) measurePeriod(svg);
-      };
-      measureAll();
-      const periodFor = (svg: SVGSVGElement) => periods.get(svg) || 0;
-      const paths = bandSvgs
-        .map((svg) => {
-          const tp = svg.querySelector<SVGTextPathElement>('textPath');
-          if (!tp) return null;
-          return {
-            svg,
-            tp,
-            speed: parseFloat(tp.dataset.bandSpeed || '40'),
-            isPc: svg.classList.contains('zband-svg-pc'),
-            near: true,
-          };
-        })
-        .filter((x): x is NonNullable<typeof x> => Boolean(x));
 
-      // 画面幅（W）の右端まで届く分だけ文字を載せる。左へ流れて
-      // 1周期ぶん進んだら先頭に戻る仕組みはそのまま。
-      const fitText = (p: (typeof paths)[number]) => {
-        const period = periodFor(p.svg);
+      // 弧長 1px ごとの位置と接線の角度を起動時に表にしておく
+      const ensureTable = (p: BandItem) => {
+        if (p.xs && p.ys && p.angs) return;
+        const L = p.path.getTotalLength();
+        const n = Math.ceil(L / TABLE_STEP) + 1;
+        const xs = new Float32Array(n);
+        const ys = new Float32Array(n);
+        const angs = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          const s = Math.min(i * TABLE_STEP, L);
+          const pt = p.path.getPointAtLength(s);
+          xs[i] = pt.x;
+          ys[i] = pt.y;
+        }
+        for (let i = 0; i < n; i++) {
+          const a = Math.max(0, i - 1);
+          const b = Math.min(n - 1, i + 1);
+          angs[i] = Math.atan2(ys[b] - ys[a], xs[b] - xs[a]);
+        }
+        p.pathLen = L;
+        p.tableLen = n;
+        p.xs = xs;
+        p.ys = ys;
+        p.angs = angs;
+      };
+      const measurePeriod = (p: BandItem) => {
+        if (!measureCtx) return 0;
+        measureCtx.font = p.font;
+        const w = measureCtx.measureText('M'.repeat(20)).width;
+        // SVG の dominant-baseline="central" と同じ縦位置（alphabetic からの下げ幅）
+        const m = measureCtx.measureText('M');
+        p.baselineShift =
+          ((m.fontBoundingBoxAscent || 0) - (m.fontBoundingBoxDescent || 0)) / 2;
+        p.period = w;
+        return w;
+      };
+      const fitText = (p: BandItem) => {
+        const period = p.period;
         const rect = p.svg.getBoundingClientRect();
         const vb = p.svg.viewBox.baseVal;
-        if (!period || !rect.width || !vb.width) return;
-        const pathEl = p.svg.querySelector('path');
-        const pathLen = pathEl ? pathEl.getTotalLength() : vb.width;
+        if (!period || !rect.width || !vb.width || !vb.height) {
+          p.ready = false;
+          return false;
+        }
+        ensureTable(p);
+        const pathLen = p.pathLen || vb.width;
         const arcFactor = pathLen / vb.width;
         const screenRight = document.documentElement.clientWidth;
         const userRight = ((screenRight + 24 - rect.left) / rect.width) * vb.width;
         const needed = Math.min(vb.width, Math.max(0, userRight)) * arcFactor;
         const repeats = Math.max(1, Math.ceil((needed * 1.02) / period));
         const text = bandUnit.repeat(repeats);
-        if (p.tp.textContent !== text) p.tp.textContent = text;
+        const chars: BandItem['chars'] = [];
+        let cum = 0;
+        for (const ch of text) {
+          const adv = advanceOf(p, ch);
+          chars.push({ ch, adv, start: cum });
+          cum += adv;
+        }
+        p.vbWidth = vb.width;
+        p.vbHeight = vb.height;
+        p.repeats = repeats;
+        p.chars = chars;
+        p.ready = true;
+        return true;
       };
-      const fitActiveTexts = () => {
-        for (const p of paths) {
-          if (p.isPc === pcQuery.matches) fitText(p);
+      const fitCanvas = (p: BandItem) => {
+        const rect = p.canvas.getBoundingClientRect();
+        const vb = p.svg.viewBox.baseVal;
+        if (!rect.width || !rect.height || !vb.width) {
+          p.ready = false;
+          return false;
+        }
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const w = Math.max(1, Math.round(rect.width * dpr));
+        const h = Math.max(1, Math.round(rect.height * dpr));
+        if (p.canvas.width !== w || p.canvas.height !== h) {
+          p.canvas.width = w;
+          p.canvas.height = h;
+        }
+        // 画面に見えている横範囲（+文字の余白）だけを描いて消す。
+        // canvas 全体は帯と同じ大きさだが、画面外の分まで毎フレーム描き直さない。
+        const viewW = document.documentElement.clientWidth;
+        const visLeft = Math.max(0, rect.left);
+        const visRight = Math.min(viewW, rect.left + rect.width);
+        const userX0 = ((visLeft - rect.left) / rect.width) * vb.width;
+        const userX1 = ((visRight - rect.left) / rect.width) * vb.width;
+        const pad = 80;
+        p.visX0 = Math.max(0, userX0 - pad);
+        p.visX1 = Math.min(vb.width, userX1 + pad);
+        const sx = w / vb.width;
+        const x0 = Math.max(0, Math.floor(p.visX0 * sx));
+        const x1 = Math.min(w, Math.ceil(p.visX1 * sx));
+        p.clearX = x0;
+        p.clearW = Math.max(1, x1 - x0);
+        return true;
+      };
+
+      const tmpPos = { x: 0, y: 0, a: 0 };
+      const tmpMid = { x: 0, y: 0, a: 0 };
+      const sampleAt = (
+        p: BandItem,
+        s: number,
+        out: { x: number; y: number; a: number },
+      ) => {
+        const xs = p.xs!;
+        const ys = p.ys!;
+        const angs = p.angs!;
+        const n = p.tableLen;
+        const clamped = Math.max(0, Math.min(p.pathLen, s));
+        let i = Math.floor(clamped / TABLE_STEP);
+        if (i >= n - 1) i = n - 2;
+        let t: number;
+        if (i === n - 2) {
+          const span = p.pathLen - (n - 2) * TABLE_STEP;
+          t = span > 0 ? (clamped - (n - 2) * TABLE_STEP) / span : 1;
+        } else {
+          t = clamped / TABLE_STEP - i;
+        }
+        t = Math.max(0, Math.min(1, t));
+        out.x = xs[i] + (xs[i + 1] - xs[i]) * t;
+        out.y = ys[i] + (ys[i + 1] - ys[i]) * t;
+        out.a = angs[i] + (angs[i + 1] - angs[i]) * t;
+      };
+
+      const drawAt = (p: BandItem, offset: number) => {
+        if (!p.ready) return;
+        const { canvas, ctx } = p;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(p.clearX, 0, p.clearW, canvas.height);
+        ctx.fillStyle = '#14233F';
+        ctx.font = p.font;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        const sx = canvas.width / p.vbWidth;
+        const sy = canvas.height / p.vbHeight;
+        const pathLen = p.pathLen;
+        for (const c of p.chars) {
+          if (c.ch === ' ') continue;
+          const s = offset + c.start;
+          if (s < 0 || s >= pathLen) continue;
+          sampleAt(p, s, tmpPos);
+          if (tmpPos.x < p.visX0 || tmpPos.x > p.visX1) continue;
+          sampleAt(p, s + c.adv * 0.5, tmpMid);
+          const cos = Math.cos(tmpMid.a);
+          const sin = Math.sin(tmpMid.a);
+          ctx.setTransform(
+            sx * cos,
+            sy * sin,
+            -sx * sin,
+            sy * cos,
+            sx * tmpPos.x,
+            sy * tmpPos.y,
+          );
+          ctx.fillText(c.ch, 0, p.baselineShift);
+        }
+        p.offset = offset;
+        p.draws++;
+        p.staticKey = null;
+      };
+
+      const prepareActive = () => {
+        const pc = pcQuery.matches;
+        for (const p of items) {
+          if (p.isPc !== pc) continue;
+          if (!fitCanvas(p)) continue;
+          measurePeriod(p);
+          fitText(p);
+        }
+      };
+      const setStatic = () => {
+        const pc = pcQuery.matches;
+        for (const p of items) {
+          if (p.isPc !== pc || !p.ready || !p.period) continue;
+          const key = `${p.canvas.width}x${p.canvas.height}|${p.repeats}|${p.period}|${p.vbWidth}|${p.clearX}|${p.clearW}`;
+          if (p.staticKey === key) continue;
+          drawAt(p, p.period * 0.25);
+          p.staticKey = key;
         }
       };
 
@@ -1840,55 +2051,62 @@ const floatsSp = (right: string, left: string) => [
         const bandObserver = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
-              const p = paths.find((x) => x.svg === entry.target);
+              const p = items.find((x) => x.svg === entry.target);
               if (p) p.near = entry.isIntersecting;
             }
           },
           { rootMargin: '200px 0px' },
         );
-        for (const p of paths) bandObserver.observe(p.svg);
+        for (const p of items) bandObserver.observe(p.svg);
       }
-      fitActiveTexts();
 
-      const setStatic = () => {
-        for (const p of paths) {
-          const period = periodFor(p.svg);
-          p.tp.setAttribute('startOffset', String(period * 0.25));
-        }
+      let started = false;
+      let refreshRaf = 0;
+      const requestRefresh = () => {
+        if (!started || refreshRaf) return;
+        refreshRaf = requestAnimationFrame(() => {
+          refreshRaf = 0;
+          prepareActive();
+          if (motionQuery.matches) setStatic();
+        });
       };
+      const start = () => {
+        if (started) return;
+        started = true;
+        prepareActive();
+        if (motionQuery.matches) setStatic();
+      };
+
       let lastBandUpdate = 0;
       const tick = (now: number) => {
         requestAnimationFrame(tick);
-        if (motionQuery.matches) return;
+        if (!started || motionQuery.matches) return;
         if (lastBandUpdate && now - lastBandUpdate < 33) return;
         lastBandUpdate = now;
         const t = now / 1000;
         const pc = pcQuery.matches;
-        for (const p of paths) {
-          if (!p.near || p.isPc !== pc) continue;
-          const period = periodFor(p.svg);
+        for (const p of items) {
+          if (!p.near || p.isPc !== pc || !p.ready) continue;
+          const period = p.period;
           if (!period) continue;
           const moved = (t * p.speed) % period;
           const off = period - moved;
-          p.tp.setAttribute('startOffset', off.toFixed(3));
+          drawAt(p, off);
         }
       };
-      if (motionQuery.matches) setStatic();
+
       motionQuery.addEventListener('change', () => {
         if (motionQuery.matches) setStatic();
+        else lastBandUpdate = 0;
       });
-      window.addEventListener('resize', () => {
-        measureAll();
-        fitActiveTexts();
-        if (motionQuery.matches) setStatic();
-      });
+      window.addEventListener('resize', requestRefresh);
+      window.addEventListener('zlayout', requestRefresh);
       if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => {
-          measureAll();
-          fitActiveTexts();
-          if (motionQuery.matches) setStatic();
-        });
+        document.fonts.ready.then(start);
+      } else {
+        start();
       }
+      (window as unknown as { __bandCanvas?: BandItem[] }).__bandCanvas = items;
       requestAnimationFrame(tick);
     }
   </script>
