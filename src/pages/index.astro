@@ -89,21 +89,21 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
 
 // 浮かぶみみっち（絵）: PC は 1440px 座標、スマホは 390px 座標
 const floatsPostsPc = [
-  { file: '41.png', x: 1205, y: -70, size: 210, rot: 10 },
-  { file: '28_2.png', x: 985, y: -55, size: 130, rot: -14 },
-  { file: '5.png', x: 868, y: -70, size: 128, rot: -9 },
-  { file: '35.png', x: 1335, y: 900, size: 140, rot: -16 },
+  { file: '41.webp', x: 1205, y: -70, size: 210, rot: 10 },
+  { file: '28_2.webp', x: 985, y: -55, size: 130, rot: -14 },
+  { file: '5.webp', x: 868, y: -70, size: 128, rot: -9 },
+  { file: '35.webp', x: 1335, y: 900, size: 140, rot: -16 },
 ];
 const floatsModelPc = [
-  { file: '44.png', x: 1255, y: 141, size: 200, rot: 12 },
-  { file: '46.png', x: 1345, y: 531, size: 110, rot: -8 },
-  { file: '36.png', x: 1185, y: 706, size: 170, rot: -12 },
-  { file: '6.png', x: 150, y: 821, size: 230, rot: 8 },
-  { file: '7.png', x: 28, y: 1031, size: 150, rot: 12 },
+  { file: '44.webp', x: 1255, y: 141, size: 200, rot: 12 },
+  { file: '46.webp', x: 1345, y: 531, size: 110, rot: -8 },
+  { file: '36.webp', x: 1185, y: 706, size: 170, rot: -12 },
+  { file: '6.webp', x: 150, y: 821, size: 230, rot: 8 },
+  { file: '7.webp', x: 28, y: 1031, size: 150, rot: 12 },
 ];
 const floatsPillarsPc = [
-  { file: '29.png', x: 1190, y: -51, size: 220, rot: 12 },
-  { file: '14.png', x: 940, y: 16, size: 140, rot: -10 },
+  { file: '29.webp', x: 1190, y: -51, size: 220, rot: 12 },
+  { file: '14.webp', x: 940, y: 16, size: 140, rot: -10 },
 ];
 const floatsSp = (right: string, left: string) => [
   { file: right, x: 298, y: 4, size: 84, rot: 10 },
@@ -116,9 +116,9 @@ const floatsSp = (right: string, left: string) => [
     heroItems.length > 0 && (
       <section class="hero">
         <div class="hero-bg" aria-hidden="true">
-          <img class="single" src="/images/hero-art.png?v=2" alt="" />
-          <img class="char left" src="/images/hero-side-left.png" alt="" />
-          <img class="char right" src="/images/hero-side-right.png" alt="" />
+          <img class="single" src="/images/hero-art.webp?v=2" alt="" width="1520" height="279" />
+          <img class="char left" src="/images/hero-side-left.webp" alt="" width="648" height="748" />
+          <img class="char right" src="/images/hero-side-right.webp" alt="" width="774" height="753" />
           <div class="quip" id="quip-l" aria-hidden="true"></div>
           <div class="quip" id="quip-r" aria-hidden="true"></div>
         </div>
@@ -170,12 +170,12 @@ const floatsSp = (right: string, left: string) => [
       filePc="new_posts.webp"
       fileSp="new_posts.webp"
       floatsPc={floatsPostsPc}
-      floatsSp={floatsSp('41.png', '3.png')}
+      floatsSp={floatsSp('41.webp', '3.webp')}
     >
       <Fragment slot="deco">
         <div class="zpic zpic--posts" aria-hidden="true">
           <div class="zpic-title"><span>mimitchi_01.webp</span><span class="zpic-x">×</span></div>
-          <div class="zpic-art"><img src="/images/39.png" alt="" draggable="false" /></div>
+          <div class="zpic-art"><img src="/images/39.webp" alt="" width="486" height="455" loading="lazy" decoding="async" draggable="false" /></div>
           <div class="zpic-foot">
             <span class="zpic-bar"></span>
             <span class="zpic-time">00.00.01.09</span>
@@ -246,13 +246,13 @@ const floatsSp = (right: string, left: string) => [
       filePc="mimitchi.glb"
       fileSp="mimitchi.glb"
       floatsPc={floatsModelPc}
-      floatsSp={floatsSp('44.png', '6.png')}
+      floatsSp={floatsSp('44.webp', '6.webp')}
       band={1}
     >
       <Fragment slot="deco">
         <div class="zpic zpic--model" aria-hidden="true">
           <div class="zpic-title"><span>mimitchi_02.webp</span><span class="zpic-x">×</span></div>
-          <div class="zpic-art"><img src="/images/27.png" alt="" draggable="false" /></div>
+          <div class="zpic-art"><img src="/images/27.webp" alt="" width="352" height="456" loading="lazy" decoding="async" draggable="false" /></div>
           <div class="zpic-foot">
             <span class="zpic-bar"></span>
             <span class="zpic-time">00.00.05.18</span>
@@ -281,7 +281,7 @@ const floatsSp = (right: string, left: string) => [
           <div class="model-quip" id="model-quip" aria-hidden="true"></div>
           <p class="model-loading" id="model-loading">よみこみちゅう…</p>
           <div class="model-fallback" id="model-fallback" hidden>
-            <img src="/images/deco-hero-right.png" alt="みみっち" />
+            <img src="/images/deco-hero-right.webp" alt="みみっち" width="390" height="440" loading="lazy" decoding="async" />
             <p>3Dの表示ができませんでした</p>
           </div>
         </div>
@@ -297,13 +297,13 @@ const floatsSp = (right: string, left: string) => [
       filePc="works_folder"
       fileSp="works_folder"
       floatsPc={floatsPillarsPc}
-      floatsSp={floatsSp('29.png', '18.png')}
+      floatsSp={floatsSp('29.webp', '18.webp')}
       band={2}
     >
       <Fragment slot="deco">
         <div class="zpic zpic--pillars" aria-hidden="true">
           <div class="zpic-title"><span>mimitchi_03.webp</span><span class="zpic-x">×</span></div>
-          <div class="zpic-art zpic-art--plain"><img src="/images/11.png" alt="" draggable="false" /></div>
+          <div class="zpic-art zpic-art--plain"><img src="/images/11.webp" alt="" width="596" height="335" loading="lazy" decoding="async" draggable="false" /></div>
           <div class="zpic-foot">
             <span class="zpic-bar"></span>
             <span class="zpic-time">00.00.12.24</span>
@@ -317,7 +317,7 @@ const floatsSp = (right: string, left: string) => [
             <div class="z-col-in">
           <h3 class="z-col-head">
             音MAD
-            <img class="z-col-mimi" src="/images/deco-block-mad.png" alt="" />
+            <img class="z-col-mimi" src="/images/deco-block-mad.webp" alt="" width="142" height="168" loading="lazy" decoding="async" />
           </h3>
           {madPillar.length > 0 && (
             <>
@@ -379,7 +379,7 @@ const floatsSp = (right: string, left: string) => [
             <div class="z-col-in">
           <h3 class="z-col-head">
             {catLabel.plug}
-            <img class="z-col-mimi" src="/images/deco-block-tech.png" alt="" />
+            <img class="z-col-mimi" src="/images/deco-block-tech.webp" alt="" width="142" height="168" loading="lazy" decoding="async" />
           </h3>
           {plugPosts.length > 0 && (
             <>
@@ -419,7 +419,7 @@ const floatsSp = (right: string, left: string) => [
             <div class="z-col-in">
           <h3 class="z-col-head">
             Scrapbox
-            <img class="z-col-mimi" src="/images/deco-block-sb.png" alt="" />
+            <img class="z-col-mimi" src="/images/deco-block-sb.webp" alt="" width="125" height="168" loading="lazy" decoding="async" />
           </h3>
           {sbPages.length > 0 && (
             <>
@@ -1856,9 +1856,6 @@ const floatsSp = (right: string, left: string) => [
     }
   </script>
   <script is:inline type="module">
-    import * as THREE from 'three';
-    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-
     const stage = document.getElementById('model-stage');
     const loadingEl = document.getElementById('model-loading');
     const fallbackEl = document.getElementById('model-fallback');
@@ -1893,6 +1890,18 @@ const floatsSp = (right: string, left: string) => [
       if (loadingEl) loadingEl.style.display = 'none';
       if (fallbackEl) fallbackEl.hidden = false;
     }
+
+    async function initModel() {
+      let THREE;
+      let GLTFLoader;
+      try {
+        THREE = await import('three');
+        ({ GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'));
+      } catch (err) {
+        console.error('[mimi3d] three load failed:', err);
+        showFallback();
+        return;
+      }
 
     let renderer;
     try {
@@ -2132,14 +2141,44 @@ const floatsSp = (right: string, left: string) => [
     // 検証用フック（見た目には影響しない）
     window.__mimiExpr = (i) => setExpr(i);
     window.__mimiTap = () => tap();
+    }
+
+    // three と GLTFLoader は、最初の表示（load）のあと、ブラウザが空いたときに読む。
+    // 空きが来なくても2秒で始める。
+    const startModelWhenIdle = () => {
+      const run = () => {
+        initModel().catch((err) => {
+          console.error('[mimi3d] model init failed:', err);
+          showFallback();
+        });
+      };
+      const whenIdle = () => {
+        if ('requestIdleCallback' in window) {
+          window.requestIdleCallback(run, { timeout: 2000 });
+        } else {
+          window.setTimeout(run, 0);
+        }
+      };
+      if (document.readyState === 'complete') whenIdle();
+      else window.addEventListener('load', whenIdle, { once: true });
+    };
+    startModelWhenIdle();
   </script>
 
   <script is:inline type="module">
-    import * as THREE from 'three';
-    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-
     const wraps = Array.from(document.querySelectorAll('.z3d'));
     if (wraps.length) {
+      async function initFloat3d() {
+      let THREE;
+      let GLTFLoader;
+      try {
+        THREE = await import('three');
+        ({ GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'));
+      } catch (err) {
+        console.error('[mimi3d] three load failed:', err);
+        return;
+      }
+
       const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
       const isMobile = () => !window.matchMedia('(min-width: 761px)').matches;
       const items = [];
@@ -2337,6 +2376,26 @@ const floatsSp = (right: string, left: string) => [
       // 検証用フック（見た目には影響しない）
       window.__mimi3d = items;
       window.__mimi3dPlace = place;
+      }
+
+      // three と GLTFLoader は、最初の表示（load）のあと、ブラウザが空いたときに読む。
+      const startFloat3dWhenIdle = () => {
+        const run = () => {
+          initFloat3d().catch((err) => {
+            console.error('[mimi3d] float init failed:', err);
+          });
+        };
+        const whenIdle = () => {
+          if ('requestIdleCallback' in window) {
+            window.requestIdleCallback(run, { timeout: 2000 });
+          } else {
+            window.setTimeout(run, 0);
+          }
+        };
+        if (document.readyState === 'complete') whenIdle();
+        else window.addEventListener('load', whenIdle, { once: true });
+      };
+      startFloat3dWhenIdle();
     }
   </script>
 

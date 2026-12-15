@@ -41,6 +41,24 @@ const {
   band,
 } = Astro.props;
 
+// 浮かぶ絵の元の大きさ（WebP の実寸）。width/height を付けて、読み込み前の
+// 場所ずれを出さない。表示の大きさは CSS 側で決める。
+const floatSizes: Record<string, [number, number]> = {
+  '3.webp': [184, 231],
+  '5.webp': [256, 316],
+  '6.webp': [460, 470],
+  '7.webp': [300, 338],
+  '14.webp': [280, 395],
+  '18.webp': [184, 213],
+  '28_2.webp': [260, 345],
+  '29.webp': [440, 527],
+  '35.webp': [280, 329],
+  '36.webp': [340, 439],
+  '41.webp': [420, 584],
+  '44.webp': [400, 386],
+  '46.webp': [220, 255],
+};
+
 const wavePath = (
   width: number,
   center: number,
@@ -79,7 +97,15 @@ const bandSpId = `zband-${uid}-sp`;
           class="zfl zfl-pc"
           style={`--fx:${f.x};--fy:${f.y};--fs:${f.size};--fr:${f.rot}deg;--fd:${dur[i % dur.length]}s;--fdelay:-${delay[i % delay.length]}s`}
         >
-          <img src={`/images/${f.file}`} alt="" loading="lazy" draggable="false" />
+          <img
+            src={`/images/${f.file}`}
+            alt=""
+            width={floatSizes[f.file]?.[0]}
+            height={floatSizes[f.file]?.[1]}
+            loading="lazy"
+            decoding="async"
+            draggable="false"
+          />
         </span>
       ))
     }
@@ -89,7 +115,15 @@ const bandSpId = `zband-${uid}-sp`;
           class="zfl zfl-sp"
           style={`--fx:${f.x};--fy:${f.y};--fs:${f.size};--fr:${f.rot}deg;--fd:${dur[(i + 2) % dur.length]}s;--fdelay:-${delay[(i + 2) % delay.length]}s`}
         >
-          <img src={`/images/${f.file}`} alt="" loading="lazy" draggable="false" />
+          <img
+            src={`/images/${f.file}`}
+            alt=""
+            width={floatSizes[f.file]?.[0]}
+            height={floatSizes[f.file]?.[1]}
+            loading="lazy"
+            decoding="async"
+            draggable="false"
+          />
         </span>
       ))
     }
