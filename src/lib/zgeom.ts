@@ -90,15 +90,15 @@ function mapPoints(
   opts: { stretch: boolean; leftBar?: boolean },
 ): PxPoint[] {
   const { width, scale, offset, extra } = layout;
-  const wide = width > 1440;
+  const wide = width > 2560;
   const out: PxPoint[] = [];
   for (let i = 0; i < pts.length; i++) {
     const [x0, y0] = pts[i];
     const y = (y0 + (opts.stretch && y0 >= 470 ? extra : 0)) * scale;
     const r = (radii[i] ?? 0) * scale;
     if (opts.leftBar && wide && x0 === 10) {
-      // 1440px より広いときは、左下の横棒を画面の左端まで伸ばす。
-      // 斜めの内側の線は 1440px の位置に残すため、角のところだけ横に足す。
+      // 2560px より広いときは、左下の横棒を画面の左端まで伸ばす。
+      // 斜めの内側の線は中央の 2560px の位置に残すため、角のところだけ横に足す。
       out.push({ x: -10, y, r });
       if (y0 === 511) out.push({ x: offset + 10 * scale, y, r: 0 });
       continue;
@@ -133,8 +133,8 @@ function pathFromPx(points: PxPoint[]): string {
 }
 
 export function pcLayout(width: number, side: Side, extra: number): PcLayout {
-  const scale = Math.min(width, 1440) / 1000;
-  const offset = Math.max(0, (width - 1440) / 2);
+  const scale = Math.min(width, 2560) / 1000;
+  const offset = Math.max(0, (width - 2560) / 2);
   const layout = { width, scale, offset, extra };
   const bandPts = side === 'L' ? TL : TR;
   const band = pathFromPx(

@@ -530,7 +530,8 @@ const floatsSp = (right: string, left: string) => [
       z-index: 0;
       pointer-events: none;
       background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Cpath%20d%3D'M0%203%20C20%201%2044%205%2064%203%20M3%200%20C1%2020%205%2044%203%2064'%20fill%3D'none'%20stroke%3D'%23fff'%20stroke-opacity%3D'0.14'%20stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E");
-      background-size: 64px 64px;
+      /* 格子の間隔は 1440px 以下は 64px のまま、1440px より広い画面では倍率に合わせる */
+      background-size: calc(64px * max(1, var(--zk, 1))) calc(64px * max(1, var(--zk, 1)));
     }
     /* 画面内側の細い枠 */
     .zmain-frame {
@@ -1139,11 +1140,10 @@ const floatsSp = (right: string, left: string) => [
     .z-nav-item[aria-current] .z-nav-mimi {
       display: block;
     }
-    /* 新着・つくったものは右の枠を避けて、左の飾りと枠のすき間へ */
+    /* PC（761px 以上）では縦の現在地バーを出さない。スマホ用（760px 以下）だけ残す */
     @media (min-width: 761px) {
-      .z-nav[data-pos='gap'] {
-        right: auto;
-        left: calc(var(--zx, 0px) + 421px * var(--zk, 1));
+      .z-nav {
+        display: none;
       }
     }
     @media (max-width: 760px) {
@@ -2315,7 +2315,7 @@ const floatsSp = (right: string, left: string) => [
         const mobile = isMobile();
         const scaleFactor = mobile
           ? window.innerWidth / 390
-          : Math.min(window.innerWidth, 1440) / 1440;
+          : Math.min(window.innerWidth, 2560) / 1440;
         for (const item of items) {
           if (!item.ready || !item.visible) continue;
           if (reduced && !item.needsRender) continue;
@@ -2406,7 +2406,7 @@ const floatsSp = (right: string, left: string) => [
 
       // 帯の上の耳がカルーセルに重ならない位置まで、最初の帯を下げる。
       const W = root.clientWidth;
-      const scale = Math.min(W, 1440) / 1000;
+      const scale = Math.min(W, 2560) / 1000;
       const first = secs[0];
       if (!first) return;
       const baseGap = mobile ? (W * 12) / 390 : 36 * scale;
@@ -2424,11 +2424,12 @@ const floatsSp = (right: string, left: string) => [
     function layout() {
       const W = root.clientWidth;
       const mobile = isMobile();
-      const scale = Math.min(W, 1440) / 1000;
+      const scale = Math.min(W, 2560) / 1000;
+      const wideK = Math.max(1, Math.min(W, 2560) / 1440);
       root.style.setProperty('--zs', String(scale));
       root.style.setProperty('--zbase', String(scale));
-      root.style.setProperty('--zk', String(Math.min(W, 1440) / 1440));
-      root.style.setProperty('--zx', `${Math.max(0, (W - 1440) / 2)}px`);
+      root.style.setProperty('--zk', String(Math.min(W, 2560) / 1440));
+      root.style.setProperty('--zx', `${Math.max(0, (W - 2560) / 2)}px`);
 
       secs.forEach((sec) => {
         const side = (sec.dataset.side === 'R' ? 'R' : 'L') as 'L' | 'R';
@@ -2442,11 +2443,13 @@ const floatsSp = (right: string, left: string) => [
           bg.innerHTML = '';
           return;
         }
-        const offset = Math.max(0, (W - 1440) / 2);
+        const offset = Math.max(0, (W - 2560) / 2);
         sec.style.setProperty('--zx', `${offset}px`);
 
         // ウィンドウの中身の拡大率。枠の高さに収まる範囲で、公開版より小さくしない。
-        const desired = sec.dataset.uid === 'model' ? 1.28 : 1.3211;
+        // 1440px より広い画面では、枠と同じ倍率で中身も広げる。
+        const desiredBase = sec.dataset.uid === 'model' ? 1.28 : 1.3211;
+        const desired = desiredBase * wideK;
         const body = sec.querySelector<HTMLElement>('.zwin-body');
         const winIn = sec.querySelector<HTMLElement>('.zwin-in');
         const titleEl = sec.querySelector<HTMLElement>('.zwin-title');
@@ -2460,7 +2463,8 @@ const floatsSp = (right: string, left: string) => [
           const avail = body.clientHeight - padT - padB;
           let newH = winIn.getBoundingClientRect().height;
           // 区切りの高さは、公開版と同じく旧中身の高さから求める。
-          oldH = newH / desired;
+          // 1440px より広い画面では旧中身の高さも画面の倍率に合わせて伸ばす。
+          oldH = newH / desiredBase;
           let f = desired;
           for (let k = 0; k < 8 && avail > 0 && newH > avail + 0.5 && f > 1.0001; k++) {
             f = Math.max(1, f * (avail / newH) * 0.998);
@@ -2546,8 +2550,22 @@ const floatsSp = (right: string, left: string) => [
       });
     }
 
-    // ---- 現在地 ----
-    if (nav) {
+    // ---- 現在地（スマホ 760px 以下だけ。PC ではバーを出さず処理もしない） ----
+    const navMq = window.matchMedia('(max-width: 760px)');
+    let navDispose: (() => void) | null = null;
+    const disposeNav = () => {
+      if (navDispose) {
+        navDispose();
+        navDispose = null;
+      }
+      if (nav) {
+        nav.classList.remove('is-on');
+        delete nav.dataset.pos;
+      }
+    };
+    const setupNav = () => {
+      disposeNav();
+      if (!nav || !navMq.matches) return;
       const items = Array.from(
         nav.querySelectorAll<HTMLAnchorElement>('.z-nav-item'),
       );
@@ -2570,27 +2588,37 @@ const floatsSp = (right: string, left: string) => [
       );
       secs.forEach((s) => line.observe(s));
 
+      let show: IntersectionObserver | null = null;
       if (zmain) {
         // 最初の画面の「見えている下端」（グラデーションの上端）が
         // 画面の上端に来たら出す。見ている間は出さない。
-        new IntersectionObserver(
+        show = new IntersectionObserver(
           (entries) => {
             nav.classList.toggle('is-on', entries[0].isIntersecting);
           },
           { rootMargin: '0px 0px -80% 0px', threshold: 0 },
-        ).observe(zmain);
+        );
+        show.observe(zmain);
       }
 
-      items.forEach((a) => {
-        a.addEventListener('click', (ev) => {
-          const id = a.dataset.target;
-          if (!id) return;
-          const target = secById(id);
-          if (!target) return;
-          ev.preventDefault();
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      });
-    }
+      const onClick = (ev: Event) => {
+        const a = ev.currentTarget as HTMLAnchorElement;
+        const id = a.dataset.target;
+        if (!id) return;
+        const target = secById(id);
+        if (!target) return;
+        ev.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      items.forEach((a) => a.addEventListener('click', onClick));
+
+      navDispose = () => {
+        line.disconnect();
+        if (show) show.disconnect();
+        items.forEach((a) => a.removeEventListener('click', onClick));
+      };
+    };
+    setupNav();
+    navMq.addEventListener('change', setupNav);
   </script>
 </BaseLayout>
