@@ -1,0 +1,326 @@
+{
+  "items": [
+    {
+      "width": 1440,
+      "section": "model",
+      "clipInfo": {
+        "x": 0,
+        "y": 80,
+        "width": 1440,
+        "height": 241,
+        "svgRect": {
+          "top": 80.06,
+          "left": -1780,
+          "width": 5000,
+          "height": 240
+        },
+        "scrollY": 1389,
+        "pageHeight": 4117,
+        "clientWidth": 1440,
+        "scrollWidth": 1440
+      },
+      "frames": [
+        {
+          "file": "final-1440-motion-1.png",
+          "t": 1797347095119,
+          "state": [
+            {
+              "i": 0,
+              "isPc": true,
+              "near": true,
+              "draws": 16,
+              "offset": 209.7,
+              "chars": 220,
+              "w": 5000,
+              "h": 240
+            },
+            {
+              "i": 1,
+              "isPc": false,
+              "near": false,
+              "draws": 0,
+              "offset": 0,
+              "chars": 0,
+              "w": 1200,
+              "h": 80
+            },
+            {
+              "i": 2,
+              "isPc": true,
+              "near": false,
+              "draws": 4,
+              "offset": 300.45,
+              "chars": 220,
+              "w": 5000,
+              "h": 240
+            },
+            {
+              "i": 3,
+              "isPc": false,
+              "near": false,
+              "draws": 0,
+              "offset": 0,
+              "chars": 0,
+              "w": 1200,
+              "h": 80
+            }
+          ]
+        },
+        {
+          "file": "final-1440-motion-2.png",
+          "t": 1797347097188,
+          "state": [
+            {
+              "i": 0,
+              "isPc": true,
+              "near": true,
+              "draws": 78,
+              "offset": 126.96,
+              "chars": 220,
+              "w": 5000,
+              "h": 240
+            },
+            {
+              "i": 1,
+              "isPc": false,
+              "near": false,
+              "draws": 0,
+              "offset": 0,
+              "chars": 0,
+              "w": 1200,
+              "h": 80
+            },
+            {
+              "i": 2,
+              "isPc": true,
+              "near": false,
+              "draws": 4,
+              "offset": 300.45,
+              "chars": 220,
+              "w": 5000,
+              "h": 240
+            },
+            {
+              "i": 3,
+              "isPc": false,
+              "near": false,
+              "draws": 0,
+              "offset": 0,
+              "chars": 0,
+              "w": 1200,
+              "h": 80
+            }
+          ]
+        },
+        {
+          "file": "final-1440-motion-3.png",
+          "t": 1797347099247,
+          "state": [
+            {
+              "i": 0,
+              "isPc": true,
+              "near": true,
+              "draws": 140,
+              "offset": 44.22,
+              "chars": 220,
+              "w": 5000,
+              "h": 240
+            },
+            {
+              "i": 1,
+              "isPc": false,
+              "near": false,
+              "draws": 0,
+              "offset": 0,
+              "chars": 0,
+              "w": 1200,
+              "h": 80
+            },
+            {
+              "i": 2,
+              "isPc": true,
+              "near": false,
+              "draws": 4,
+              "offset": 300.45,
+              "chars": 220,
+              "w": 5000,
+              "h": 240
+            },
+            {
+              "i": 3,
+              "isPc": false,
+              "near": false,
+              "draws": 0,
+              "offset": 0,
+              "chars": 0,
+              "w": 1200,
+              "h": 80
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "section": "model",
+      "clipInfo": {
+        "x": 0,
+        "y": 79,
+        "width": 390,
+        "height": 81,
+        "svgRect": {
+          "top": 79.92,
+          "left": -405,
+          "width": 1200,
+          "height": 80
+        },
+        "scrollY": 905,
+        "pageHeight": 3266,
+        "clientWidth": 390,
+        "scrollWidth": 390
+      },
+      "frames": [
+        {
+          "file": "final-390-motion-1.png",
+          "t": 1797347101904,
+          "state": [
+            {
+              "i": 0,
+              "isPc": true,
+              "near": false,
+              "draws": 0,
+              "offset": 0,
+              "chars": 0,
+              "w": 5000,
+              "h": 240
+            },
+            {
+              "i": 1,
+              "isPc": false,
+              "near": true,
+              "draws": 70,
+              "offset": 110.16,
+              "chars": 140,
+              "w": 1200,
+              "h": 80
+            },
+            {
+              "i": 2,
+              "isPc": true,
+              "near": false,
+              "draws": 0,
+              "offset": 0,
+              "chars": 0,
+              "w": 5000,
+              "h": 240
+            },
+            {
+              "i": 3,
+              "isPc": false,
+              "near": true,
+              "draws": 15,
+              "offset": 110.16,
+              "chars": 140,
+              "w": 1200,
+              "h": 80
+            }
+          ]
+        },
+        {
+          "file": "final-390-motion-2.png",
+          "t": 1797347103964,
+          "state": [
+            {
+              "i": 0,
+              "isPc": true,
+              "near": false,
+              "draws": 0,
+              "offset": 0,
+              "chars": 0,
+              "w": 5000,
+              "h": 240
+            },
+            {
+              "i": 1,
+              "isPc": false,
+              "near": true,
+              "draws": 132,
+              "offset": 87.82,
+              "chars": 140,
+              "w": 1200,
+              "h": 80
+            },
+            {
+              "i": 2,
+              "isPc": true,
+              "near": false,
+              "draws": 0,
+              "offset": 0,
+              "chars": 0,
+              "w": 5000,
+              "h": 240
+            },
+            {
+              "i": 3,
+              "isPc": false,
+              "near": true,
+              "draws": 77,
+              "offset": 87.82,
+              "chars": 140,
+              "w": 1200,
+              "h": 80
+            }
+          ]
+        },
+        {
+          "file": "final-390-motion-3.png",
+          "t": 1797347106017,
+          "state": [
+            {
+              "i": 0,
+              "isPc": true,
+              "near": false,
+              "draws": 0,
+              "offset": 0,
+              "chars": 0,
+              "w": 5000,
+              "h": 240
+            },
+            {
+              "i": 1,
+              "isPc": false,
+              "near": true,
+              "draws": 194,
+              "offset": 65.48,
+              "chars": 140,
+              "w": 1200,
+              "h": 80
+            },
+            {
+              "i": 2,
+              "isPc": true,
+              "near": false,
+              "draws": 0,
+              "offset": 0,
+              "chars": 0,
+              "w": 5000,
+              "h": 240
+            },
+            {
+              "i": 3,
+              "isPc": false,
+              "near": true,
+              "draws": 139,
+              "offset": 65.48,
+              "chars": 140,
+              "w": 1200,
+              "h": 80
+            }
+          ]
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

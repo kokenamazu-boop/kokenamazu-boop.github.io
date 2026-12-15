@@ -1,0 +1,947 @@
+{
+  "reducedMotion": {
+    "a": [
+      {
+        "i": 0,
+        "isPc": true,
+        "near": true,
+        "draws": 1,
+        "offset": 82.47,
+        "chars": 220,
+        "w": 5000,
+        "h": 240
+      },
+      {
+        "i": 1,
+        "isPc": false,
+        "near": false,
+        "draws": 0,
+        "offset": 0,
+        "chars": 0,
+        "w": 1200,
+        "h": 80
+      },
+      {
+        "i": 2,
+        "isPc": true,
+        "near": false,
+        "draws": 1,
+        "offset": 82.47,
+        "chars": 220,
+        "w": 5000,
+        "h": 240
+      },
+      {
+        "i": 3,
+        "isPc": false,
+        "near": false,
+        "draws": 0,
+        "offset": 0,
+        "chars": 0,
+        "w": 1200,
+        "h": 80
+      }
+    ],
+    "b": [
+      {
+        "i": 0,
+        "isPc": true,
+        "near": true,
+        "draws": 1,
+        "offset": 82.47,
+        "chars": 220,
+        "w": 5000,
+        "h": 240
+      },
+      {
+        "i": 1,
+        "isPc": false,
+        "near": false,
+        "draws": 0,
+        "offset": 0,
+        "chars": 0,
+        "w": 1200,
+        "h": 80
+      },
+      {
+        "i": 2,
+        "isPc": true,
+        "near": false,
+        "draws": 1,
+        "offset": 82.47,
+        "chars": 220,
+        "w": 5000,
+        "h": 240
+      },
+      {
+        "i": 3,
+        "isPc": false,
+        "near": false,
+        "draws": 0,
+        "offset": 0,
+        "chars": 0,
+        "w": 1200,
+        "h": 80
+      }
+    ],
+    "errors": []
+  },
+  "offscreen": {
+    "atTop": [
+      {
+        "i": 0,
+        "isPc": true,
+        "near": false,
+        "draws": 3,
+        "offset": 306.78,
+        "chars": 220,
+        "w": 8014,
+        "h": 385
+      },
+      {
+        "i": 1,
+        "isPc": false,
+        "near": false,
+        "draws": 0,
+        "offset": 0,
+        "chars": 0,
+        "w": 1200,
+        "h": 80
+      },
+      {
+        "i": 2,
+        "isPc": true,
+        "near": false,
+        "draws": 5,
+        "offset": 300.11,
+        "chars": 220,
+        "w": 8014,
+        "h": 385
+      },
+      {
+        "i": 3,
+        "isPc": false,
+        "near": false,
+        "draws": 0,
+        "offset": 0,
+        "chars": 0,
+        "w": 1200,
+        "h": 80
+      }
+    ],
+    "atTop3s": [
+      {
+        "i": 0,
+        "isPc": true,
+        "near": false,
+        "draws": 3,
+        "offset": 306.78,
+        "chars": 220,
+        "w": 8014,
+        "h": 385
+      },
+      {
+        "i": 1,
+        "isPc": false,
+        "near": false,
+        "draws": 0,
+        "offset": 0,
+        "chars": 0,
+        "w": 1200,
+        "h": 80
+      },
+      {
+        "i": 2,
+        "isPc": true,
+        "near": false,
+        "draws": 5,
+        "offset": 300.11,
+        "chars": 220,
+        "w": 8014,
+        "h": 385
+      },
+      {
+        "i": 3,
+        "isPc": false,
+        "near": false,
+        "draws": 0,
+        "offset": 0,
+        "chars": 0,
+        "w": 1200,
+        "h": 80
+      }
+    ],
+    "offDelta": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "onStart": [
+      {
+        "i": 0,
+        "isPc": true,
+        "near": true,
+        "draws": 18,
+        "offset": 62.57,
+        "chars": 220,
+        "w": 8014,
+        "h": 385
+      },
+      {
+        "i": 1,
+        "isPc": false,
+        "near": false,
+        "draws": 0,
+        "offset": 0,
+        "chars": 0,
+        "w": 1200,
+        "h": 80
+      },
+      {
+        "i": 2,
+        "isPc": true,
+        "near": false,
+        "draws": 5,
+        "offset": 300.11,
+        "chars": 220,
+        "w": 8014,
+        "h": 385
+      },
+      {
+        "i": 3,
+        "isPc": false,
+        "near": false,
+        "draws": 0,
+        "offset": 0,
+        "chars": 0,
+        "w": 1200,
+        "h": 80
+      }
+    ],
+    "on3s": [
+      {
+        "i": 0,
+        "isPc": true,
+        "near": true,
+        "draws": 108,
+        "offset": 272.35,
+        "chars": 220,
+        "w": 8014,
+        "h": 385
+      },
+      {
+        "i": 1,
+        "isPc": false,
+        "near": false,
+        "draws": 0,
+        "offset": 0,
+        "chars": 0,
+        "w": 1200,
+        "h": 80
+      },
+      {
+        "i": 2,
+        "isPc": true,
+        "near": false,
+        "draws": 5,
+        "offset": 300.11,
+        "chars": 220,
+        "w": 8014,
+        "h": 385
+      },
+      {
+        "i": 3,
+        "isPc": false,
+        "near": false,
+        "draws": 0,
+        "offset": 0,
+        "chars": 0,
+        "w": 1200,
+        "h": 80
+      }
+    ],
+    "onDelta": [
+      90,
+      0,
+      0,
+      0
+    ],
+    "errors": []
+  },
+  "resize": {
+    "steps": [
+      {
+        "width": 1440,
+        "clipInfo": {
+          "x": 0,
+          "y": 80,
+          "width": 1440,
+          "height": 241,
+          "svgRect": {
+            "top": 80.06,
+            "left": -1780,
+            "width": 5000,
+            "height": 240
+          },
+          "scrollY": 1389,
+          "pageHeight": 4117,
+          "clientWidth": 1440,
+          "scrollWidth": 1440
+        },
+        "metrics": {
+          "pageHeight": 4117,
+          "clientWidth": 1440,
+          "scrollWidth": 1440,
+          "bands": [
+            {
+              "section": "model",
+              "counts": {
+                "svg": 2,
+                "path": 2,
+                "canvas": 2
+              },
+              "canvases": [
+                {
+                  "cls": "zband-canvas zband-canvas-pc",
+                  "w": 5000,
+                  "h": 240,
+                  "cssW": 5000,
+                  "cssH": 240
+                },
+                {
+                  "cls": "zband-canvas zband-canvas-sp",
+                  "w": 1200,
+                  "h": 80,
+                  "cssW": 0,
+                  "cssH": 0
+                }
+              ]
+            },
+            {
+              "section": "pillars",
+              "counts": {
+                "svg": 2,
+                "path": 2,
+                "canvas": 2
+              },
+              "canvases": [
+                {
+                  "cls": "zband-canvas zband-canvas-pc",
+                  "w": 5000,
+                  "h": 240,
+                  "cssW": 5000,
+                  "cssH": 240
+                },
+                {
+                  "cls": "zband-canvas zband-canvas-sp",
+                  "w": 1200,
+                  "h": 80,
+                  "cssW": 0,
+                  "cssH": 0
+                }
+              ]
+            }
+          ],
+          "rects": [
+            {
+              "id": "posts",
+              "top": 524.67,
+              "height": 1094.39
+            },
+            {
+              "id": "model",
+              "top": 1619.06,
+              "height": 1217.41
+            },
+            {
+              "id": "pillars",
+              "top": 2836.47,
+              "height": 1173.33
+            }
+          ]
+        },
+        "state": [
+          {
+            "i": 0,
+            "isPc": true,
+            "near": true,
+            "draws": 36,
+            "offset": 193.22,
+            "chars": 220,
+            "w": 5000,
+            "h": 240
+          },
+          {
+            "i": 1,
+            "isPc": false,
+            "near": false,
+            "draws": 0,
+            "offset": 0,
+            "chars": 0,
+            "w": 1200,
+            "h": 80
+          },
+          {
+            "i": 2,
+            "isPc": true,
+            "near": false,
+            "draws": 4,
+            "offset": 309.99,
+            "chars": 220,
+            "w": 5000,
+            "h": 240
+          },
+          {
+            "i": 3,
+            "isPc": false,
+            "near": false,
+            "draws": 0,
+            "offset": 0,
+            "chars": 0,
+            "w": 1200,
+            "h": 80
+          }
+        ],
+        "file": "final-resize-1-1440.png"
+      },
+      {
+        "width": 2560,
+        "clipInfo": {
+          "x": 0,
+          "y": 79,
+          "width": 2560,
+          "height": 386,
+          "svgRect": {
+            "top": 79.7,
+            "left": -2727.18,
+            "width": 8014.36,
+            "height": 384.69
+          },
+          "scrollY": 2258,
+          "pageHeight": 6913,
+          "clientWidth": 2560,
+          "scrollWidth": 2560
+        },
+        "metrics": {
+          "pageHeight": 6913,
+          "clientWidth": 2560,
+          "scrollWidth": 2560,
+          "bands": [
+            {
+              "section": "model",
+              "counts": {
+                "svg": 2,
+                "path": 2,
+                "canvas": 2
+              },
+              "canvases": [
+                {
+                  "cls": "zband-canvas zband-canvas-pc",
+                  "w": 8014,
+                  "h": 385,
+                  "cssW": 8014.36,
+                  "cssH": 384.69
+                },
+                {
+                  "cls": "zband-canvas zband-canvas-sp",
+                  "w": 1200,
+                  "h": 80,
+                  "cssW": 0,
+                  "cssH": 0
+                }
+              ]
+            },
+            {
+              "section": "pillars",
+              "counts": {
+                "svg": 2,
+                "path": 2,
+                "canvas": 2
+              },
+              "canvases": [
+                {
+                  "cls": "zband-canvas zband-canvas-pc",
+                  "w": 8014,
+                  "h": 385,
+                  "cssW": 8014.36,
+                  "cssH": 384.69
+                },
+                {
+                  "cls": "zband-canvas zband-canvas-sp",
+                  "w": 1200,
+                  "h": 80,
+                  "cssW": 0,
+                  "cssH": 0
+                }
+              ]
+            }
+          ],
+          "rects": [
+            {
+              "id": "posts",
+              "top": 637.78,
+              "height": 1945.59
+            },
+            {
+              "id": "model",
+              "top": 2583.38,
+              "height": 2150.3
+            },
+            {
+              "id": "pillars",
+              "top": 4733.67,
+              "height": 2072.06
+            }
+          ]
+        },
+        "state": [
+          {
+            "i": 0,
+            "isPc": true,
+            "near": true,
+            "draws": 59,
+            "offset": 159.86,
+            "chars": 220,
+            "w": 8014,
+            "h": 385
+          },
+          {
+            "i": 1,
+            "isPc": false,
+            "near": false,
+            "draws": 0,
+            "offset": 0,
+            "chars": 0,
+            "w": 1200,
+            "h": 80
+          },
+          {
+            "i": 2,
+            "isPc": true,
+            "near": false,
+            "draws": 4,
+            "offset": 309.99,
+            "chars": 220,
+            "w": 8014,
+            "h": 385
+          },
+          {
+            "i": 3,
+            "isPc": false,
+            "near": false,
+            "draws": 0,
+            "offset": 0,
+            "chars": 0,
+            "w": 1200,
+            "h": 80
+          }
+        ],
+        "file": "final-resize-2-2560.png"
+      },
+      {
+        "width": 1440,
+        "clipInfo": {
+          "x": 0,
+          "y": 80,
+          "width": 1440,
+          "height": 241,
+          "svgRect": {
+            "top": 80.06,
+            "left": -1780,
+            "width": 5000,
+            "height": 240
+          },
+          "scrollY": 1389,
+          "pageHeight": 4117,
+          "clientWidth": 1440,
+          "scrollWidth": 1440
+        },
+        "metrics": {
+          "pageHeight": 4117,
+          "clientWidth": 1440,
+          "scrollWidth": 1440,
+          "bands": [
+            {
+              "section": "model",
+              "counts": {
+                "svg": 2,
+                "path": 2,
+                "canvas": 2
+              },
+              "canvases": [
+                {
+                  "cls": "zband-canvas zband-canvas-pc",
+                  "w": 5000,
+                  "h": 240,
+                  "cssW": 5000,
+                  "cssH": 240
+                },
+                {
+                  "cls": "zband-canvas zband-canvas-sp",
+                  "w": 1200,
+                  "h": 80,
+                  "cssW": 0,
+                  "cssH": 0
+                }
+              ]
+            },
+            {
+              "section": "pillars",
+              "counts": {
+                "svg": 2,
+                "path": 2,
+                "canvas": 2
+              },
+              "canvases": [
+                {
+                  "cls": "zband-canvas zband-canvas-pc",
+                  "w": 5000,
+                  "h": 240,
+                  "cssW": 5000,
+                  "cssH": 240
+                },
+                {
+                  "cls": "zband-canvas zband-canvas-sp",
+                  "w": 1200,
+                  "h": 80,
+                  "cssW": 0,
+                  "cssH": 0
+                }
+              ]
+            }
+          ],
+          "rects": [
+            {
+              "id": "posts",
+              "top": 524.67,
+              "height": 1094.39
+            },
+            {
+              "id": "model",
+              "top": 1619.06,
+              "height": 1217.41
+            },
+            {
+              "id": "pillars",
+              "top": 2836.47,
+              "height": 1173.33
+            }
+          ]
+        },
+        "state": [
+          {
+            "i": 0,
+            "isPc": true,
+            "near": true,
+            "draws": 71,
+            "offset": 123.83,
+            "chars": 220,
+            "w": 5000,
+            "h": 240
+          },
+          {
+            "i": 1,
+            "isPc": false,
+            "near": false,
+            "draws": 0,
+            "offset": 0,
+            "chars": 0,
+            "w": 1200,
+            "h": 80
+          },
+          {
+            "i": 2,
+            "isPc": true,
+            "near": false,
+            "draws": 19,
+            "offset": 133.17,
+            "chars": 220,
+            "w": 5000,
+            "h": 240
+          },
+          {
+            "i": 3,
+            "isPc": false,
+            "near": false,
+            "draws": 0,
+            "offset": 0,
+            "chars": 0,
+            "w": 1200,
+            "h": 80
+          }
+        ],
+        "file": "final-resize-3-1440.png"
+      },
+      {
+        "width": 390,
+        "clipInfo": {
+          "x": 0,
+          "y": 79,
+          "width": 390,
+          "height": 81,
+          "svgRect": {
+            "top": 79.92,
+            "left": -405,
+            "width": 1200,
+            "height": 80
+          },
+          "scrollY": 905,
+          "pageHeight": 3266,
+          "clientWidth": 390,
+          "scrollWidth": 390
+        },
+        "metrics": {
+          "pageHeight": 3266,
+          "clientWidth": 390,
+          "scrollWidth": 390,
+          "bands": [
+            {
+              "section": "model",
+              "counts": {
+                "svg": 2,
+                "path": 2,
+                "canvas": 2
+              },
+              "canvases": [
+                {
+                  "cls": "zband-canvas zband-canvas-pc",
+                  "w": 5000,
+                  "h": 240,
+                  "cssW": 0,
+                  "cssH": 0
+                },
+                {
+                  "cls": "zband-canvas zband-canvas-sp",
+                  "w": 1200,
+                  "h": 80,
+                  "cssW": 1200,
+                  "cssH": 80
+                }
+              ]
+            },
+            {
+              "section": "pillars",
+              "counts": {
+                "svg": 2,
+                "path": 2,
+                "canvas": 2
+              },
+              "canvases": [
+                {
+                  "cls": "zband-canvas zband-canvas-pc",
+                  "w": 5000,
+                  "h": 240,
+                  "cssW": 0,
+                  "cssH": 0
+                },
+                {
+                  "cls": "zband-canvas zband-canvas-sp",
+                  "w": 1200,
+                  "h": 80,
+                  "cssW": 1200,
+                  "cssH": 80
+                }
+              ]
+            }
+          ],
+          "rects": [
+            {
+              "id": "posts",
+              "top": 439.39,
+              "height": 517.66
+            },
+            {
+              "id": "model",
+              "top": 993.05,
+              "height": 565.3
+            },
+            {
+              "id": "pillars",
+              "top": 1594.34,
+              "height": 1457.3
+            }
+          ]
+        },
+        "state": [
+          {
+            "i": 0,
+            "isPc": true,
+            "near": false,
+            "draws": 73,
+            "offset": 121.16,
+            "chars": 220,
+            "w": 5000,
+            "h": 240
+          },
+          {
+            "i": 1,
+            "isPc": false,
+            "near": true,
+            "draws": 8,
+            "offset": 72.45,
+            "chars": 140,
+            "w": 1200,
+            "h": 80
+          },
+          {
+            "i": 2,
+            "isPc": true,
+            "near": false,
+            "draws": 19,
+            "offset": 133.17,
+            "chars": 220,
+            "w": 5000,
+            "h": 240
+          },
+          {
+            "i": 3,
+            "isPc": false,
+            "near": true,
+            "draws": 23,
+            "offset": 72.45,
+            "chars": 140,
+            "w": 1200,
+            "h": 80
+          }
+        ],
+        "file": "final-resize-4-390.png"
+      },
+      {
+        "width": 1440,
+        "clipInfo": {
+          "x": 0,
+          "y": 80,
+          "width": 1440,
+          "height": 241,
+          "svgRect": {
+            "top": 80.06,
+            "left": -1780,
+            "width": 5000,
+            "height": 240
+          },
+          "scrollY": 1389,
+          "pageHeight": 4117,
+          "clientWidth": 1440,
+          "scrollWidth": 1440
+        },
+        "metrics": {
+          "pageHeight": 4117,
+          "clientWidth": 1440,
+          "scrollWidth": 1440,
+          "bands": [
+            {
+              "section": "model",
+              "counts": {
+                "svg": 2,
+                "path": 2,
+                "canvas": 2
+              },
+              "canvases": [
+                {
+                  "cls": "zband-canvas zband-canvas-pc",
+                  "w": 5000,
+                  "h": 240,
+                  "cssW": 5000,
+                  "cssH": 240
+                },
+                {
+                  "cls": "zband-canvas zband-canvas-sp",
+                  "w": 1200,
+                  "h": 80,
+                  "cssW": 0,
+                  "cssH": 0
+                }
+              ]
+            },
+            {
+              "section": "pillars",
+              "counts": {
+                "svg": 2,
+                "path": 2,
+                "canvas": 2
+              },
+              "canvases": [
+                {
+                  "cls": "zband-canvas zband-canvas-pc",
+                  "w": 5000,
+                  "h": 240,
+                  "cssW": 5000,
+                  "cssH": 240
+                },
+                {
+                  "cls": "zband-canvas zband-canvas-sp",
+                  "w": 1200,
+                  "h": 80,
+                  "cssW": 0,
+                  "cssH": 0
+                }
+              ]
+            }
+          ],
+          "rects": [
+            {
+              "id": "posts",
+              "top": 524.67,
+              "height": 1094.39
+            },
+            {
+              "id": "model",
+              "top": 1619.06,
+              "height": 1217.41
+            },
+            {
+              "id": "pillars",
+              "top": 2836.47,
+              "height": 1173.33
+            }
+          ]
+        },
+        "state": [
+          {
+            "i": 0,
+            "isPc": true,
+            "near": true,
+            "draws": 96,
+            "offset": 55.77,
+            "chars": 220,
+            "w": 5000,
+            "h": 240
+          },
+          {
+            "i": 1,
+            "isPc": false,
+            "near": false,
+            "draws": 9,
+            "offset": 72.09,
+            "chars": 140,
+            "w": 1200,
+            "h": 80
+          },
+          {
+            "i": 2,
+            "isPc": true,
+            "near": false,
+            "draws": 19,
+            "offset": 133.17,
+            "chars": 220,
+            "w": 5000,
+            "h": 240
+          },
+          {
+            "i": 3,
+            "isPc": false,
+            "near": false,
+            "draws": 24,
+            "offset": 72.09,
+            "chars": 140,
+            "w": 1200,
+            "h": 80
+          }
+        ],
+        "file": "final-resize-5-1440.png"
+      }
+    ],
+    "errors": []
+  }
+}

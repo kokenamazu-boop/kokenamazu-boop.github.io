@@ -1,0 +1,541 @@
+{
+  "base": "http://127.0.0.1:4410/",
+  "items": [
+    {
+      "width": 1440,
+      "height": 900,
+      "section": "model",
+      "file": "before-1440-model.png",
+      "clipInfo": {
+        "x": 0,
+        "y": 80,
+        "width": 1440,
+        "height": 241,
+        "svgRect": {
+          "top": 80.06,
+          "left": -1780,
+          "width": 5000,
+          "height": 240
+        },
+        "scrollY": 1389,
+        "pageHeight": 4117,
+        "clientWidth": 1440,
+        "scrollWidth": 1440
+      },
+      "metrics": {
+        "pageHeight": 4117,
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "bands": [
+          {
+            "section": "model",
+            "counts": {
+              "svg": 2,
+              "path": 4,
+              "text": 2,
+              "textpath": 2
+            },
+            "canvases": []
+          },
+          {
+            "section": "pillars",
+            "counts": {
+              "svg": 2,
+              "path": 4,
+              "text": 2,
+              "textpath": 2
+            },
+            "canvases": []
+          }
+        ],
+        "rects": [
+          {
+            "id": "posts",
+            "top": 524.67,
+            "height": 1094.39
+          },
+          {
+            "id": "model",
+            "top": 1619.06,
+            "height": 1217.41
+          },
+          {
+            "id": "pillars",
+            "top": 2836.47,
+            "height": 1173.33
+          }
+        ]
+      },
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "section": "pillars",
+      "file": "before-1440-pillars.png",
+      "clipInfo": {
+        "x": 0,
+        "y": 80,
+        "width": 1440,
+        "height": 241,
+        "svgRect": {
+          "top": 80.47,
+          "left": -1780,
+          "width": 5000,
+          "height": 240
+        },
+        "scrollY": 2550,
+        "pageHeight": 4117,
+        "clientWidth": 1440,
+        "scrollWidth": 1440
+      },
+      "metrics": {
+        "pageHeight": 4117,
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "bands": [
+          {
+            "section": "model",
+            "counts": {
+              "svg": 2,
+              "path": 4,
+              "text": 2,
+              "textpath": 2
+            },
+            "canvases": []
+          },
+          {
+            "section": "pillars",
+            "counts": {
+              "svg": 2,
+              "path": 4,
+              "text": 2,
+              "textpath": 2
+            },
+            "canvases": []
+          }
+        ],
+        "rects": [
+          {
+            "id": "posts",
+            "top": 524.67,
+            "height": 1094.39
+          },
+          {
+            "id": "model",
+            "top": 1619.06,
+            "height": 1217.41
+          },
+          {
+            "id": "pillars",
+            "top": 2836.47,
+            "height": 1173.33
+          }
+        ]
+      },
+      "errors": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "section": "model",
+      "file": "before-1920-model.png",
+      "clipInfo": {
+        "x": 0,
+        "y": 80,
+        "width": 1920,
+        "height": 305,
+        "svgRect": {
+          "top": 80.41,
+          "left": -2205.11,
+          "width": 6330.22,
+          "height": 303.84
+        },
+        "scrollY": 1760,
+        "pageHeight": 5315,
+        "clientWidth": 1920,
+        "scrollWidth": 1920
+      },
+      "metrics": {
+        "pageHeight": 5315,
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "bands": [
+          {
+            "section": "model",
+            "counts": {
+              "svg": 2,
+              "path": 4,
+              "text": 2,
+              "textpath": 2
+            },
+            "canvases": []
+          },
+          {
+            "section": "pillars",
+            "counts": {
+              "svg": 2,
+              "path": 4,
+              "text": 2,
+              "textpath": 2
+            },
+            "canvases": []
+          }
+        ],
+        "rects": [
+          {
+            "id": "posts",
+            "top": 573.14,
+            "height": 1459.19
+          },
+          {
+            "id": "model",
+            "top": 2032.33,
+            "height": 1617.2
+          },
+          {
+            "id": "pillars",
+            "top": 3649.53,
+            "height": 1558.56
+          }
+        ]
+      },
+      "errors": []
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "section": "pillars",
+      "file": "before-1920-pillars.png",
+      "clipInfo": {
+        "x": 0,
+        "y": 79,
+        "width": 1920,
+        "height": 305,
+        "svgRect": {
+          "top": 79.95,
+          "left": -2205.11,
+          "width": 6330.22,
+          "height": 303.84
+        },
+        "scrollY": 3303,
+        "pageHeight": 5315,
+        "clientWidth": 1920,
+        "scrollWidth": 1920
+      },
+      "metrics": {
+        "pageHeight": 5315,
+        "clientWidth": 1920,
+        "scrollWidth": 1920,
+        "bands": [
+          {
+            "section": "model",
+            "counts": {
+              "svg": 2,
+              "path": 4,
+              "text": 2,
+              "textpath": 2
+            },
+            "canvases": []
+          },
+          {
+            "section": "pillars",
+            "counts": {
+              "svg": 2,
+              "path": 4,
+              "text": 2,
+              "textpath": 2
+            },
+            "canvases": []
+          }
+        ],
+        "rects": [
+          {
+            "id": "posts",
+            "top": 573.14,
+            "height": 1459.19
+          },
+          {
+            "id": "model",
+            "top": 2032.33,
+            "height": 1617.2
+          },
+          {
+            "id": "pillars",
+            "top": 3649.53,
+            "height": 1558.56
+          }
+        ]
+      },
+      "errors": []
+    },
+    {
+      "width": 2560,
+      "height": 1300,
+      "section": "model",
+      "file": "before-2560-model.png",
+      "clipInfo": {
+        "x": 0,
+        "y": 79,
+        "width": 2560,
+        "height": 386,
+        "svgRect": {
+          "top": 79.7,
+          "left": -2727.18,
+          "width": 8014.36,
+          "height": 384.69
+        },
+        "scrollY": 2258,
+        "pageHeight": 6913,
+        "clientWidth": 2560,
+        "scrollWidth": 2560
+      },
+      "metrics": {
+        "pageHeight": 6913,
+        "clientWidth": 2560,
+        "scrollWidth": 2560,
+        "bands": [
+          {
+            "section": "model",
+            "counts": {
+              "svg": 2,
+              "path": 4,
+              "text": 2,
+              "textpath": 2
+            },
+            "canvases": []
+          },
+          {
+            "section": "pillars",
+            "counts": {
+              "svg": 2,
+              "path": 4,
+              "text": 2,
+              "textpath": 2
+            },
+            "canvases": []
+          }
+        ],
+        "rects": [
+          {
+            "id": "posts",
+            "top": 637.78,
+            "height": 1945.59
+          },
+          {
+            "id": "model",
+            "top": 2583.38,
+            "height": 2150.3
+          },
+          {
+            "id": "pillars",
+            "top": 4733.67,
+            "height": 2072.06
+          }
+        ]
+      },
+      "errors": []
+    },
+    {
+      "width": 2560,
+      "height": 1300,
+      "section": "pillars",
+      "file": "before-2560-pillars.png",
+      "clipInfo": {
+        "x": 0,
+        "y": 80,
+        "width": 2560,
+        "height": 386,
+        "svgRect": {
+          "top": 80.45,
+          "left": -2727.18,
+          "width": 8014.36,
+          "height": 384.69
+        },
+        "scrollY": 4308,
+        "pageHeight": 6913,
+        "clientWidth": 2560,
+        "scrollWidth": 2560
+      },
+      "metrics": {
+        "pageHeight": 6913,
+        "clientWidth": 2560,
+        "scrollWidth": 2560,
+        "bands": [
+          {
+            "section": "model",
+            "counts": {
+              "svg": 2,
+              "path": 4,
+              "text": 2,
+              "textpath": 2
+            },
+            "canvases": []
+          },
+          {
+            "section": "pillars",
+            "counts": {
+              "svg": 2,
+              "path": 4,
+              "text": 2,
+              "textpath": 2
+            },
+            "canvases": []
+          }
+        ],
+        "rects": [
+          {
+            "id": "posts",
+            "top": 637.78,
+            "height": 1945.59
+          },
+          {
+            "id": "model",
+            "top": 2583.38,
+            "height": 2150.3
+          },
+          {
+            "id": "pillars",
+            "top": 4733.67,
+            "height": 2072.06
+          }
+        ]
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "section": "model",
+      "file": "before-390-model.png",
+      "clipInfo": {
+        "x": 0,
+        "y": 79,
+        "width": 390,
+        "height": 81,
+        "svgRect": {
+          "top": 79.92,
+          "left": -405,
+          "width": 1200,
+          "height": 80
+        },
+        "scrollY": 905,
+        "pageHeight": 3266,
+        "clientWidth": 390,
+        "scrollWidth": 390
+      },
+      "metrics": {
+        "pageHeight": 3266,
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "bands": [
+          {
+            "section": "model",
+            "counts": {
+              "svg": 2,
+              "path": 4,
+              "text": 2,
+              "textpath": 2
+            },
+            "canvases": []
+          },
+          {
+            "section": "pillars",
+            "counts": {
+              "svg": 2,
+              "path": 4,
+              "text": 2,
+              "textpath": 2
+            },
+            "canvases": []
+          }
+        ],
+        "rects": [
+          {
+            "id": "posts",
+            "top": 439.39,
+            "height": 517.66
+          },
+          {
+            "id": "model",
+            "top": 993.05,
+            "height": 565.3
+          },
+          {
+            "id": "pillars",
+            "top": 1594.34,
+            "height": 1457.3
+          }
+        ]
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "section": "pillars",
+      "file": "before-390-pillars.png",
+      "clipInfo": {
+        "x": 0,
+        "y": 80,
+        "width": 390,
+        "height": 81,
+        "svgRect": {
+          "top": 80.06,
+          "left": -405,
+          "width": 1200,
+          "height": 80
+        },
+        "scrollY": 1491,
+        "pageHeight": 3266,
+        "clientWidth": 390,
+        "scrollWidth": 390
+      },
+      "metrics": {
+        "pageHeight": 3266,
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "bands": [
+          {
+            "section": "model",
+            "counts": {
+              "svg": 2,
+              "path": 4,
+              "text": 2,
+              "textpath": 2
+            },
+            "canvases": []
+          },
+          {
+            "section": "pillars",
+            "counts": {
+              "svg": 2,
+              "path": 4,
+              "text": 2,
+              "textpath": 2
+            },
+            "canvases": []
+          }
+        ],
+        "rects": [
+          {
+            "id": "posts",
+            "top": 439.39,
+            "height": 517.66
+          },
+          {
+            "id": "model",
+            "top": 993.05,
+            "height": 565.3
+          },
+          {
+            "id": "pillars",
+            "top": 1594.34,
+            "height": 1457.3
+          }
+        ]
+      },
+      "errors": []
+    }
+  ]
+}

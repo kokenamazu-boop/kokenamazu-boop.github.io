@@ -1,0 +1,180 @@
+{
+  "base": "http://127.0.0.1:4410/",
+  "scroll": [
+    {
+      "layout": 1.2,
+      "style": 96.8,
+      "paint": 8,
+      "layoutStylePaint": 106,
+      "raster": 11.1,
+      "gpu": 93.4,
+      "value": {
+        "frames": 221,
+        "avg": 17.6,
+        "p95": 16.9,
+        "max": 66.8,
+        "scrollMs": 3527,
+        "scrollY": 5613
+      },
+      "errors": []
+    },
+    {
+      "layout": 1.2,
+      "style": 96.4,
+      "paint": 6.3,
+      "layoutStylePaint": 103.9,
+      "raster": 4.7,
+      "gpu": 61,
+      "value": {
+        "frames": 227,
+        "avg": 17.1,
+        "p95": 16.8,
+        "max": 33.5,
+        "scrollMs": 3527,
+        "scrollY": 5613
+      },
+      "errors": []
+    },
+    {
+      "layout": 1.2,
+      "style": 95.1,
+      "paint": 4.9,
+      "layoutStylePaint": 101.2,
+      "raster": 5,
+      "gpu": 55.8,
+      "value": {
+        "frames": 232,
+        "avg": 16.8,
+        "p95": 16.8,
+        "max": 33.4,
+        "scrollMs": 3527,
+        "scrollY": 5613
+      },
+      "errors": []
+    }
+  ],
+  "staticPosts": [
+    {
+      "layout": 0,
+      "style": 96.5,
+      "paint": 0,
+      "layoutStylePaint": 96.5,
+      "raster": 0,
+      "gpu": 12.4,
+      "value": null,
+      "errors": [],
+      "scrollY": 558,
+      "drawsDelta": [
+        137,
+        0
+      ]
+    },
+    {
+      "layout": 0,
+      "style": 97.2,
+      "paint": 0,
+      "layoutStylePaint": 97.2,
+      "raster": 0,
+      "gpu": 13,
+      "value": null,
+      "errors": [],
+      "scrollY": 558,
+      "drawsDelta": [
+        137,
+        0
+      ]
+    },
+    {
+      "layout": 0,
+      "style": 100,
+      "paint": 0,
+      "layoutStylePaint": 100,
+      "raster": 0,
+      "gpu": 12,
+      "value": null,
+      "errors": [],
+      "scrollY": 558,
+      "drawsDelta": [
+        137,
+        0
+      ]
+    }
+  ],
+  "staticModel": [
+    {
+      "layout": 0,
+      "style": 134.7,
+      "paint": 0,
+      "layoutStylePaint": 134.7,
+      "raster": 0,
+      "gpu": 91.2,
+      "value": null,
+      "errors": [],
+      "scrollY": 2503,
+      "drawsDelta": [
+        0,
+        142
+      ]
+    },
+    {
+      "layout": 0,
+      "style": 157,
+      "paint": 0,
+      "layoutStylePaint": 157,
+      "raster": 0,
+      "gpu": 88.4,
+      "value": null,
+      "errors": [],
+      "scrollY": 2503,
+      "drawsDelta": [
+        0,
+        142
+      ]
+    },
+    {
+      "layout": 0,
+      "style": 137.8,
+      "paint": 0,
+      "layoutStylePaint": 137.8,
+      "raster": 0,
+      "gpu": 88.9,
+      "value": null,
+      "errors": [],
+      "scrollY": 2503,
+      "drawsDelta": [
+        0,
+        142
+      ]
+    }
+  ],
+  "medians": {
+    "scroll": {
+      "layout": 1.2,
+      "style": 96.4,
+      "paint": 6.3,
+      "layoutStylePaint": 103.9,
+      "raster": 5,
+      "gpu": 61,
+      "frames": 227,
+      "avg": 17.1,
+      "p95": 16.8,
+      "max": 33.5
+    },
+    "staticPosts": {
+      "layout": 0,
+      "style": 97.2,
+      "paint": 0,
+      "layoutStylePaint": 97.2,
+      "raster": 0,
+      "gpu": 12.4
+    },
+    "staticModel": {
+      "layout": 0,
+      "style": 137.8,
+      "paint": 0,
+      "layoutStylePaint": 137.8,
+      "raster": 0,
+      "gpu": 88.9
+    }
+  }
+}
