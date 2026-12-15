@@ -41,22 +41,31 @@ const {
   band,
 } = Astro.props;
 
-// 浮かぶ絵の元の大きさ（WebP の実寸）。width/height を付けて、読み込み前の
-// 場所ずれを出さない。表示の大きさは CSS 側で決める。
+// 浮かぶ絵の影を焼き込んだ WebP の実寸（元の大きさ + 左右上下 80px の透明余白）。
+// width/height を付けて、読み込み前の場所ずれを出さない。表示の大きさは CSS 側で決める。
+const FLOAT_PAD = 80;
 const floatSizes: Record<string, [number, number]> = {
-  '3.webp': [184, 231],
-  '5.webp': [256, 316],
-  '6.webp': [460, 470],
-  '7.webp': [300, 338],
-  '14.webp': [280, 395],
-  '18.webp': [184, 213],
-  '28_2.webp': [260, 345],
-  '29.webp': [440, 527],
-  '35.webp': [280, 329],
-  '36.webp': [340, 439],
-  '41.webp': [420, 584],
-  '44.webp': [400, 386],
-  '46.webp': [220, 255],
+  '3.webp': [344, 391],
+  '5.webp': [416, 476],
+  '6.webp': [620, 630],
+  '7.webp': [460, 498],
+  '14.webp': [440, 555],
+  '18.webp': [344, 373],
+  '28_2.webp': [420, 505],
+  '29.webp': [600, 687],
+  '35.webp': [440, 489],
+  '36.webp': [500, 599],
+  '41.webp': [580, 744],
+  '44.webp': [560, 546],
+  '46.webp': [380, 415],
+};
+const floatBox = (file: string, size: number) => {
+  const dims = floatSizes[file];
+  const origW = dims ? dims[0] - FLOAT_PAD * 2 : 0;
+  const frameW = dims ? dims[0] : 0;
+  const pad = origW > 0 ? (size * FLOAT_PAD) / origW : 0;
+  const width = origW > 0 ? (size * frameW) / origW : size;
+  return `--fp:${pad.toFixed(4)};--fw:${width.toFixed(4)}`;
 };
 
 const wavePath = (
@@ -95,7 +104,7 @@ const bandSpId = `zband-${uid}-sp`;
       floatsPc.map((f, i) => (
         <span
           class="zfl zfl-pc"
-          style={`--fx:${f.x};--fy:${f.y};--fs:${f.size};--fr:${f.rot}deg;--fd:${dur[i % dur.length]}s;--fdelay:-${delay[i % delay.length]}s`}
+          style={`--fx:${f.x};--fy:${f.y};--fs:${f.size};--fr:${f.rot}deg;--fd:${dur[i % dur.length]}s;--fdelay:-${delay[i % delay.length]}s;${floatBox(f.file, f.size)}`}
         >
           <img
             src={`/images/${f.file}`}
@@ -113,7 +122,7 @@ const bandSpId = `zband-${uid}-sp`;
       floatsSp.map((f, i) => (
         <span
           class="zfl zfl-sp"
-          style={`--fx:${f.x};--fy:${f.y};--fs:${f.size};--fr:${f.rot}deg;--fd:${dur[(i + 2) % dur.length]}s;--fdelay:-${delay[(i + 2) % delay.length]}s`}
+          style={`--fx:${f.x};--fy:${f.y};--fs:${f.size};--fr:${f.rot}deg;--fd:${dur[(i + 2) % dur.length]}s;--fdelay:-${delay[(i + 2) % delay.length]}s;${floatBox(f.file, f.size)}`}
         >
           <img
             src={`/images/${f.file}`}
@@ -259,10 +268,15 @@ const bandSpId = `zband-${uid}-sp`;
     height: auto;
     pointer-events: none;
     user-select: none;
-    filter: drop-shadow(0 calc(10px * var(--zks, var(--zk, 1))) calc(14px * var(--zks, var(--zk, 1))) rgba(0, 0, 0, 0.4));
+    will-change: transform;
     animation: zfl-bob var(--fd, 6s) ease-in-out infinite;
     animation-delay: var(--fdelay, 0s);
     --bob: calc(10px * var(--zks, var(--zk, 1)));
+  }
+  /* 画面の外（上下 200px より先）の絵は揺れを止め、レイヤーも外す */
+  .zfl.is-far img {
+    animation-play-state: paused;
+    will-change: auto;
   }
   @keyframes zfl-bob {
     0%,
@@ -333,13 +347,15 @@ const bandSpId = `zband-${uid}-sp`;
     .zfl-pc {
       left: calc(
         var(--zx, 0px) + var(--fx) * 1px * var(--zk, 1) + var(--fs) * 0.5px * var(--zk, 1) -
-          var(--fs) * 0.5px * var(--zks, var(--zk, 1))
+          var(--fs) * 0.5px * var(--zks, var(--zk, 1)) -
+          var(--fp) * 1px * var(--zks, var(--zk, 1))
       );
       top: calc(
         var(--fy) * 1px * var(--zk, 1) + var(--fs) * 0.5px * var(--zk, 1) -
-          var(--fs) * 0.5px * var(--zks, var(--zk, 1))
+          var(--fs) * 0.5px * var(--zks, var(--zk, 1)) -
+          var(--fp) * 1px * var(--zks, var(--zk, 1))
       );
-      width: calc(var(--fs) * 1px * var(--zks, var(--zk, 1)));
+      width: calc(var(--fw) * 1px * var(--zks, var(--zk, 1)));
     }
     .zsec-content {
       position: absolute;
@@ -429,13 +445,12 @@ const bandSpId = `zband-${uid}-sp`;
       display: none;
     }
     .zfl-sp {
-      left: calc(100vw * var(--fx) / 390);
-      top: calc(100vw * var(--fy) / 390);
-      width: calc(100vw * var(--fs) / 390);
+      left: calc(100vw * var(--fx) / 390 - 100vw * var(--fp) / 390);
+      top: calc(100vw * var(--fy) / 390 - 100vw * var(--fp) / 390);
+      width: calc(100vw * var(--fw) / 390);
     }
     .zfl-sp img {
       --bob: calc(100vw * 10 / 390);
-      filter: drop-shadow(0 calc(100vw * 10 / 390) calc(100vw * 14 / 390) rgba(0, 0, 0, 0.4));
     }
     .zm-head {
       position: relative;
@@ -511,7 +526,8 @@ const bandSpId = `zband-${uid}-sp`;
       background: transparent;
       border: none;
     }
-    .zsec + .zsec {
+    /* Astro がコンポーネントの <script> を区切りの間に置くため、隣接 (+) ではなく後続 (~) にする */
+    .zsec ~ .zsec {
       margin-top: calc(100vw * 36 / 390);
     }
   }
@@ -520,6 +536,23 @@ const bandSpId = `zband-${uid}-sp`;
     .zfl img {
       animation: none;
       transform: none;
+      will-change: auto;
     }
   }
 </style>
+
+<script>
+  // 画面（上下 200px の余裕を含む）に入っている間だけ浮かぶ絵を揺らす。
+  const floats = Array.from(document.querySelectorAll<HTMLElement>('.zfl'));
+  if (floats.length && 'IntersectionObserver' in window) {
+    const floatObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          entry.target.classList.toggle('is-far', !entry.isIntersecting);
+        }
+      },
+      { rootMargin: '200px 0px' },
+    );
+    for (const el of floats) floatObserver.observe(el);
+  }
+</script>
