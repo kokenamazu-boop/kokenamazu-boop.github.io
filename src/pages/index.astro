@@ -1768,6 +1768,8 @@ const floatsSp = (right: string, left: string) => [
     );
     if (bandSvgs.length) {
       const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const pcQuery = window.matchMedia('(min-width: 761px)');
+      const bandUnit = 'MIMITCHI FAN CLUB ・ ';
       const periods = new Map<SVGSVGElement, number>();
       const measurePeriod = (svg: SVGSVGElement) => {
         const refText = svg.querySelector('text');
@@ -1805,29 +1807,71 @@ const floatsSp = (right: string, left: string) => [
             svg,
             tp,
             speed: parseFloat(tp.dataset.bandSpeed || '40'),
+            isPc: svg.classList.contains('zband-svg-pc'),
+            near: true,
           };
         })
         .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+      // 画面幅（W）の右端まで届く分だけ文字を載せる。左へ流れて
+      // 1周期ぶん進んだら先頭に戻る仕組みはそのまま。
+      const fitText = (p: (typeof paths)[number]) => {
+        const period = periodFor(p.svg);
+        const rect = p.svg.getBoundingClientRect();
+        const vb = p.svg.viewBox.baseVal;
+        if (!period || !rect.width || !vb.width) return;
+        const pathEl = p.svg.querySelector('path');
+        const pathLen = pathEl ? pathEl.getTotalLength() : vb.width;
+        const arcFactor = pathLen / vb.width;
+        const screenRight = document.documentElement.clientWidth;
+        const userRight = ((screenRight + 24 - rect.left) / rect.width) * vb.width;
+        const needed = Math.min(vb.width, Math.max(0, userRight)) * arcFactor;
+        const repeats = Math.max(1, Math.ceil((needed * 1.02) / period));
+        const text = bandUnit.repeat(repeats);
+        if (p.tp.textContent !== text) p.tp.textContent = text;
+      };
+      const fitActiveTexts = () => {
+        for (const p of paths) {
+          if (p.isPc === pcQuery.matches) fitText(p);
+        }
+      };
+
+      if ('IntersectionObserver' in window) {
+        const bandObserver = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              const p = paths.find((x) => x.svg === entry.target);
+              if (p) p.near = entry.isIntersecting;
+            }
+          },
+          { rootMargin: '200px 0px' },
+        );
+        for (const p of paths) bandObserver.observe(p.svg);
+      }
+      fitActiveTexts();
+
       const setStatic = () => {
         for (const p of paths) {
           const period = periodFor(p.svg);
           p.tp.setAttribute('startOffset', String(period * 0.25));
         }
       };
+      let lastBandUpdate = 0;
       const tick = (now: number) => {
-        if (motionQuery.matches) {
-          requestAnimationFrame(tick);
-          return;
-        }
+        requestAnimationFrame(tick);
+        if (motionQuery.matches) return;
+        if (lastBandUpdate && now - lastBandUpdate < 33) return;
+        lastBandUpdate = now;
         const t = now / 1000;
+        const pc = pcQuery.matches;
         for (const p of paths) {
+          if (!p.near || p.isPc !== pc) continue;
           const period = periodFor(p.svg);
           if (!period) continue;
           const moved = (t * p.speed) % period;
           const off = period - moved;
           p.tp.setAttribute('startOffset', off.toFixed(3));
         }
-        requestAnimationFrame(tick);
       };
       if (motionQuery.matches) setStatic();
       motionQuery.addEventListener('change', () => {
@@ -1835,11 +1879,13 @@ const floatsSp = (right: string, left: string) => [
       });
       window.addEventListener('resize', () => {
         measureAll();
+        fitActiveTexts();
         if (motionQuery.matches) setStatic();
       });
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => {
           measureAll();
+          fitActiveTexts();
           if (motionQuery.matches) setStatic();
         });
       }
