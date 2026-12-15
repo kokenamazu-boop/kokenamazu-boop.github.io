@@ -547,8 +547,8 @@ const floatsSp = (right: string, left: string) => [
       position: absolute;
       z-index: 5;
       box-sizing: border-box;
-      width: calc(300px * var(--zk, 1));
-      height: calc(300px * var(--zk, 1));
+      width: calc(300px * var(--zks, var(--zk, 1)));
+      height: calc(300px * var(--zks, var(--zk, 1)));
       background: #f2f3fc;
       border: 1px solid #14233f;
       color: #14233f;
@@ -557,32 +557,32 @@ const floatsSp = (right: string, left: string) => [
       overflow: hidden;
     }
     .zpic--posts {
-      left: calc(var(--zx, 0px) + 96px * var(--zk, 1));
-      top: calc(357px * var(--zk, 1));
+      left: calc(var(--zx, 0px) + 246px * var(--zk, 1) - 150px * var(--zks, var(--zk, 1)));
+      top: calc(507px * var(--zk, 1) - 150px * var(--zks, var(--zk, 1)));
     }
     .zpic--model {
-      left: calc(var(--zx, 0px) + 1044px * var(--zk, 1));
-      top: calc(389px * var(--zk, 1));
+      left: calc(var(--zx, 0px) + 1194px * var(--zk, 1) - 150px * var(--zks, var(--zk, 1)));
+      top: calc(539px * var(--zk, 1) - 150px * var(--zks, var(--zk, 1)));
     }
     .zpic--pillars {
-      left: calc(var(--zx, 0px) + 96px * var(--zk, 1));
-      top: calc(390px * var(--zk, 1));
+      left: calc(var(--zx, 0px) + 246px * var(--zk, 1) - 150px * var(--zks, var(--zk, 1)));
+      top: calc(540px * var(--zk, 1) - 150px * var(--zks, var(--zk, 1)));
     }
     .zpic-title {
       box-sizing: border-box;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: calc(29px * var(--zk, 1));
-      padding: 0 calc(8px * var(--zk, 1));
+      height: calc(29px * var(--zks, var(--zk, 1)));
+      padding: 0 calc(8px * var(--zks, var(--zk, 1)));
       border-bottom: 1px solid #14233f;
       background: #f2f3fc;
       font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
-      font-size: calc(10.5px * var(--zk, 1));
+      font-size: calc(10.5px * var(--zks, var(--zk, 1)));
       line-height: 1;
     }
     .zpic-x {
-      font-size: calc(12px * var(--zk, 1));
+      font-size: calc(12px * var(--zks, var(--zk, 1)));
       line-height: 1;
     }
     .zpic-art {
@@ -590,7 +590,7 @@ const floatsSp = (right: string, left: string) => [
       display: flex;
       align-items: center;
       justify-content: center;
-      height: calc(228px * var(--zk, 1));
+      height: calc(228px * var(--zks, var(--zk, 1)));
       background: #f2f3fc;
     }
     .zpic-art--plain {
@@ -607,21 +607,21 @@ const floatsSp = (right: string, left: string) => [
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: calc(41px * var(--zk, 1));
-      padding: 0 calc(10px * var(--zk, 1));
+      height: calc(41px * var(--zks, var(--zk, 1)));
+      padding: 0 calc(10px * var(--zks, var(--zk, 1)));
       border-top: 1px solid #14233f;
       background: #f2f3fc;
     }
     .zpic-bar {
       display: block;
-      width: calc(66px * var(--zk, 1));
-      height: calc(15px * var(--zk, 1));
+      width: calc(66px * var(--zks, var(--zk, 1)));
+      height: calc(15px * var(--zks, var(--zk, 1)));
       background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'66'%20height%3D'15'%20viewBox%3D'0%200%2066%2015'%3E%3Cg%20fill%3D'%2314233F'%3E%3Crect%20x%3D'0'%20width%3D'2'%20height%3D'15'%2F%3E%3Crect%20x%3D'4'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'6'%20width%3D'2'%20height%3D'15'%2F%3E%3Crect%20x%3D'9'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'11'%20width%3D'3'%20height%3D'15'%2F%3E%3Crect%20x%3D'15'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'17'%20width%3D'2'%20height%3D'15'%2F%3E%3Crect%20x%3D'20'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'22'%20width%3D'3'%20height%3D'15'%2F%3E%3Crect%20x%3D'26'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'28'%20width%3D'2'%20height%3D'15'%2F%3E%3Crect%20x%3D'31'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'33'%20width%3D'3'%20height%3D'15'%2F%3E%3Crect%20x%3D'37'%20width%3D'2'%20height%3D'15'%2F%3E%3Crect%20x%3D'39'%20width%3D'2'%20height%3D'15'%2F%3E%3Crect%20x%3D'42'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'44'%20width%3D'2'%20height%3D'15'%2F%3E%3Crect%20x%3D'47'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'49'%20width%3D'3'%20height%3D'15'%2F%3E%3Crect%20x%3D'53'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'55'%20width%3D'2'%20height%3D'15'%2F%3E%3Crect%20x%3D'58'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'60'%20width%3D'2'%20height%3D'15'%2F%3E%3Crect%20x%3D'63'%20width%3D'1'%20height%3D'15'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")
         no-repeat center / contain;
     }
     .zpic-time {
       font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
-      font-size: calc(10px * var(--zk, 1));
+      font-size: calc(10px * var(--zks, var(--zk, 1)));
       line-height: 1;
       letter-spacing: 0.02em;
     }
@@ -638,21 +638,21 @@ const floatsSp = (right: string, left: string) => [
       width: 100% !important;
       height: 100% !important;
       pointer-events: none;
-      filter: drop-shadow(0 calc(10px * var(--zk, 1)) calc(12px * var(--zk, 1)) rgba(0, 0, 0, 0.45));
+      filter: drop-shadow(0 calc(10px * var(--zks, var(--zk, 1))) calc(12px * var(--zks, var(--zk, 1))) rgba(0, 0, 0, 0.45));
     }
     @media (min-width: 761px) {
       .z3d--wii {
-        left: calc(var(--zx, 0px) + 40px * var(--zk, 1));
-        top: calc(-25px * var(--zk, 1));
-        width: calc(340px * var(--zk, 1));
-        height: calc(340px * var(--zk, 1));
+        left: calc(var(--zx, 0px) + 210px * var(--zk, 1) - 170px * var(--zks, var(--zk, 1)));
+        top: calc(145px * var(--zk, 1) - 170px * var(--zks, var(--zk, 1)));
+        width: calc(340px * var(--zks, var(--zk, 1)));
+        height: calc(340px * var(--zks, var(--zk, 1)));
         transform: rotate(10deg);
       }
       .z3d--3ds {
-        left: calc(var(--zx, 0px) + 920px * var(--zk, 1));
-        top: calc(41px * var(--zk, 1));
-        width: calc(330px * var(--zk, 1));
-        height: calc(330px * var(--zk, 1));
+        left: calc(var(--zx, 0px) + 1085px * var(--zk, 1) - 165px * var(--zks, var(--zk, 1)));
+        top: calc(206px * var(--zk, 1) - 165px * var(--zks, var(--zk, 1)));
+        width: calc(330px * var(--zks, var(--zk, 1)));
+        height: calc(330px * var(--zks, var(--zk, 1)));
         transform: rotate(8deg);
       }
     }
@@ -2313,9 +2313,12 @@ const floatsSp = (right: string, left: string) => [
         const reduced = motionQuery.matches;
         const t = now / 1000;
         const mobile = isMobile();
+        const wideKp = Math.min(window.innerWidth, 2560) / 1440;
         const scaleFactor = mobile
           ? window.innerWidth / 390
-          : Math.min(window.innerWidth, 2560) / 1440;
+          : wideKp > 1
+            ? Math.pow(wideKp, 0.82)
+            : wideKp;
         for (const item of items) {
           if (!item.ready || !item.visible) continue;
           if (reduced && !item.needsRender) continue;
@@ -2425,10 +2428,14 @@ const floatsSp = (right: string, left: string) => [
       const W = root.clientWidth;
       const mobile = isMobile();
       const scale = Math.min(W, 2560) / 1000;
-      const wideK = Math.max(1, Math.min(W, 2560) / 1440);
+      const kp = Math.min(W, 2560) / 1440;
+      const sizeK = kp > 1 ? Math.pow(kp, 0.82) : kp;
+      const wideK = Math.max(1, kp);
+      const wideKs = Math.max(1, sizeK);
       root.style.setProperty('--zs', String(scale));
       root.style.setProperty('--zbase', String(scale));
-      root.style.setProperty('--zk', String(Math.min(W, 2560) / 1440));
+      root.style.setProperty('--zk', String(kp));
+      root.style.setProperty('--zks', String(sizeK));
       root.style.setProperty('--zx', `${Math.max(0, (W - 2560) / 2)}px`);
 
       secs.forEach((sec) => {
@@ -2447,9 +2454,9 @@ const floatsSp = (right: string, left: string) => [
         sec.style.setProperty('--zx', `${offset}px`);
 
         // ウィンドウの中身の拡大率。枠の高さに収まる範囲で、公開版より小さくしない。
-        // 1440px より広い画面では、枠と同じ倍率で中身も広げる。
+        // 1440px より広い画面では、枠と同じ大きさの倍率（ks）で中身も広げる。
         const desiredBase = sec.dataset.uid === 'model' ? 1.28 : 1.3211;
-        const desired = desiredBase * wideK;
+        const desired = desiredBase * wideKs;
         const body = sec.querySelector<HTMLElement>('.zwin-body');
         const winIn = sec.querySelector<HTMLElement>('.zwin-in');
         const titleEl = sec.querySelector<HTMLElement>('.zwin-title');
@@ -2463,8 +2470,8 @@ const floatsSp = (right: string, left: string) => [
           const avail = body.clientHeight - padT - padB;
           let newH = winIn.getBoundingClientRect().height;
           // 区切りの高さは、公開版と同じく旧中身の高さから求める。
-          // 1440px より広い画面では旧中身の高さも画面の倍率に合わせて伸ばす。
-          oldH = newH / desiredBase;
+          // 1440px より広い画面では旧中身の高さも位置の倍率（kp）に合わせる（区切りの高さは変えない）。
+          oldH = (newH / desiredBase) * (wideK / wideKs);
           let f = desired;
           for (let k = 0; k < 8 && avail > 0 && newH > avail + 0.5 && f > 1.0001; k++) {
             f = Math.max(1, f * (avail / newH) * 0.998);
@@ -2472,15 +2479,18 @@ const floatsSp = (right: string, left: string) => [
             newH = winIn.getBoundingClientRect().height;
           }
           // 狭い PC 幅で、公開版と同じ文字サイズのまま枠に収まらない場合は縦に伸ばす。
-          const baseH = content.offsetHeight;
-          const needed =
-            2 +
-            (titleEl ? titleEl.offsetHeight : 0) +
-            newH +
-            padT +
-            padB;
-          if (needed > baseH + 0.5) {
-            content.style.height = `${Math.ceil(needed)}px`;
+          // 1440px より広い画面では枠の高さを伸ばさず、文字側の倍率（--zwf）で調整する。
+          if (wideK <= 1) {
+            const baseH = content.offsetHeight;
+            const needed =
+              2 +
+              (titleEl ? titleEl.offsetHeight : 0) +
+              newH +
+              padT +
+              padB;
+            if (needed > baseH + 0.5) {
+              content.style.height = `${Math.ceil(needed)}px`;
+            }
           }
         }
         const ct =

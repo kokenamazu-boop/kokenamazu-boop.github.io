@@ -225,10 +225,10 @@ const bandSpId = `zband-${uid}-sp`;
     height: auto;
     pointer-events: none;
     user-select: none;
-    filter: drop-shadow(0 calc(10px * var(--zk, 1)) calc(14px * var(--zk, 1)) rgba(0, 0, 0, 0.4));
+    filter: drop-shadow(0 calc(10px * var(--zks, var(--zk, 1))) calc(14px * var(--zks, var(--zk, 1))) rgba(0, 0, 0, 0.4));
     animation: zfl-bob var(--fd, 6s) ease-in-out infinite;
     animation-delay: var(--fdelay, 0s);
-    --bob: calc(10px * var(--zk, 1));
+    --bob: calc(10px * var(--zks, var(--zk, 1)));
   }
   @keyframes zfl-bob {
     0%,
@@ -266,9 +266,9 @@ const bandSpId = `zband-${uid}-sp`;
     display: none;
   }
   .zband-svg-pc {
-    top: calc(-120px * var(--zk, 1));
-    width: calc(5000px * var(--zk, 1));
-    height: calc(240px * var(--zk, 1));
+    top: calc(-120px * var(--zks, var(--zk, 1)));
+    width: calc(5000px * var(--zks, var(--zk, 1)));
+    height: calc(240px * var(--zks, var(--zk, 1)));
   }
 
   /* 中身のウィンドウ枠 */
@@ -297,9 +297,15 @@ const bandSpId = `zband-${uid}-sp`;
       display: none;
     }
     .zfl-pc {
-      left: calc(var(--zx, 0px) + var(--fx) * 1px * var(--zk, 1));
-      top: calc(var(--fy) * 1px * var(--zk, 1));
-      width: calc(var(--fs) * 1px * var(--zk, 1));
+      left: calc(
+        var(--zx, 0px) + var(--fx) * 1px * var(--zk, 1) + var(--fs) * 0.5px * var(--zk, 1) -
+          var(--fs) * 0.5px * var(--zks, var(--zk, 1))
+      );
+      top: calc(
+        var(--fy) * 1px * var(--zk, 1) + var(--fs) * 0.5px * var(--zk, 1) -
+          var(--fs) * 0.5px * var(--zks, var(--zk, 1))
+      );
+      width: calc(var(--fs) * 1px * var(--zks, var(--zk, 1)));
     }
     .zsec-content {
       position: absolute;
@@ -319,36 +325,41 @@ const bandSpId = `zband-${uid}-sp`;
     }
     .zsec[data-uid='posts'] .zsec-content,
     .zsec[data-uid='pillars'] .zsec-content {
-      left: calc(var(--zx, 0px) + 565px * var(--zk, 1));
-      top: calc(151px * var(--zk, 1));
-      width: calc(833px * var(--zk, 1));
-      height: calc(626px * var(--zk, 1));
+      left: calc(
+        var(--zx, 0px) + 981.5px * var(--zk, 1) - 416.5px * var(--zks, var(--zk, 1))
+      );
+      top: calc(464px * var(--zk, 1) - 313px * var(--zks, var(--zk, 1)));
+      width: calc(833px * var(--zks, var(--zk, 1)));
+      height: calc(626px * var(--zks, var(--zk, 1)));
     }
     .zsec[data-uid='pillars'] .zsec-content {
-      height: calc(663px * var(--zk, 1));
+      top: calc(482.5px * var(--zk, 1) - 331.5px * var(--zks, var(--zk, 1)));
+      height: calc(663px * var(--zks, var(--zk, 1)));
     }
     .zsec[data-uid='model'] .zsec-content {
-      left: calc(var(--zx, 0px) + 43px * var(--zk, 1));
-      top: calc(162px * var(--zk, 1));
-      width: calc(799px * var(--zk, 1));
-      height: calc(605px * var(--zk, 1));
+      left: calc(
+        var(--zx, 0px) + 442.5px * var(--zk, 1) - 399.5px * var(--zks, var(--zk, 1))
+      );
+      top: calc(464.5px * var(--zk, 1) - 302.5px * var(--zks, var(--zk, 1)));
+      width: calc(799px * var(--zks, var(--zk, 1)));
+      height: calc(605px * var(--zks, var(--zk, 1)));
     }
     .zwin-title {
       flex: none;
-      height: calc(37px * var(--zk, 1) - 1px);
-      padding: 0 calc(15px * var(--zk, 1));
+      height: calc(37px * var(--zks, var(--zk, 1)) - 1px);
+      padding: 0 calc(15px * var(--zks, var(--zk, 1)));
       background: #f2f3fc;
       border-bottom: 1px solid #14233f;
       color: #14233f;
       font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
-      font-size: calc(15px * var(--zk, 1));
+      font-size: calc(15px * var(--zks, var(--zk, 1)));
       line-height: 1;
     }
     .zsec[data-uid='model'] .zwin-title {
-      height: calc(36px * var(--zk, 1) - 1px);
+      height: calc(36px * var(--zks, var(--zk, 1)) - 1px);
     }
     .zwin-x {
-      font-size: calc(18px * var(--zk, 1));
+      font-size: calc(18px * var(--zks, var(--zk, 1)));
       line-height: 1;
     }
     .zwin-fname-sp {
@@ -358,11 +369,11 @@ const bandSpId = `zband-${uid}-sp`;
       flex: 1;
       min-height: 0;
       box-sizing: border-box;
-      padding: calc(16px * var(--zk, 1));
+      padding: calc(16px * var(--zks, var(--zk, 1)));
       background: #fff;
     }
     .zsec[data-uid='model'] .zwin-body {
-      padding: calc(9px * var(--zk, 1)) calc(16px * var(--zk, 1));
+      padding: calc(9px * var(--zks, var(--zk, 1))) calc(16px * var(--zks, var(--zk, 1)));
     }
     .zwin-in {
       width: 100%;
