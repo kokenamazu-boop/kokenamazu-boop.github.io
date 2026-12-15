@@ -86,6 +86,29 @@ const madPillar: PillarItem[] = [
   .sort((a, b) => b.date.getTime() - a.date.getTime())
   .slice(0, 12);
 const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6);
+
+// 浮かぶみみっち（絵）: PC は 1440px 座標、スマホは 390px 座標
+const floatsPostsPc = [
+  { file: '41.png', x: 1205, y: -70, size: 210, rot: 10 },
+  { file: '28_2.png', x: 985, y: -55, size: 130, rot: -14 },
+  { file: '5.png', x: 868, y: -70, size: 128, rot: -9 },
+  { file: '35.png', x: 1335, y: 900, size: 140, rot: -16 },
+];
+const floatsModelPc = [
+  { file: '44.png', x: 1255, y: 141, size: 200, rot: 12 },
+  { file: '46.png', x: 1345, y: 531, size: 110, rot: -8 },
+  { file: '36.png', x: 1185, y: 706, size: 170, rot: -12 },
+  { file: '6.png', x: 150, y: 821, size: 230, rot: 8 },
+  { file: '7.png', x: 28, y: 1031, size: 150, rot: 12 },
+];
+const floatsPillarsPc = [
+  { file: '29.png', x: 1190, y: -51, size: 220, rot: 12 },
+  { file: '14.png', x: 940, y: 16, size: 140, rot: -10 },
+];
+const floatsSp = (right: string, left: string) => [
+  { file: right, x: 298, y: 4, size: 84, rot: 10 },
+  { file: left, x: 2, y: 118, size: 92, rot: -12 },
+];
 ---
 
 <BaseLayout title="トップ" footer="plain">
@@ -135,7 +158,46 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
   }
 
   <div class="zmain">
-    <ZSection id="posts" side="L" title={['新着記事']} first={true} uid="posts" contentTop={240}>
+    <div class="zmain-grid" aria-hidden="true"></div>
+    <div class="zmain-frame" aria-hidden="true"></div>
+    <ZSection
+      id="posts"
+      side="L"
+      title={['新着記事']}
+      first={true}
+      uid="posts"
+      contentTop={240}
+      filePc="new_posts.webp"
+      fileSp="new_posts.webp"
+      floatsPc={floatsPostsPc}
+      floatsSp={floatsSp('41.png', '3.png')}
+    >
+      <Fragment slot="deco">
+        <div class="zpic zpic--posts" aria-hidden="true">
+          <div class="zpic-title"><span>mimitchi_01.webp</span><span class="zpic-x">×</span></div>
+          <div class="zpic-art"><img src="/images/39.png" alt="" draggable="false" /></div>
+          <div class="zpic-foot">
+            <span class="zpic-bar"></span>
+            <span class="zpic-time">00.00.01.09</span>
+          </div>
+        </div>
+        <div
+          class="z3d z3d--wii"
+          data-model="/models/mimitchi-wii.glb"
+          data-yaw="215"
+          data-front="180"
+          data-x-pc="40"
+          data-y-pc="-25"
+          data-size-pc="340"
+          data-tilt="10"
+          data-x-sp="8"
+          data-size-sp="130"
+          data-anchor-sp="model"
+          data-gap-sp="23"
+          data-phase="0"
+          aria-hidden="true"
+        ></div>
+      </Fragment>
       {latestPosts.length > 0 && (
         <div class="z-posts">
           <div class="z-cards">
@@ -176,7 +238,43 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
       )}
     </ZSection>
 
-    <ZSection id="model" side="R" title={['みみっち']} uid="model">
+    <ZSection
+      id="model"
+      side="R"
+      title={['みみっち']}
+      uid="model"
+      filePc="mimitchi.glb"
+      fileSp="mimitchi.glb"
+      floatsPc={floatsModelPc}
+      floatsSp={floatsSp('44.png', '6.png')}
+      band={1}
+    >
+      <Fragment slot="deco">
+        <div class="zpic zpic--model" aria-hidden="true">
+          <div class="zpic-title"><span>mimitchi_02.webp</span><span class="zpic-x">×</span></div>
+          <div class="zpic-art"><img src="/images/27.png" alt="" draggable="false" /></div>
+          <div class="zpic-foot">
+            <span class="zpic-bar"></span>
+            <span class="zpic-time">00.00.05.18</span>
+          </div>
+        </div>
+        <div
+          class="z3d z3d--3ds"
+          data-model="/models/mimitchi-3ds.glb"
+          data-yaw="35"
+          data-front="0"
+          data-x-pc="920"
+          data-y-pc="41"
+          data-size-pc="330"
+          data-tilt="8"
+          data-x-sp="250"
+          data-size-sp="130"
+          data-anchor-sp="pillars"
+          data-gap-sp="33"
+          data-phase="0.45"
+          aria-hidden="true"
+        ></div>
+      </Fragment>
       <div class="z-model">
         <div class="model-stage" id="model-stage">
           <div class="model-shadow"></div>
@@ -191,9 +289,32 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
       </div>
     </ZSection>
 
-    <ZSection id="pillars" side="L" title={['つくった', 'もの']} uid="pillars">
+    <ZSection
+      id="pillars"
+      side="L"
+      title={['つくった', 'もの']}
+      uid="pillars"
+      filePc="works_folder"
+      fileSp="works_folder"
+      floatsPc={floatsPillarsPc}
+      floatsSp={floatsSp('29.png', '18.png')}
+      band={2}
+    >
+      <Fragment slot="deco">
+        <div class="zpic zpic--pillars" aria-hidden="true">
+          <div class="zpic-title"><span>mimitchi_03.webp</span><span class="zpic-x">×</span></div>
+          <div class="zpic-art zpic-art--plain"><img src="/images/11.png" alt="" draggable="false" /></div>
+          <div class="zpic-foot">
+            <span class="zpic-bar"></span>
+            <span class="zpic-time">00.00.12.24</span>
+          </div>
+        </div>
+      </Fragment>
       <div class="z-pillars">
         <section class="z-col">
+          <div class="z-col-win">
+            <div class="zcol-title" aria-hidden="true"><span>oto_mad.mp4</span><span class="zpic-x">×</span></div>
+            <div class="z-col-in">
           <h3 class="z-col-head">
             音MAD
             <img class="z-col-mimi" src="/images/deco-block-mad.png" alt="" />
@@ -248,9 +369,14 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
             </>
           )}
           <a class="z-more" href="/works/">もっと見る ›</a>
+            </div>
+          </div>
         </section>
 
         <section class="z-col">
+          <div class="z-col-win">
+            <div class="zcol-title" aria-hidden="true"><span>tech.md</span><span class="zpic-x">×</span></div>
+            <div class="z-col-in">
           <h3 class="z-col-head">
             {catLabel.plug}
             <img class="z-col-mimi" src="/images/deco-block-tech.png" alt="" />
@@ -283,9 +409,14 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
             </>
           )}
           <a class="z-more" href="/tech/">もっと見る ›</a>
+            </div>
+          </div>
         </section>
 
         <section class="z-col">
+          <div class="z-col-win">
+            <div class="zcol-title" aria-hidden="true"><span>scrapbox.txt</span><span class="zpic-x">×</span></div>
+            <div class="z-col-in">
           <h3 class="z-col-head">
             Scrapbox
             <img class="z-col-mimi" src="/images/deco-block-sb.png" alt="" />
@@ -342,6 +473,8 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
             </>
           )}
           <a class="z-more" href="/scrapbox/">もっと見る ›</a>
+            </div>
+          </div>
         </section>
       </div>
     </ZSection>
@@ -390,11 +523,311 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
       background: linear-gradient(#102438, #0d4f8c);
       overflow: visible;
     }
+    /* 背景の格子（青い帯と白い面より後ろ） */
+    .zmain-grid {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'64'%20height%3D'64'%3E%3Cpath%20d%3D'M0%203%20C20%201%2044%205%2064%203%20M3%200%20C1%2020%205%2044%203%2064'%20fill%3D'none'%20stroke%3D'%23fff'%20stroke-opacity%3D'0.14'%20stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E");
+      background-size: 64px 64px;
+    }
+    /* 画面内側の細い枠 */
+    .zmain-frame {
+      position: absolute;
+      inset: 16px;
+      z-index: 3;
+      pointer-events: none;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 14px;
+    }
+    /* PC の絵のウィンドウ */
+    .zpic {
+      position: absolute;
+      z-index: 5;
+      box-sizing: border-box;
+      width: calc(300px * var(--zk, 1));
+      height: calc(300px * var(--zk, 1));
+      background: #f2f3fc;
+      border: 1px solid #14233f;
+      color: #14233f;
+      pointer-events: none;
+      user-select: none;
+      overflow: hidden;
+    }
+    .zpic--posts {
+      left: calc(var(--zx, 0px) + 96px * var(--zk, 1));
+      top: calc(357px * var(--zk, 1));
+    }
+    .zpic--model {
+      left: calc(var(--zx, 0px) + 1044px * var(--zk, 1));
+      top: calc(389px * var(--zk, 1));
+    }
+    .zpic--pillars {
+      left: calc(var(--zx, 0px) + 96px * var(--zk, 1));
+      top: calc(390px * var(--zk, 1));
+    }
+    .zpic-title {
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: calc(29px * var(--zk, 1));
+      padding: 0 calc(8px * var(--zk, 1));
+      border-bottom: 1px solid #14233f;
+      background: #f2f3fc;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
+      font-size: calc(10.5px * var(--zk, 1));
+      line-height: 1;
+    }
+    .zpic-x {
+      font-size: calc(12px * var(--zk, 1));
+      line-height: 1;
+    }
+    .zpic-art {
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: calc(228px * var(--zk, 1));
+      background: #f2f3fc;
+    }
+    .zpic-art--plain {
+      background: #fafafa;
+    }
+    .zpic-art img {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .zpic-foot {
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: calc(41px * var(--zk, 1));
+      padding: 0 calc(10px * var(--zk, 1));
+      border-top: 1px solid #14233f;
+      background: #f2f3fc;
+    }
+    .zpic-bar {
+      display: block;
+      width: calc(66px * var(--zk, 1));
+      height: calc(15px * var(--zk, 1));
+      background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'66'%20height%3D'15'%20viewBox%3D'0%200%2066%2015'%3E%3Cg%20fill%3D'%2314233F'%3E%3Crect%20x%3D'0'%20width%3D'2'%20height%3D'15'%2F%3E%3Crect%20x%3D'4'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'6'%20width%3D'2'%20height%3D'15'%2F%3E%3Crect%20x%3D'9'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'11'%20width%3D'3'%20height%3D'15'%2F%3E%3Crect%20x%3D'15'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'17'%20width%3D'2'%20height%3D'15'%2F%3E%3Crect%20x%3D'20'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'22'%20width%3D'3'%20height%3D'15'%2F%3E%3Crect%20x%3D'26'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'28'%20width%3D'2'%20height%3D'15'%2F%3E%3Crect%20x%3D'31'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'33'%20width%3D'3'%20height%3D'15'%2F%3E%3Crect%20x%3D'37'%20width%3D'2'%20height%3D'15'%2F%3E%3Crect%20x%3D'39'%20width%3D'2'%20height%3D'15'%2F%3E%3Crect%20x%3D'42'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'44'%20width%3D'2'%20height%3D'15'%2F%3E%3Crect%20x%3D'47'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'49'%20width%3D'3'%20height%3D'15'%2F%3E%3Crect%20x%3D'53'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'55'%20width%3D'2'%20height%3D'15'%2F%3E%3Crect%20x%3D'58'%20width%3D'1'%20height%3D'15'%2F%3E%3Crect%20x%3D'60'%20width%3D'2'%20height%3D'15'%2F%3E%3Crect%20x%3D'63'%20width%3D'1'%20height%3D'15'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")
+        no-repeat center / contain;
+    }
+    .zpic-time {
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
+      font-size: calc(10px * var(--zk, 1));
+      line-height: 1;
+      letter-spacing: 0.02em;
+    }
+    /* 浮かぶ3Dのみみっち（最前面・中身には重ねない） */
+    .z3d {
+      position: absolute;
+      z-index: 6;
+      pointer-events: none;
+      transform-origin: center;
+      user-select: none;
+    }
+    .z3d canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      pointer-events: none;
+      filter: drop-shadow(0 calc(10px * var(--zk, 1)) calc(12px * var(--zk, 1)) rgba(0, 0, 0, 0.45));
+    }
+    @media (min-width: 761px) {
+      .z3d--wii {
+        left: calc(var(--zx, 0px) + 40px * var(--zk, 1));
+        top: calc(-25px * var(--zk, 1));
+        width: calc(340px * var(--zk, 1));
+        height: calc(340px * var(--zk, 1));
+        transform: rotate(10deg);
+      }
+      .z3d--3ds {
+        left: calc(var(--zx, 0px) + 920px * var(--zk, 1));
+        top: calc(41px * var(--zk, 1));
+        width: calc(330px * var(--zk, 1));
+        height: calc(330px * var(--zk, 1));
+        transform: rotate(8deg);
+      }
+    }
+    /* つくったもの：列の入れ子（PC は見た目を変えない透過ラッパー） */
+    .z-col-win,
+    .z-col-in {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+    }
+    .zcol-title {
+      display: none;
+    }
+    /* 日付と「もっと見る」は等幅 */
+    .zmain .zsec-content .z-date,
+    .zmain .zsec-content .z-more {
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
+    }
     /* スマホはフッターのみみっちが最後の白い箱に重ならないよう、箱の下に余白を置く */
     @media (max-width: 760px) {
       .zmain {
         padding-bottom: 50px;
       }
+      .zmain-grid {
+        background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'34'%20height%3D'34'%3E%3Cpath%20d%3D'M0%202%20C10%201%2024%203%2034%202%20M2%200%20C1%2010%203%2024%202%2034'%20fill%3D'none'%20stroke%3D'%23fff'%20stroke-opacity%3D'0.14'%20stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E");
+        background-size: 34px 34px;
+      }
+      .zmain-frame {
+        inset: 6px;
+        border-radius: 8px;
+      }
+      .zpic {
+        display: none;
+      }
+      .z3d {
+        width: calc(100vw * 130 / 390);
+        height: calc(100vw * 130 / 390);
+      }
+      .z3d--wii {
+        left: calc(100vw * 8 / 390);
+        transform: rotate(10deg);
+      }
+      .z3d--3ds {
+        left: calc(100vw * 250 / 390);
+        transform: rotate(-8deg);
+      }
+      .z3d canvas {
+        filter: drop-shadow(0 calc(100vw * 10 / 390) calc(100vw * 12 / 390) rgba(0, 0, 0, 0.45));
+      }
+      /* つくったもの：スマホは列ごとに1枠 */
+      .z-col {
+        box-sizing: border-box;
+        padding: calc(100vw * 8 / 390);
+        background: #fff;
+        border-radius: calc(100vw * 14 / 390);
+      }
+      .z-col-win {
+        border: 1px solid #14233f;
+        background: #fff;
+      }
+      .z-col-in {
+        padding: calc(100vw * 7 / 390);
+      }
+      .zcol-title {
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: calc(100vw * 24 / 390);
+        padding: 0 calc(100vw * 8 / 390);
+        border-bottom: 1px solid #14233f;
+        background: #f2f3fc;
+        color: #14233f;
+        font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
+        font-size: calc(100vw * 10.5 / 390);
+        line-height: 1;
+        pointer-events: none;
+        user-select: none;
+      }
+    }
+    /* PC の中身：ウィンドウに合わせて公開版の約1.3倍（幅により縮小、公開版より小さくしない） */
+    @media (min-width: 761px) {
+      .zmain .zsec-content .z-tag {
+        font-size: calc(10px * var(--zwf, 1));
+      }
+      .zmain .zsec-content .z-posts .z-tag {
+        font-size: clamp(
+          calc(10px * var(--zwf, 1)),
+          calc(9px * var(--zs)),
+          calc(13px * var(--zwf, 1))
+        );
+        padding: calc(2px * var(--zwf, 1)) calc(8px * var(--zwf, 1));
+      }
+      .zmain .zsec-content .z-date {
+        font-size: clamp(
+          calc(9.5px * var(--zwf, 1)),
+          calc(calc(9px * var(--zwf, 1)) + 3px * var(--zs)),
+          calc(13px * var(--zwf, 1))
+        );
+      }
+      .zmain .zsec-content .z-more {
+        font-size: calc(13.5px * var(--zwf, 1));
+      }
+      .zmain .zsec-content .new-badge {
+        margin-left: calc(6px * var(--zwf, 1));
+        vertical-align: calc(2px * var(--zwf, 1));
+        font-size: calc(10px * var(--zwf, 1));
+        padding: calc(1px * var(--zwf, 1)) calc(6px * var(--zwf, 1));
+      }
+      .zmain .zsec-content .z-col-head {
+        gap: calc(6px * var(--zwf, 1));
+        margin: 0 0 calc(8px * var(--zwf, 1));
+        font-size: clamp(
+          calc(12px * var(--zwf, 1)),
+          calc(19px * var(--zs)),
+          calc(26px * var(--zwf, 1))
+        );
+      }
+      .zmain .zsec-content .z-col-mimi {
+        height: clamp(
+          calc(22px * var(--zwf, 1)),
+          calc(30px * var(--zs)),
+          calc(42px * var(--zwf, 1))
+        );
+      }
+      .zmain .zsec-content .z-fthumb,
+      .zmain .zsec-content .z-row-thumb {
+        border-radius: calc(4px * var(--zwf, 1));
+      }
+      .zmain .zsec-content .z-fthumb.typo {
+        padding: calc(8px * var(--zwf, 1));
+        font-size: calc(13px * var(--zwf, 1));
+      }
+      .zmain .zsec-content .z-metaline {
+        margin-top: calc(4px * var(--zwf, 1));
+      }
+      .zmain .zsec-content .z-ftitle {
+        font-size: clamp(
+          calc(11px * var(--zwf, 1)),
+          calc(16px * var(--zs)),
+          calc(19px * var(--zwf, 1))
+        );
+      }
+      .zmain .zsec-content .z-row {
+        gap: calc(8px * var(--zwf, 1));
+        padding: calc(7px * var(--zwf, 1)) 0;
+      }
+      .zmain .zsec-content .z-row-thumb.typo {
+        padding: calc(4px * var(--zwf, 1));
+        font-size: calc(9px * var(--zwf, 1));
+      }
+      .zmain .zsec-content .z-row-title {
+        font-size: clamp(
+          calc(10px * var(--zwf, 1)),
+          calc(calc(11px * var(--zwf, 1)) + 2px * var(--zs)),
+          calc(14px * var(--zwf, 1))
+        );
+      }
+      .zmain .zsec-content .z-col .z-more {
+        padding-top: calc(8px * var(--zwf, 1));
+      }
+      .zmain .zsec-content .model-hint {
+        margin: calc(2px * var(--zwf, 1)) 0 0;
+        font-size: calc(13.5px * var(--zwf, 1));
+      }
+      .zmain .zsec-content .model-shadow {
+        filter: blur(calc(9px * var(--zwf, 1)));
+      }
+      .zmain .zsec-content .z-column-mad,
+      .zmain .zsec-content .z-col {
+        min-width: 0;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      /* 浮かぶ絵・帯・3D の動きは各実装側で止める */
     }
   </style>
   <style>
@@ -705,6 +1138,13 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
     }
     .z-nav-item[aria-current] .z-nav-mimi {
       display: block;
+    }
+    /* 新着・つくったものは右の枠を避けて、左の飾りと枠のすき間へ */
+    @media (min-width: 761px) {
+      .z-nav[data-pos='gap'] {
+        right: auto;
+        left: calc(var(--zx, 0px) + 421px * var(--zk, 1));
+      }
     }
     @media (max-width: 760px) {
       .z-nav {
@@ -1254,6 +1694,7 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
         height: clamp(210px, 60vw, 360px);
       }
     }
+
   </style>
 
   <script>
@@ -1318,6 +1759,92 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
         }
       });
     });
+  </script>
+
+  <script>
+    // 流れる文字の帯：文字だけを左へ流し、帯の形は動かさない
+    const bandSvgs = Array.from(
+      document.querySelectorAll<SVGSVGElement>('.zband-svg'),
+    );
+    if (bandSvgs.length) {
+      const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const periods = new Map<SVGSVGElement, number>();
+      const measurePeriod = (svg: SVGSVGElement) => {
+        const refText = svg.querySelector('text');
+        if (!refText) return 0;
+        const prevDisplay = svg.style.display;
+        const prevVis = svg.style.visibility;
+        svg.style.display = 'inline';
+        svg.style.visibility = 'hidden';
+        const probe = document.createElementNS(
+          'http://www.w3.org/2000/svg',
+          'text',
+        );
+        probe.setAttribute('font-family', refText.getAttribute('font-family') || 'monospace');
+        probe.setAttribute('font-size', refText.getAttribute('font-size') || '30');
+        probe.setAttribute('fill', 'none');
+        probe.textContent = 'M'.repeat(20);
+        svg.appendChild(probe);
+        const w = probe.getComputedTextLength();
+        probe.remove();
+        svg.style.display = prevDisplay;
+        svg.style.visibility = prevVis;
+        periods.set(svg, w);
+        return w;
+      };
+      const measureAll = () => {
+        for (const svg of bandSvgs) measurePeriod(svg);
+      };
+      measureAll();
+      const periodFor = (svg: SVGSVGElement) => periods.get(svg) || 0;
+      const paths = bandSvgs
+        .map((svg) => {
+          const tp = svg.querySelector<SVGTextPathElement>('textPath');
+          if (!tp) return null;
+          return {
+            svg,
+            tp,
+            speed: parseFloat(tp.dataset.bandSpeed || '40'),
+          };
+        })
+        .filter((x): x is NonNullable<typeof x> => Boolean(x));
+      const setStatic = () => {
+        for (const p of paths) {
+          const period = periodFor(p.svg);
+          p.tp.setAttribute('startOffset', String(period * 0.25));
+        }
+      };
+      const tick = (now: number) => {
+        if (motionQuery.matches) {
+          requestAnimationFrame(tick);
+          return;
+        }
+        const t = now / 1000;
+        for (const p of paths) {
+          const period = periodFor(p.svg);
+          if (!period) continue;
+          const moved = (t * p.speed) % period;
+          const off = period - moved;
+          p.tp.setAttribute('startOffset', off.toFixed(3));
+        }
+        requestAnimationFrame(tick);
+      };
+      if (motionQuery.matches) setStatic();
+      motionQuery.addEventListener('change', () => {
+        if (motionQuery.matches) setStatic();
+      });
+      window.addEventListener('resize', () => {
+        measureAll();
+        if (motionQuery.matches) setStatic();
+      });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          measureAll();
+          if (motionQuery.matches) setStatic();
+        });
+      }
+      requestAnimationFrame(tick);
+    }
   </script>
 
   <script is:inline type="importmap">
@@ -1607,6 +2134,209 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
     window.__mimiTap = () => tap();
   </script>
 
+  <script is:inline type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const wraps = Array.from(document.querySelectorAll('.z3d'));
+    if (wraps.length) {
+      const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const isMobile = () => !window.matchMedia('(min-width: 761px)').matches;
+      const items = [];
+
+      for (const wrap of wraps) {
+        let renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            alpha: true,
+            preserveDrawingBuffer: true,
+          });
+        } catch (err) {
+          console.error('[mimi3d] WebGL renderer failed:', err);
+          continue;
+        }
+        renderer.setClearColor(0x000000, 0);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        wrap.appendChild(renderer.domElement);
+        const canvas = renderer.domElement;
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+        camera.position.set(0, 0, 10);
+        camera.lookAt(0, 0, 0);
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x9fc3e2, 1.7));
+        const dir = new THREE.DirectionalLight(0xffffff, 1.0);
+        dir.position.set(3, 4, 5);
+        scene.add(dir);
+        const group = new THREE.Group();
+        scene.add(group);
+
+        const data = wrap.dataset;
+        const baseYaw = THREE.MathUtils.degToRad(parseFloat(data.yaw || '0'));
+        const phase = parseFloat(data.phase || '0');
+        const item = {
+          wrap,
+          canvas,
+          renderer,
+          scene,
+          camera,
+          group,
+          data,
+          baseYaw,
+          phase,
+          ready: false,
+          visible: true,
+          needsRender: true,
+          draws: 0,
+          half: 1,
+          footFrac: 0.965,
+        };
+        items.push(item);
+
+        const io = new IntersectionObserver(
+          (es) => {
+            item.visible = es[0].isIntersecting;
+            if (item.visible) item.needsRender = true;
+          },
+          { threshold: 0 },
+        );
+        io.observe(wrap);
+
+        const resize = () => {
+          const w = wrap.clientWidth;
+          const h = wrap.clientHeight;
+          if (!w || !h) return;
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(w, h, false);
+          const { half } = item;
+          camera.left = -half;
+          camera.right = half;
+          camera.top = half;
+          camera.bottom = -half;
+          camera.updateProjectionMatrix();
+          item.needsRender = true;
+        };
+        item.resize = resize;
+
+        const loader = new GLTFLoader();
+        loader.load(
+          data.model,
+          (gltf) => {
+            try {
+              const obj = gltf.scene;
+              obj.updateMatrixWorld(true);
+              const box = new THREE.Box3().setFromObject(obj);
+              const size = box.getSize(new THREE.Vector3());
+              const center = box.getCenter(new THREE.Vector3());
+              obj.position.sub(center);
+              obj.traverse((o) => {
+                if (!o.isMesh) return;
+                const mats = Array.isArray(o.material)
+                  ? o.material
+                  : [o.material];
+                const next = mats.map((m) => {
+                  const tex = m && m.map ? m.map : null;
+                  return new THREE.MeshLambertMaterial({
+                    map: tex,
+                    color: tex ? 0xffffff : m && m.color ? m.color.getHex() : 0xffffff,
+                    emissive: 0xffffff,
+                    emissiveMap: tex,
+                    emissiveIntensity: 0.42,
+                    transparent: Boolean(m && m.transparent),
+                    alphaTest: m && m.alphaTest ? m.alphaTest : 0,
+                    side: m && m.side !== undefined ? m.side : THREE.FrontSide,
+                  });
+                });
+                o.material = Array.isArray(o.material) ? next : next[0];
+              });
+              group.add(obj);
+              const extent = Math.max(size.x, size.y, size.z) || 1;
+              item.half = (extent / 2) * 1.07;
+              item.footFrac = 0.5 + size.y / (4 * item.half);
+              item.ready = true;
+              resize();
+              place();
+            } catch (err) {
+              console.error('[mimi3d] model setup failed:', err);
+            }
+          },
+          undefined,
+          (err) => {
+            console.error('[mimi3d] failed to load ' + data.model, err);
+          },
+        );
+      }
+
+      function place() {
+        const mobile = isMobile();
+        for (const item of items) {
+          const { wrap, data } = item;
+          item.resize();
+          if (!mobile) {
+            wrap.style.removeProperty('top');
+            continue;
+          }
+          const parentSec = wrap.closest('.zsec');
+          const target = document.getElementById(data.anchorSp || '');
+          const frame = target && target.querySelector('.zsec-content');
+          if (!parentSec || !frame) continue;
+          const frameRect = frame.getBoundingClientRect();
+          const parentRect = parentSec.getBoundingClientRect();
+          const size = wrap.clientWidth;
+          const scale = window.innerWidth / 390;
+          const gap = parseFloat(data.gapSp || '0') * scale;
+          const top = frameRect.top - gap - item.footFrac * size - parentRect.top;
+          wrap.style.top = `${top}px`;
+        }
+      }
+
+      const ro = new ResizeObserver(() => place());
+      for (const id of ['model', 'pillars']) {
+        const sec = document.getElementById(id);
+        const frame = sec && sec.querySelector('.zsec-content');
+        if (frame) ro.observe(frame);
+      }
+      window.addEventListener('resize', place);
+      window.addEventListener('load', place);
+      window.addEventListener('zlayout', place);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(place);
+      }
+      motionQuery.addEventListener('change', () => {
+        for (const item of items) item.needsRender = true;
+      });
+      requestAnimationFrame(place);
+
+      function tick(now) {
+        requestAnimationFrame(tick);
+        const reduced = motionQuery.matches;
+        const t = now / 1000;
+        const mobile = isMobile();
+        const scaleFactor = mobile
+          ? window.innerWidth / 390
+          : Math.min(window.innerWidth, 1440) / 1440;
+        for (const item of items) {
+          if (!item.ready || !item.visible) continue;
+          if (reduced && !item.needsRender) continue;
+          const phase = item.phase * Math.PI * 2;
+          const wave = reduced ? 0 : Math.sin((t * Math.PI * 2) / 6 + phase);
+          item.group.rotation.y = item.baseYaw + THREE.MathUtils.degToRad(15) * wave;
+          const dy = wave * 10 * scaleFactor;
+          item.canvas.style.transform = `translateY(${dy.toFixed(2)}px)`;
+          item.renderer.render(item.scene, item.camera);
+          item.draws++;
+          item.needsRender = false;
+        }
+      }
+      requestAnimationFrame(tick);
+
+      // 検証用フック（見た目には影響しない）
+      window.__mimi3d = items;
+      window.__mimi3dPlace = place;
+    }
+  </script>
+
   <script>
     import { pcLayout, pcSvg } from '../lib/zgeom';
 
@@ -1696,6 +2426,9 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
       const mobile = isMobile();
       const scale = Math.min(W, 1440) / 1000;
       root.style.setProperty('--zs', String(scale));
+      root.style.setProperty('--zbase', String(scale));
+      root.style.setProperty('--zk', String(Math.min(W, 1440) / 1440));
+      root.style.setProperty('--zx', `${Math.max(0, (W - 1440) / 2)}px`);
 
       secs.forEach((sec) => {
         const side = (sec.dataset.side === 'R' ? 'R' : 'L') as 'L' | 'R';
@@ -1705,18 +2438,52 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
         if (mobile) {
           sec.style.removeProperty('height');
           sec.style.removeProperty('--zx');
+          content.style.removeProperty('--zwf');
           bg.innerHTML = '';
           return;
         }
         const offset = Math.max(0, (W - 1440) / 2);
         sec.style.setProperty('--zx', `${offset}px`);
 
+        // ウィンドウの中身の拡大率。枠の高さに収まる範囲で、公開版より小さくしない。
+        const desired = sec.dataset.uid === 'model' ? 1.28 : 1.3211;
+        const body = sec.querySelector<HTMLElement>('.zwin-body');
+        const winIn = sec.querySelector<HTMLElement>('.zwin-in');
+        const titleEl = sec.querySelector<HTMLElement>('.zwin-title');
+        let oldH = 0;
+        content.style.removeProperty('height');
+        if (body && winIn) {
+          content.style.setProperty('--zwf', String(desired));
+          const bcs = getComputedStyle(body);
+          const padT = parseFloat(bcs.paddingTop);
+          const padB = parseFloat(bcs.paddingBottom);
+          const avail = body.clientHeight - padT - padB;
+          let newH = winIn.getBoundingClientRect().height;
+          // 区切りの高さは、公開版と同じく旧中身の高さから求める。
+          oldH = newH / desired;
+          let f = desired;
+          for (let k = 0; k < 8 && avail > 0 && newH > avail + 0.5 && f > 1.0001; k++) {
+            f = Math.max(1, f * (avail / newH) * 0.998);
+            content.style.setProperty('--zwf', String(f));
+            newH = winIn.getBoundingClientRect().height;
+          }
+          // 狭い PC 幅で、公開版と同じ文字サイズのまま枠に収まらない場合は縦に伸ばす。
+          const baseH = content.offsetHeight;
+          const needed =
+            2 +
+            (titleEl ? titleEl.offsetHeight : 0) +
+            newH +
+            padT +
+            padB;
+          if (needed > baseH + 0.5) {
+            content.style.height = `${Math.ceil(needed)}px`;
+          }
+        }
+        const ct =
+          parseFloat(getComputedStyle(sec).getPropertyValue('--zct')) || 260;
         // 白い面の下端（中身の左右の端）から、必要な縦の伸び e を出す。
-        const contentTop =
-          content.getBoundingClientRect().top -
-          sec.getBoundingClientRect().top;
-        const ch = content.getBoundingClientRect().height;
-        const bottom = contentTop + ch + 18;
+        // 公開版と同じく、旧中身の高さから計算する（区切りの高さを変えない）。
+        const bottom = ct * scale + oldH + 18;
         // 白い面の下端は x によって違う（左端と右端の両方を見る）。
         const baseAt = (x: number) => {
           if (side === 'L') {
@@ -1753,6 +2520,7 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
       });
 
       fitBoundary(mobile);
+      window.dispatchEvent(new Event('zlayout'));
     }
 
     let raf = 0;
@@ -1788,6 +2556,7 @@ const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6)
           if (a.dataset.target === id) a.setAttribute('aria-current', 'true');
           else a.removeAttribute('aria-current');
         });
+        nav.dataset.pos = id === 'model' ? 'right' : 'gap';
       };
       setCurrent('posts');
 

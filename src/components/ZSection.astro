@@ -1,6 +1,14 @@
 ---
 import { spHeadSvg, type Side } from '../lib/zgeom';
 
+export interface FloatItem {
+  file: string;
+  x: number;
+  y: number;
+  size: number;
+  rot: number;
+}
+
 interface Props {
   id: string;
   side: Side;
@@ -9,9 +17,51 @@ interface Props {
   uid: string;
   /** 白い面の上端から中身までの距離（1000px 座標）。 */
   contentTop?: number;
+  /** ウィンドウのタイトルバーに出すファイル名（飾り）。 */
+  filePc?: string;
+  fileSp?: string;
+  /** 浮かぶみみっち（絵）。PC は 1440px 座標、スマホは 390px 座標。 */
+  floatsPc?: FloatItem[];
+  floatsSp?: FloatItem[];
+  /** この区切りの上に置く流れる文字の帯（1=1本目、2=2本目）。 */
+  band?: 1 | 2;
 }
 
-const { id, side, title, first = false, uid, contentTop = 260 } = Astro.props;
+const {
+  id,
+  side,
+  title,
+  first = false,
+  uid,
+  contentTop = 260,
+  filePc,
+  fileSp,
+  floatsPc = [],
+  floatsSp = [],
+  band,
+} = Astro.props;
+
+const wavePath = (
+  width: number,
+  center: number,
+  amp: number,
+  period: number,
+  step = 10,
+) => {
+  let d = '';
+  for (let x = 0; x <= width + 0.001; x += step) {
+    const y = center + amp * Math.sin((2 * Math.PI * x) / period);
+    d += `${x === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`;
+  }
+  return d;
+};
+const bandPcPath = wavePath(5000, 120, 56, 1390, 10);
+const bandSpPath = wavePath(1200, 40, 11, 375, 5);
+const bandText = Array.from({ length: 45 }, () => 'MIMITCHI FAN CLUB ・ ').join('');
+const dur = [5.4, 6.2, 5.8, 6.6, 5.5, 6.4, 6.0];
+const delay = [0.3, 1.7, 2.9, 1.1, 3.4, 2.2, 0.7];
+const bandPcId = `zband-${uid}-pc`;
+const bandSpId = `zband-${uid}-sp`;
 ---
 
 <section
@@ -22,6 +72,80 @@ const { id, side, title, first = false, uid, contentTop = 260 } = Astro.props;
   data-uid={uid}
   style={`--zct: ${contentTop}px`}
 >
+  <div class="zsec-floats" aria-hidden="true">
+    {
+      floatsPc.map((f, i) => (
+        <span
+          class="zfl zfl-pc"
+          style={`--fx:${f.x};--fy:${f.y};--fs:${f.size};--fr:${f.rot}deg;--fd:${dur[i % dur.length]}s;--fdelay:-${delay[i % delay.length]}s`}
+        >
+          <img src={`/images/${f.file}`} alt="" loading="lazy" draggable="false" />
+        </span>
+      ))
+    }
+    {
+      floatsSp.map((f, i) => (
+        <span
+          class="zfl zfl-sp"
+          style={`--fx:${f.x};--fy:${f.y};--fs:${f.size};--fr:${f.rot}deg;--fd:${dur[(i + 2) % dur.length]}s;--fdelay:-${delay[(i + 2) % delay.length]}s`}
+        >
+          <img src={`/images/${f.file}`} alt="" loading="lazy" draggable="false" />
+        </span>
+      ))
+    }
+  </div>
+  {
+    band && (
+      <div class={`zband zband--${band}`} aria-hidden="true">
+        <svg
+          class="zband-svg zband-svg-pc"
+          viewBox="0 0 5000 240"
+          width="5000"
+          height="240"
+          fill="none"
+          focusable="false"
+        >
+          <defs>
+            <path id={bandPcId} d={bandPcPath} />
+          </defs>
+          <path d={bandPcPath} stroke="#fff" stroke-width="62" />
+          <text
+            fill="#14233F"
+            font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace"
+            font-size="30"
+            dominant-baseline="central"
+          >
+            <textPath href={`#${bandPcId}`} startOffset="0" data-band-speed="40">
+              {bandText}
+            </textPath>
+          </text>
+        </svg>
+        <svg
+          class="zband-svg zband-svg-sp"
+          viewBox="0 0 1200 80"
+          width="1200"
+          height="80"
+          fill="none"
+          focusable="false"
+        >
+          <defs>
+            <path id={bandSpId} d={bandSpPath} />
+          </defs>
+          <path d={bandSpPath} stroke="#fff" stroke-width="26" />
+          <text
+            fill="#14233F"
+            font-family="ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace"
+            font-size="12.5"
+            dominant-baseline="central"
+          >
+            <textPath href={`#${bandSpId}`} startOffset="0" data-band-speed="10.8">
+              {bandText}
+            </textPath>
+          </text>
+        </svg>
+      </div>
+    )
+  }
   <div class="zsec-bg" aria-hidden="true"></div>
   <div class="zm-head">
     <Fragment set:html={spHeadSvg(side, first, uid)} />
@@ -36,7 +160,17 @@ const { id, side, title, first = false, uid, contentTop = 260 } = Astro.props;
       }
     </h2>
   </div>
-  <div class="zsec-content"><slot /></div>
+  <slot name="deco" />
+  <div class="zsec-content">
+    <div class="zwin-title" aria-hidden="true">
+      {filePc && <span class="zwin-fname zwin-fname-pc">{filePc}</span>}
+      {fileSp && <span class="zwin-fname zwin-fname-sp">{fileSp}</span>}
+      <span class="zwin-x">×</span>
+    </div>
+    <div class="zwin-body">
+      <div class="zwin-in"><slot /></div>
+    </div>
+  </div>
 </section>
 
 <style>
@@ -48,7 +182,7 @@ const { id, side, title, first = false, uid, contentTop = 260 } = Astro.props;
   .zsec-bg {
     position: absolute;
     inset: 0;
-    z-index: 0;
+    z-index: 2;
     pointer-events: none;
   }
   .zsec-bg :global(svg) {
@@ -71,6 +205,83 @@ const { id, side, title, first = false, uid, contentTop = 260 } = Astro.props;
     border: 0;
   }
 
+  /* 浮かぶみみっち（絵）: 格子より前、青い帯と白い面より後ろ */
+  .zsec-floats {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .zfl {
+    position: absolute;
+    display: block;
+    transform: rotate(var(--fr, 0deg));
+    transform-origin: center;
+    pointer-events: none;
+  }
+  .zfl img {
+    display: block;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 calc(10px * var(--zk, 1)) calc(14px * var(--zk, 1)) rgba(0, 0, 0, 0.4));
+    animation: zfl-bob var(--fd, 6s) ease-in-out infinite;
+    animation-delay: var(--fdelay, 0s);
+    --bob: calc(10px * var(--zk, 1));
+  }
+  @keyframes zfl-bob {
+    0%,
+    100% {
+      transform: translateY(calc(var(--bob) * -1));
+    }
+    50% {
+      transform: translateY(var(--bob));
+    }
+  }
+
+  /* 流れる文字の帯 */
+  .zband {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 0;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .zband--1 {
+    top: calc(-30px * var(--zk, 1));
+  }
+  .zband--2 {
+    top: calc(-86px * var(--zk, 1));
+  }
+  .zband-svg {
+    position: absolute;
+    left: 50%;
+    display: block;
+    overflow: visible;
+    transform: translateX(-50%);
+  }
+  .zband-svg-sp {
+    display: none;
+  }
+  .zband-svg-pc {
+    top: calc(-120px * var(--zk, 1));
+    width: calc(5000px * var(--zk, 1));
+    height: calc(240px * var(--zk, 1));
+  }
+
+  /* 中身のウィンドウ枠 */
+  .zwin-title {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* ---------- PC ---------- */
   @media (min-width: 761px) {
     .zsec {
       min-height: calc(600px * var(--zs, 1));
@@ -82,21 +293,83 @@ const { id, side, title, first = false, uid, contentTop = 260 } = Astro.props;
     .zm-head :global(.zm-svg) {
       display: none;
     }
+    .zfl-sp {
+      display: none;
+    }
+    .zfl-pc {
+      left: calc(var(--zx, 0px) + var(--fx) * 1px * var(--zk, 1));
+      top: calc(var(--fy) * 1px * var(--zk, 1));
+      width: calc(var(--fs) * 1px * var(--zk, 1));
+    }
     .zsec-content {
-      position: relative;
-      z-index: 1;
-      margin-top: calc(var(--zct, 260px) * var(--zs, 1));
+      position: absolute;
+      z-index: 7;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      margin: 0;
+      background: #fff;
+      border: 1px solid #14233f;
+      border-radius: 0;
+      --zwf: 1.3211;
+      --zs: calc(var(--zbase, 1) * var(--zwf));
     }
-    .zsec[data-side='L'] .zsec-content {
-      margin-left: calc(var(--zx, 0px) + 470px * var(--zs, 1));
-      width: calc(420px * var(--zs, 1));
+    .zsec[data-uid='model'] .zsec-content {
+      --zwf: 1.28;
     }
-    .zsec[data-side='R'] .zsec-content {
-      margin-left: calc(var(--zx, 0px) + 30px * var(--zs, 1));
-      width: calc(420px * var(--zs, 1));
+    .zsec[data-uid='posts'] .zsec-content,
+    .zsec[data-uid='pillars'] .zsec-content {
+      left: calc(var(--zx, 0px) + 565px * var(--zk, 1));
+      top: calc(151px * var(--zk, 1));
+      width: calc(833px * var(--zk, 1));
+      height: calc(626px * var(--zk, 1));
+    }
+    .zsec[data-uid='pillars'] .zsec-content {
+      height: calc(663px * var(--zk, 1));
+    }
+    .zsec[data-uid='model'] .zsec-content {
+      left: calc(var(--zx, 0px) + 43px * var(--zk, 1));
+      top: calc(162px * var(--zk, 1));
+      width: calc(799px * var(--zk, 1));
+      height: calc(605px * var(--zk, 1));
+    }
+    .zwin-title {
+      flex: none;
+      height: calc(37px * var(--zk, 1) - 1px);
+      padding: 0 calc(15px * var(--zk, 1));
+      background: #f2f3fc;
+      border-bottom: 1px solid #14233f;
+      color: #14233f;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
+      font-size: calc(15px * var(--zk, 1));
+      line-height: 1;
+    }
+    .zsec[data-uid='model'] .zwin-title {
+      height: calc(36px * var(--zk, 1) - 1px);
+    }
+    .zwin-x {
+      font-size: calc(18px * var(--zk, 1));
+      line-height: 1;
+    }
+    .zwin-fname-sp {
+      display: none;
+    }
+    .zwin-body {
+      flex: 1;
+      min-height: 0;
+      box-sizing: border-box;
+      padding: calc(16px * var(--zk, 1));
+      background: #fff;
+    }
+    .zsec[data-uid='model'] .zwin-body {
+      padding: calc(9px * var(--zk, 1)) calc(16px * var(--zk, 1));
+    }
+    .zwin-in {
+      width: 100%;
     }
   }
 
+  /* ---------- スマホ ---------- */
   @media (max-width: 760px) {
     .zsec {
       overflow: visible;
@@ -104,10 +377,25 @@ const { id, side, title, first = false, uid, contentTop = 260 } = Astro.props;
     .zsec-bg {
       display: none;
     }
+    .zsec-floats {
+      z-index: 1;
+    }
+    .zfl-pc {
+      display: none;
+    }
+    .zfl-sp {
+      left: calc(100vw * var(--fx) / 390);
+      top: calc(100vw * var(--fy) / 390);
+      width: calc(100vw * var(--fs) / 390);
+    }
+    .zfl-sp img {
+      --bob: calc(100vw * 10 / 390);
+      filter: drop-shadow(0 calc(100vw * 10 / 390) calc(100vw * 14 / 390) rgba(0, 0, 0, 0.4));
+    }
     .zm-head {
       position: relative;
       width: 100%;
-      z-index: 1;
+      z-index: 2;
     }
     .zm-head :global(.zm-svg) {
       display: block;
@@ -118,17 +406,75 @@ const { id, side, title, first = false, uid, contentTop = 260 } = Astro.props;
     .zbr {
       display: none;
     }
+    .zband--1,
+    .zband--2 {
+      top: calc(-10px * 100vw / 390);
+    }
+    .zband-svg-pc {
+      display: none;
+    }
+    .zband-svg-sp {
+      display: block;
+      top: calc(-40px * 100vw / 390);
+      width: calc(1200px * 100vw / 390);
+      height: calc(80px * 100vw / 390);
+    }
     .zsec-content {
       position: relative;
-      z-index: 1;
+      z-index: 7;
       width: calc(100% - 32px);
       margin: calc(100vw * 18 / 390) auto 0;
-      padding: calc(100vw * 16 / 390);
+      padding: calc(100vw * 8 / 390);
       background: #fff;
       border-radius: calc(100vw * 14 / 390);
     }
+    .zwin-title {
+      height: calc(100vw * 24 / 390);
+      padding: 0 calc(100vw * 8 / 390);
+      background: #f2f3fc;
+      border: 1px solid #14233f;
+      border-bottom: 1px solid #14233f;
+      color: #14233f;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New', monospace;
+      font-size: calc(100vw * 10.5 / 390);
+      line-height: 1;
+    }
+    .zwin-x {
+      font-size: calc(100vw * 12 / 390);
+      line-height: 1;
+    }
+    .zwin-fname-pc {
+      display: none;
+    }
+    .zwin-body {
+      box-sizing: border-box;
+      padding: calc(100vw * 7 / 390);
+      background: #fff;
+      border: 1px solid #14233f;
+      border-top: none;
+    }
+    .zsec[data-uid='pillars'] .zsec-content {
+      padding: 0;
+      background: transparent;
+      border-radius: 0;
+    }
+    .zsec[data-uid='pillars'] .zsec-content > .zwin-title {
+      display: none;
+    }
+    .zsec[data-uid='pillars'] .zsec-content > .zwin-body {
+      padding: 0;
+      background: transparent;
+      border: none;
+    }
     .zsec + .zsec {
       margin-top: calc(100vw * 36 / 390);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .zfl img {
+      animation: none;
+      transform: none;
     }
   }
 </style>
