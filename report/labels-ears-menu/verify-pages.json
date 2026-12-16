@@ -1,0 +1,711 @@
+{
+  "widths": [
+    {
+      "w": 1440,
+      "h": 900,
+      "rows": [
+        {
+          "p": "/",
+          "sw": 1440,
+          "cw": 1440,
+          "title": "トップ | みみっちファンクラブ",
+          "errors": 0
+        },
+        {
+          "p": "/posts/",
+          "sw": 1440,
+          "cw": 1440,
+          "title": "記事 | みみっちファンクラブ",
+          "errors": 0
+        },
+        {
+          "p": "/posts/2026-12-08-test-page/",
+          "sw": 1440,
+          "cw": 1440,
+          "title": "テストページ（表示確認用） | みみっちファンクラブ",
+          "errors": 0
+        },
+        {
+          "p": "/works/",
+          "sw": 1440,
+          "cw": 1440,
+          "title": "作品 | みみっちファンクラブ",
+          "errors": 0
+        },
+        {
+          "p": "/tech/",
+          "sw": 1440,
+          "cw": 1440,
+          "title": "記事 | みみっちファンクラブ",
+          "errors": 0
+        }
+      ],
+      "consoleErrors": []
+    },
+    {
+      "w": 2560,
+      "h": 1300,
+      "rows": [
+        {
+          "p": "/",
+          "sw": 2560,
+          "cw": 2560,
+          "title": "トップ | みみっちファンクラブ",
+          "errors": 0
+        },
+        {
+          "p": "/posts/",
+          "sw": 2560,
+          "cw": 2560,
+          "title": "記事 | みみっちファンクラブ",
+          "errors": 0
+        },
+        {
+          "p": "/posts/2026-12-08-test-page/",
+          "sw": 2560,
+          "cw": 2560,
+          "title": "テストページ（表示確認用） | みみっちファンクラブ",
+          "errors": 0
+        },
+        {
+          "p": "/works/",
+          "sw": 2560,
+          "cw": 2560,
+          "title": "作品 | みみっちファンクラブ",
+          "errors": 0
+        },
+        {
+          "p": "/tech/",
+          "sw": 2560,
+          "cw": 2560,
+          "title": "記事 | みみっちファンクラブ",
+          "errors": 0
+        }
+      ],
+      "consoleErrors": []
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "rows": [
+        {
+          "p": "/",
+          "sw": 390,
+          "cw": 390,
+          "title": "トップ | みみっちファンクラブ",
+          "errors": 0
+        },
+        {
+          "p": "/posts/",
+          "sw": 390,
+          "cw": 390,
+          "title": "記事 | みみっちファンクラブ",
+          "errors": 0
+        },
+        {
+          "p": "/posts/2026-12-08-test-page/",
+          "sw": 390,
+          "cw": 390,
+          "title": "テストページ（表示確認用） | みみっちファンクラブ",
+          "errors": 0
+        },
+        {
+          "p": "/works/",
+          "sw": 390,
+          "cw": 390,
+          "title": "作品 | みみっちファンクラブ",
+          "errors": 0
+        },
+        {
+          "p": "/tech/",
+          "sw": 390,
+          "cw": 390,
+          "title": "記事 | みみっちファンクラブ",
+          "errors": 0
+        }
+      ],
+      "consoleErrors": []
+    }
+  ],
+  "labels": {
+    "top": {
+      "catHeads": [
+        "動画",
+        "記事",
+        "Scrapbox"
+      ],
+      "badges": [
+        {
+          "text": "お知らせ",
+          "bg": "rgb(227, 238, 248)"
+        },
+        {
+          "text": "お知らせ",
+          "bg": "rgb(227, 238, 248)"
+        },
+        {
+          "text": "お知らせ",
+          "bg": "rgb(227, 238, 248)"
+        },
+        {
+          "text": "後記",
+          "bg": "rgb(255, 254, 248)"
+        },
+        {
+          "text": "お知らせ",
+          "bg": "rgb(227, 238, 248)"
+        },
+        {
+          "text": "記事",
+          "bg": "rgb(43, 114, 181)"
+        },
+        {
+          "text": "お知らせ",
+          "bg": "rgb(227, 238, 248)"
+        },
+        {
+          "text": "お知らせ",
+          "bg": "rgb(227, 238, 248)"
+        },
+        {
+          "text": "動画",
+          "bg": "rgb(13, 79, 140)"
+        },
+        {
+          "text": "動画",
+          "bg": "rgb(13, 79, 140)"
+        },
+        {
+          "text": "動画",
+          "bg": "rgb(13, 79, 140)"
+        },
+        {
+          "text": "動画",
+          "bg": "rgb(13, 79, 140)"
+        },
+        {
+          "text": "動画",
+          "bg": "rgb(13, 79, 140)"
+        },
+        {
+          "text": "動画",
+          "bg": "rgb(13, 79, 140)"
+        },
+        {
+          "text": "動画",
+          "bg": "rgb(13, 79, 140)"
+        },
+        {
+          "text": "動画",
+          "bg": "rgb(13, 79, 140)"
+        },
+        {
+          "text": "動画",
+          "bg": "rgb(13, 79, 140)"
+        },
+        {
+          "text": "動画",
+          "bg": "rgb(13, 79, 140)"
+        },
+        {
+          "text": "動画",
+          "bg": "rgb(13, 79, 140)"
+        },
+        {
+          "text": "動画",
+          "bg": "rgb(13, 79, 140)"
+        }
+      ],
+      "tags": [
+        {
+          "text": "お知らせ",
+          "cls": "z-tag news",
+          "bg": "rgb(227, 238, 248)"
+        },
+        {
+          "text": "お知らせ",
+          "cls": "z-tag news",
+          "bg": "rgb(227, 238, 248)"
+        },
+        {
+          "text": "お知らせ",
+          "cls": "z-tag news",
+          "bg": "rgb(227, 238, 248)"
+        }
+      ],
+      "moreMenuText": [
+        "/works/",
+        "/tech/",
+        "/scrapbox/"
+      ],
+      "windowTitles": [
+        {
+          "text": "new_posts.webp",
+          "shown": "block"
+        },
+        {
+          "text": "mimitchi.glb",
+          "shown": "block"
+        },
+        {
+          "text": "makes_folder",
+          "shown": "block"
+        }
+      ]
+    },
+    "posts": {
+      "tags": [
+        {
+          "text": "お知らせ",
+          "cls": "tag news",
+          "bg": "rgb(227, 238, 248)"
+        },
+        {
+          "text": "お知らせ",
+          "cls": "tag news",
+          "bg": "rgb(227, 238, 248)"
+        },
+        {
+          "text": "お知らせ",
+          "cls": "tag news",
+          "bg": "rgb(227, 238, 248)"
+        },
+        {
+          "text": "後記",
+          "cls": "tag diary",
+          "bg": "rgb(255, 255, 255)"
+        },
+        {
+          "text": "お知らせ",
+          "cls": "tag news",
+          "bg": "rgb(227, 238, 248)"
+        },
+        {
+          "text": "記事",
+          "cls": "tag plug",
+          "bg": "rgb(43, 114, 181)"
+        },
+        {
+          "text": "お知らせ",
+          "cls": "tag news",
+          "bg": "rgb(227, 238, 248)"
+        },
+        {
+          "text": "お知らせ",
+          "cls": "tag news",
+          "bg": "rgb(227, 238, 248)"
+        }
+      ],
+      "head": "記事"
+    },
+    "tech": {
+      "title": "記事 | みみっちファンクラブ",
+      "head": "記事",
+      "tags": [
+        "記事"
+      ]
+    },
+    "works": {
+      "title": "作品 | みみっちファンクラブ",
+      "head": "作品",
+      "tags": [
+        "動画",
+        "動画",
+        "動画",
+        "動画",
+        "動画",
+        "動画",
+        "動画",
+        "動画",
+        "動画",
+        "動画",
+        "動画",
+        "動画"
+      ]
+    },
+    "article:2026-12-08-test-page": {
+      "chip": "後記",
+      "cls": "chip diary"
+    },
+    "article:2026-12-08-おしり": {
+      "chip": "記事",
+      "cls": "chip plug"
+    }
+  },
+  "folder": {
+    "sp": {
+      "fileSp": [
+        "makes_folder"
+      ],
+      "filePc": [
+        "makes_folder"
+      ],
+      "windowTitleDisplay": "none"
+    }
+  },
+  "visibleText": {
+    "remaining": [
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "15日 Scrapbox 【音MAD】昨日で死んだったはずなのに NEW 2026"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox ダウナー系お姉さんの音MAD NEW 2026年12月15日"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "pbox 黒塗り世界樹て書簡 【トリッカル音MAD】 NEW 2026年12月15日"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "月8日 Scrapbox 【音MAD】最強ランキング 2026年12月8日"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 言って。の音MAD 2026 2026年12月3日"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 阿慈谷ヒフミ(音MAD作者) 2026年11月17日 S"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 赤座あかね(音MAD作者) 2026年11月17日 S"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "月17日 Scrapbox 音MADラジオ 2026年11月17日 S"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 大室花子_音MAD作者 2026年11月17日 Sc"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 武堂なつめ_音MAD作者 2026年11月17日 Sc"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox こまり(音MAD作者) 2026年11月17日 S"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 26年1月_音MAD 2026年11月17日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 26年2月_音MAD 2026年11月17日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 26年3月_音MAD 2026年11月17日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 26年4月_音MAD 2026年11月17日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 26年5月_音MAD 2026年11月17日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 26年6月_音MAD 2026年11月17日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 26年7月_音MAD 2026年11月17日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 26年11月_音MAD 2026年11月17日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox ブルアカ音MAD合作 2026年11月17日 Sc"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "月17日 Scrapbox 音MAD10選で上位取りたいのでこの動画に投票してください"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "mag-ish 【神っぽいな / God-ish 音MAD】 2026年11月17日 Scr"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "17日 Scrapbox 【音MAD】YONA YONA DANCE feat.伊地知虹夏"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "ト・オブ・ナイツ×かわいい×おいしい=最強ごはんオブナイツ【音MAD】 2026年11月17日 Scr"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "どうにかなっちゃいそうなアイドル【ネガハピ】【音MAD】 2026年11月17日 Scr"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "デレの女の子に死ぬほどIevan Polkkaされて眠れない音MAD 2026年11月17日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 26年8月_音MAD 2026年11月4日 Scrap"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 26年9月_音MAD 2026年11月4日 Scrap"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 26年10月_音MAD 2026年11月3日 Scrap"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "7日 Scrapbox 音 音MAD 2026年10月27日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "月27日 Scrapbox 音MAD作者 2026年10月27日 Sc"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "技術共有",
+        "context": "2日 Scrapbox 技 技術共有 2026年10月22日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "8日 Scrapbox 音 音MADポケット 2026年10月15日"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 【ｵﾄグルー、ゥ】【音MAD】テ・クチャンのOMGポンチャック大百科 뽕짝 Remix【"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "日 Scrapbox 【原神音MAD】テイワットダンサー【合作】 2026年10月1"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox オーバーコハネ【プロセカ音MAD】 2026年10月14日 Scr"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 24年2月_音MAD 2026年10月13日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 24年1月_音MAD 2026年10月13日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 24年3月_音MAD 2026年10月13日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 24年6月_音MAD 2026年10月13日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 24年5月_音MAD 2026年10月13日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 24年4月_音MAD 2026年10月13日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "13日 Scrapbox 【音MAD】もこうの妖怪ウォッチ２真打 Sprits #15"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "apbox ニコニコブロマガ魚拓まとめ ～音MAD・DTM・VOCALOID・UTAU等～｜FOW"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "ox ＊ハロー、エーリアス。 【トリッカル音MAD】 2026年9月30日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "crapbox EIKOがドキドキ文芸部の音MAD 2026年9月30日 Scrap"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox まちカドまぞく一話音MAD 2026年9月30日 Scrap"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 大室花子の音MAD 2026年9月12日 Scrap"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "12日 Scrapbox 【音MAD】ツボ割り 2026年9月12日"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "ラクルロマンチック戯言を考察しはじめるアイドル【ネガハピ】【音MAD】 2026年9月12日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "日 Scrapbox 『超』音MAD晒しイベント2026 アイキャッチ 2026年9"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "メンタルがぶっ壊れちゃうアイドル【ネガハピ】【音MAD】 2026年9月12日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 1トラック縛り音MAD 2026年9月12日 Scrap"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "月見バーガーアンチの号哭 【ネガハピ】【音MAD】 2026年9月12日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "12日 Scrapbox 【音MAD】ニャルル【にゃんこ大戦争×シャルル】 2026"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "TRICK✦CONTROLLER 【トリッカル音MAD】 2026年9月11日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "日 Scrapbox 【合作音MAD】HOYOっとして幻想郷【HoYoverse】【MiHoYo"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "11日 Scrapbox 【音MAD】みっぺっぺー 2026年9月11日"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "i PPPP ad【iPad x PPPP 音MAD】 2026年9月11日 Scra"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "11日 Scrapbox 【音MAD】ホバギ、スピキ、農場にて。 2026年9月11"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "NAL太陽 クロノマイル feat. FullKenパートの音MAD 2026年9月11日 Scrap"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 【日本語字幕付き】音MAD-mix.自己問答 2026年9月11日"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 【＃1】音MADラジオ 2026年8月12日 Sc"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox 【＃0】音MADラジオ 2026年8月12日 Sc"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "30日 Scrapbox /音MADの記事やブログ、サイトをまとめてみた｜Orunera"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "月28日 Scrapbox 音MADにおける「音圧」という言葉の意味について:ヽ(o 0)ﾉ -"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "月28日 Scrapbox 音MADの「前振り」について:bonosanのブロマガ - ブロマガ"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "月26日 Scrapbox 音MAD素材スターターセット - Google スプレッドシート"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "日 Scrapbox ただの音MAD作者だったのに『ゼンゼロ』MV担当へ駆け上がった映像クリエイ"
+      },
+      {
+        "file": "dist/scrapbox/index.html",
+        "word": "音MAD",
+        "context": "Scrapbox /ヒカマニと音MADのディストピア｜QJJJQ 2026年5月7日"
+      }
+    ],
+    "rawOnly": [
+      {
+        "file": "dist/write/index.html",
+        "hits": [
+          {
+            "word": "音MAD",
+            "context": "const TAG_OPTIONS = [{ label: \"動画\", value: \"音MAD\" }, { label: \"記事\", value: \"プラグイン\" }, { label"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "results": [
+    {
+      "ok": true,
+      "msg": "/ closed state ok"
+    },
+    {
+      "ok": true,
+      "msg": "/ open state ok"
+    },
+    {
+      "ok": true,
+      "msg": "/ Esc close + focus restore ok"
+    },
+    {
+      "ok": true,
+      "msg": "/posts/ closed state ok"
+    },
+    {
+      "ok": true,
+      "msg": "/posts/ open state ok"
+    },
+    {
+      "ok": true,
+      "msg": "/posts/ Esc close + focus restore ok"
+    },
+    {
+      "ok": true,
+      "msg": "/posts/2026-12-08-test-page/ closed state ok"
+    },
+    {
+      "ok": true,
+      "msg": "/posts/2026-12-08-test-page/ open state ok"
+    },
+    {
+      "ok": true,
+      "msg": "/posts/2026-12-08-test-page/ Esc close + focus restore ok"
+    },
+    {
+      "ok": true,
+      "msg": "/works/ closed state ok"
+    },
+    {
+      "ok": true,
+      "msg": "/works/ open state ok"
+    },
+    {
+      "ok": true,
+      "msg": "/works/ Esc close + focus restore ok"
+    },
+    {
+      "ok": true,
+      "msg": "/tech/ closed state ok"
+    },
+    {
+      "ok": true,
+      "msg": "/tech/ open state ok"
+    },
+    {
+      "ok": true,
+      "msg": "/tech/ Esc close + focus restore ok"
+    },
+    {
+      "ok": true,
+      "msg": "all pages no console errors"
+    },
+    {
+      "ok": true,
+      "msg": "closed menu links are not focusable (inert)"
+    },
+    {
+      "ok": true,
+      "msg": "logo position unchanged while menu open"
+    },
+    {
+      "ok": true,
+      "msg": "page does not scroll while menu open"
+    },
+    {
+      "ok": true,
+      "msg": "Tab stays inside panel: [\"A:お知らせ ›\",\"A:動画 ›\",\"A:記事 ›\",\"A:Scrapbox 外部 \",\"A:X 外部 ↗\",\"A:GitHub 外部 ↗\",\"site-menu-close:×\",\"A:お知らせ ›\"]"
+    },
+    {
+      "ok": true,
+      "msg": "Shift+Tab wraps to last item: GitHub 外部 ↗"
+    },
+    {
+      "ok": true,
+      "msg": "backdrop click closes and restores focus"
+    },
+    {
+      "ok": true,
+      "msg": "close button closes"
+    },
+    {
+      "ok": true,
+      "msg": "keyboard activates menu item -> /works/"
+    },
+    {
+      "ok": true,
+      "msg": "groups: もっと見る / リンク only (便利ツール hidden)"
+    },
+    {
+      "ok": true,
+      "msg": "menu items and hrefs exact"
+    },
+    {
+      "ok": true,
+      "msg": "panel bg/width/bar height match"
+    },
+    {
+      "ok": true,
+      "msg": "reduced motion disables transitions"
+    },
+    {
+      "ok": true,
+      "msg": "panel above nav/load"
+    },
+    {
+      "ok": true,
+      "msg": "reduced motion opens immediately"
+    },
+    {
+      "ok": true,
+      "msg": "1440px closed no horizontal scroll"
+    },
+    {
+      "ok": true,
+      "msg": "1440px open no horizontal scroll; panel width 360"
+    },
+    {
+      "ok": true,
+      "msg": "1440px no console errors"
+    },
+    {
+      "ok": true,
+      "msg": "2560px closed no horizontal scroll"
+    },
+    {
+      "ok": true,
+      "msg": "2560px open no horizontal scroll; panel width 360"
+    },
+    {
+      "ok": true,
+      "msg": "2560px no console errors"
+    },
+    {
+      "ok": true,
+      "msg": "390px closed no horizontal scroll"
+    },
+    {
+      "ok": true,
+      "msg": "390px open no horizontal scroll; panel width 300"
+    },
+    {
+      "ok": true,
+      "msg": "390px no console errors"
+    },
+    {
+      "ok": true,
+      "msg": "/write/ has no menu"
+    },
+    {
+      "ok": true,
+      "msg": "/admin/ has no menu"
+    }
+  ],
+  "failed": []
+}
