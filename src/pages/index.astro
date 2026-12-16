@@ -2667,7 +2667,7 @@ const floatsSp = (right: string, left: string) => [
   </script>
 
   <script>
-    import { pcLayout, pcSvg } from '../lib/zgeom';
+    import { pcLayout, pcSvg, pcEarsSvg, spEarsSvg } from '../lib/zgeom';
 
     const root = document.documentElement;
     const zmain = document.querySelector<HTMLElement>('.zmain');
@@ -2768,12 +2768,14 @@ const floatsSp = (right: string, left: string) => [
         const side = (sec.dataset.side === 'R' ? 'R' : 'L') as 'L' | 'R';
         const content = sec.querySelector<HTMLElement>('.zsec-content');
         const bg = sec.querySelector<HTMLElement>('.zsec-bg');
+        const ears = sec.querySelector<HTMLElement>('.zsec-ears');
         if (!content || !bg) return;
         if (mobile) {
           sec.style.removeProperty('height');
           sec.style.removeProperty('--zx');
           content.style.removeProperty('--zwf');
           bg.innerHTML = '';
+          if (ears) ears.innerHTML = spEarsSvg(sec.dataset.first === '1');
           return;
         }
         const offset = Math.max(0, (W - 2560) / 2);
@@ -2856,6 +2858,7 @@ const floatsSp = (right: string, left: string) => [
           sec.dataset.uid ?? sec.id,
           sec.dataset.first === '1',
         );
+        if (ears) ears.innerHTML = pcEarsSvg(layout, sec.dataset.first === '1');
         sec.style.height = `${layout.height}px`;
       });
 

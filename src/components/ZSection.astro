@@ -180,6 +180,7 @@ const delay = [0.3, 1.7, 2.9, 1.1, 3.4, 2.2, 0.7];
     )
   }
   <div class="zsec-bg" aria-hidden="true"></div>
+  <div class="zsec-ears" aria-hidden="true"></div>
   <div class="zm-head">
     <Fragment set:html={spHeadSvg(side, first, uid)} />
     <h2 class="zsec-title">
@@ -227,6 +228,20 @@ const delay = [0.3, 1.7, 2.9, 1.1, 3.4, 2.2, 0.7];
     contain: paint;
     /* contain: paint の既定の切り取りでは、区切りより上に出る耳と影が切れるため広げる */
     overflow-clip-margin: 400px;
+  }
+  /* 最初の耳だけを枠線（.zmain-frame）より手前に重ねる層。影は .zsec-bg 側だけ。 */
+  .zsec-ears {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .zsec-ears :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
   }
   .zsec-title {
     /* 見出しは画面に出さず、読み上げ用に残す */
@@ -439,6 +454,9 @@ const delay = [0.3, 1.7, 2.9, 1.1, 3.4, 2.2, 0.7];
     }
     .zsec-bg {
       display: none;
+    }
+    .zsec-ears :global(.zsv-ears) {
+      height: auto;
     }
     .zsec-floats {
       z-index: 1;

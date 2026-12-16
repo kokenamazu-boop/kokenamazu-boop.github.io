@@ -193,6 +193,20 @@ export function pcSvg(
 </svg>`;
 }
 
+// 最初の区切りの耳だけを枠線より手前に重ねるための、影なしの同じ形。
+// 元の耳は帯と同じ SVG（影つき）に残したままなので、影は二重にならない。
+export function pcEarsSvg(layout: PcLayout, first: boolean): string {
+  if (!first) return '';
+  const { width, height, ears } = layout;
+  const earMarkup = ears
+    .map(
+      (e) =>
+        `<ellipse cx="${px(e.cx)}" cy="${px(e.cy)}" rx="${px(e.rx)}" ry="${px(e.ry)}" transform="rotate(${e.rot} ${px(e.ox)} ${px(e.oy)})" fill="#0D4F8C"/>`,
+    )
+    .join('');
+  return `<svg class="zsvg zsvg-ears" width="${px(width)}" height="${px(height)}" viewBox="0 0 ${px(width)} ${px(height)}" fill="none" aria-hidden="true" focusable="false" overflow="visible">${earMarkup}</svg>`;
+}
+
 // ---- スマホ（390px 座標系、headA） ----
 
 const SP_Z_L: Pt[] = [
@@ -277,4 +291,19 @@ export function spHeadSvg(side: Side, first: boolean, uid: string): string {
 <g filter="url(#zmsh-${uid})"><path d="${spPath(z, SP_Z_RR)}" fill="#0D4F8C"/>${ears}</g>
 <path d="${spPath(over, overR)}" fill="#FFFFFF"/>
 </svg>`;
+}
+
+// スマホも PC と同じく、最初の耳だけを白い枠線より手前に重ねる（影は元の SVG 側だけ）。
+export function spEarsSvg(first: boolean): string {
+  if (!first) return '';
+  const ears = [
+    { x: 232, rot: -12 },
+    { x: 260, rot: 14 },
+  ]
+    .map(
+      ({ x, rot }) =>
+        `<ellipse cx="${x}" cy="-6" rx="11" ry="32" transform="rotate(${rot} ${x} 16)" fill="#0D4F8C"/>`,
+    )
+    .join('');
+  return `<svg class="zm-svg zsv-ears" viewBox="0 0 390 232" fill="none" aria-hidden="true" focusable="false" overflow="visible">${ears}</svg>`;
 }
