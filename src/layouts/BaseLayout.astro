@@ -10,6 +10,9 @@ const { title, description, footer = 'wave' } = Astro.props;
 const siteName = 'みみっちファンクラブ';
 
 import '../styles/wave-masks.css';
+import { menuGroups } from '../lib/menu';
+
+const visibleMenuGroups = menuGroups.filter((group) => group.items.length > 0);
 ---
 
 <!doctype html>
@@ -95,6 +98,210 @@ import '../styles/wave-masks.css';
         height: 76px;
         width: auto;
         display: block;
+      }
+
+      /* 右から出るメニューのボタン（バーの右端の縦中央） */
+      .menu-toggle {
+        position: absolute;
+        top: 50%;
+        right: 28px;
+        transform: translateY(-50%);
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        background: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .menu-toggle span {
+        display: block;
+        width: 28px;
+        height: 3px;
+        background: #fff;
+        border-radius: 1px;
+      }
+      .menu-toggle:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+      @media (max-width: 760px) {
+        .menu-toggle {
+          right: 14px;
+        }
+      }
+
+      /* 右から出るメニュー本体（閉じている間は inert で触れず、動かさない） */
+      html.menu-open,
+      html.menu-open body {
+        overflow: hidden;
+      }
+      html.menu-open body {
+        padding-right: var(--menu-sb, 0px);
+      }
+      .site-menu {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        visibility: hidden;
+        pointer-events: none;
+        transition: visibility 0s linear 220ms;
+      }
+      .site-menu.is-open {
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 0s;
+      }
+      .site-menu-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(10, 20, 35, 0.5);
+        opacity: 0;
+        transition: opacity 220ms ease;
+      }
+      .site-menu.is-open .site-menu-backdrop {
+        opacity: 1;
+      }
+      .site-menu-panel {
+        position: absolute;
+        top: 0;
+        right: 0;
+        height: 100%;
+        width: 360px;
+        max-width: 85vw;
+        display: flex;
+        flex-direction: column;
+        background: #f4f3fb;
+        border-left: 1px solid #14233f;
+        box-shadow: -8px 0 28px rgba(10, 20, 35, 0.28);
+        transform: translateX(100%);
+        transition: transform 220ms ease;
+      }
+      .site-menu.is-open .site-menu-panel {
+        transform: translateX(0);
+      }
+      .site-menu-top {
+        flex: none;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 2px 0 18px;
+        border-bottom: 1px solid #14233f;
+        font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Courier New',
+          monospace;
+        font-size: 14px;
+        line-height: 1;
+        color: #14233f;
+      }
+      .site-menu-close {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        background: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #14233f;
+        font-family: inherit;
+        font-size: 22px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .site-menu-close:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 2px;
+      }
+      .site-menu-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 20px 22px 32px;
+      }
+      .menu-group + .menu-group {
+        margin-top: 20px;
+      }
+      .menu-group-title {
+        margin: 0 0 5px;
+        color: #6f7d92;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.5;
+        letter-spacing: 0.06em;
+      }
+      .menu-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .menu-list li {
+        height: 59.5px;
+        border-bottom: 1px solid #d5d8e6;
+      }
+      .menu-list a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        height: 100%;
+        padding: 0;
+        color: #14233f;
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1.4;
+        text-decoration: none;
+      }
+      .menu-list a:hover {
+        color: var(--blue);
+      }
+      .menu-list a:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: -2px;
+      }
+      .menu-list .menu-arrow {
+        flex: none;
+        color: var(--blue-mid);
+        font-size: 13px;
+        line-height: 1;
+      }
+      .menu-list .menu-ext {
+        flex: none;
+        color: var(--blue-mid);
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      @media (max-width: 760px) {
+        .site-menu-panel {
+          width: 300px;
+        }
+        .menu-group + .menu-group {
+          margin-top: 21px;
+        }
+        .menu-group-title {
+          margin-bottom: 4px;
+        }
+        .menu-list li {
+          height: 58px;
+        }
+        .menu-list a {
+          font-size: 17px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .site-menu,
+        .site-menu-backdrop,
+        .site-menu-panel {
+          transition: none;
+        }
       }
 
 
@@ -284,7 +491,59 @@ import '../styles/wave-masks.css';
           <img src="/images/logo.webp?v=2" alt={siteName} width="122" height="152" />
         </a>
       </div>
+      <button
+        type="button"
+        class="menu-toggle"
+        id="menu-toggle"
+        aria-label="メニュー"
+        aria-expanded="false"
+        aria-controls="site-menu"
+      >
+        <span></span><span></span><span></span>
+      </button>
     </header>
+
+    <div class="site-menu" id="site-menu" inert>
+      <div class="site-menu-backdrop"></div>
+      <aside
+        class="site-menu-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="site-menu-title"
+      >
+        <div class="site-menu-top">
+          <span id="site-menu-title">menu</span>
+          <button type="button" class="site-menu-close" aria-label="閉じる">×</button>
+        </div>
+        <nav class="site-menu-body" aria-label="メニュー">
+          {
+            visibleMenuGroups.map((group) => (
+              <section class="menu-group">
+                <h3 class="menu-group-title">{group.title}</h3>
+                <ul class="menu-list">
+                  {group.items.map((item) => (
+                    <li>
+                      <a
+                        href={item.href}
+                        target={item.external ? '_blank' : undefined}
+                        rel={item.external ? 'noopener' : undefined}
+                      >
+                        <span>{item.label}</span>
+                        {item.external ? (
+                          <span class="menu-ext">外部 ↗</span>
+                        ) : (
+                          <span class="menu-arrow" aria-hidden="true">›</span>
+                        )}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          }
+        </nav>
+      </aside>
+    </div>
 
     <main>
       <slot />
@@ -312,6 +571,82 @@ import '../styles/wave-masks.css';
       <span class="cl-eq"><i></i><i></i><i></i><i></i><i></i></span>
       <img src="/images/deco-heading.webp" alt="" width="76" height="88" decoding="async" />
     </div>
+
+    <script>
+      // 右から出るメニュー。閉じている間は listener が即 return するだけで何もしない。
+      (() => {
+        const toggle = document.getElementById('menu-toggle');
+        const menu = document.getElementById('site-menu');
+        if (!toggle || !menu) return;
+        const panel = menu.querySelector<HTMLElement>('.site-menu-panel');
+        const backdrop = menu.querySelector<HTMLElement>('.site-menu-backdrop');
+        const closeBtn = menu.querySelector<HTMLButtonElement>('.site-menu-close');
+        if (!panel || !backdrop || !closeBtn) return;
+        const root = document.documentElement;
+        let open = false;
+
+        const focusables = () =>
+          Array.from(
+            panel.querySelectorAll<HTMLElement>(
+              'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            ),
+          );
+
+        const openMenu = () => {
+          if (open) return;
+          open = true;
+          const sb = Math.max(0, window.innerWidth - root.clientWidth);
+          root.style.setProperty('--menu-sb', `${sb}px`);
+          root.classList.add('menu-open');
+          menu.removeAttribute('inert');
+          menu.classList.add('is-open');
+          toggle.setAttribute('aria-expanded', 'true');
+          closeBtn.focus();
+        };
+
+        const closeMenu = () => {
+          if (!open) return;
+          open = false;
+          menu.classList.remove('is-open');
+          menu.setAttribute('inert', '');
+          toggle.setAttribute('aria-expanded', 'false');
+          root.classList.remove('menu-open');
+          root.style.removeProperty('--menu-sb');
+          toggle.focus();
+        };
+
+        toggle.addEventListener('click', openMenu);
+        closeBtn.addEventListener('click', closeMenu);
+        backdrop.addEventListener('click', closeMenu);
+
+        document.addEventListener('keydown', (e) => {
+          if (!open) return;
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeMenu();
+            return;
+          }
+          if (e.key !== 'Tab') return;
+          const items = focusables();
+          if (!items.length) {
+            e.preventDefault();
+            return;
+          }
+          const first = items[0];
+          const last = items[items.length - 1];
+          const active = document.activeElement;
+          if (e.shiftKey) {
+            if (active === first || !panel.contains(active)) {
+              e.preventDefault();
+              last.focus();
+            }
+          } else if (active === last || !panel.contains(active)) {
+            e.preventDefault();
+            first.focus();
+          }
+        });
+      })();
+    </script>
 
     <script is:inline>
       // フッター上端の波の傾きは要素の実幅に対する 64px の落差で決まるため、
