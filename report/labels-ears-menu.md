@@ -146,3 +146,17 @@
   - Esc で閉じた後も `scrollY` は開く前と同じ（0 / 600 / 2000px）、ヘッダー上端も `0px`。
   - 開いている間の計算値は `html` が `overflow: hidden`、`body` が `overflow-x: clip` のまま。コンソールエラーなし。
 - `npm run build` 成功（14ページ）。コミットは1回、push はしていません。作業に使ったサーバー（ポート 4422）は終了時に停止し、ポート 8950 は使っていません。`../repo` には触れていません。
+
+---
+
+## 追加修正: メニュー項目を要望どおりに直す（2026-12-16）
+
+- `src/lib/menu.ts` を変更。
+  - 「もっと見る」から「お知らせ」を外し、`動画 /works/`・`記事 /tech/`・`Scrapbox /scrapbox/` の3項目にした。Scrapbox はサイト内リンク（`external` なし、`›` 表示、`target` / `rel` なし）。
+  - 「リンク」の先頭に外部の `Scrapbox https://scrapbox.io/namanamanamazun/` を追加し、X・GitHub とあわせて3項目とも `external: true`（`target="_blank" rel="noopener"`、「外部 ↗」表示）。
+  - 見た目・操作、ほかの見出し、フッター、トップの各欄は未変更。
+- 確認（`npm run build` 成功、14ページ。`127.0.0.1:4423` の `astro preview`、Chromium）:
+  - ビルド後のトップでメニューを開き、見出しと項目が上記の並びであること、各リンクの `href`・「外部 ↗」/`›`・`target`/`rel` を確認。
+  - 「もっと見る」の3項目はすべてサイト内（`/works/`・`/tech/`・`/scrapbox/`）で「外部 ↗」なし。scrapbox.io 本体は「リンク」の先頭のみ。
+  - `/scrapbox/` を開き、ページタイトル「Scrapbox | みみっちファンクラブ」・見出し「Scrapbox」・一覧が表示されることを確認（HTTP 200）。
+- コミットは1回（`src/lib/menu.ts` とこのレポート）。push はしていません。作業に使ったサーバー（ポート 4423）は停止済みで、ポート 8950 は使っていません。`../repo` には触れていません。作業ツリーはクリーンです。

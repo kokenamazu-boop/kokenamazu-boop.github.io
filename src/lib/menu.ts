@@ -16,19 +16,15 @@ export const menuGroups: MenuGroup[] = [
   {
     title: 'もっと見る',
     items: [
-      { label: 'お知らせ', href: '/posts/' },
       { label: '動画', href: '/works/' },
       { label: '記事', href: '/tech/' },
-      {
-        label: 'Scrapbox',
-        href: 'https://scrapbox.io/namanamanamazun/',
-        external: true,
-      },
+      { label: 'Scrapbox', href: '/scrapbox/' },
     ],
   },
   {
     title: 'リンク',
     items: [
+      { label: 'Scrapbox', href: 'https://scrapbox.io/namanamanamazun/', external: true },
       { label: 'X', href: 'https://x.com/namazun_2525', external: true },
       { label: 'GitHub', href: 'https://github.com/kokenamazu-boop', external: true },
     ],
