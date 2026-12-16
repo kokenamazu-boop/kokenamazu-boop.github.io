@@ -29,8 +29,8 @@ const catOf = (tags: string[]): Cat => {
   return 'news';
 };
 const catLabel: Record<Cat, string> = {
-  mad: '音MAD',
-  plug: '技術共有',
+  mad: '動画',
+  plug: '記事',
   diary: '後記',
   news: 'お知らせ',
 };
@@ -140,7 +140,7 @@ const floatsSp = (right: string, left: string) => [
                 ) : (
                   <article class="fcard">
                     <a class="fthumb video" href={nicoUrl(item.video.id)} target="_blank" rel="noopener">
-                      <span class="fbadge b-mad">音MAD</span>
+                      <span class="fbadge b-mad">動画</span>
                       <img src={item.video.thumb} alt={item.video.title} />
                     </a>
                     <a class="bar" href={nicoUrl(item.video.id)} target="_blank" rel="noopener">{item.video.title}</a>
@@ -316,7 +316,7 @@ const floatsSp = (right: string, left: string) => [
             <div class="zcol-title" aria-hidden="true"><span>oto_mad.mp4</span><span class="zpic-x">×</span></div>
             <div class="z-col-in">
           <h3 class="z-col-head">
-            音MAD
+            動画
             <img class="z-col-mimi" src="/images/deco-block-mad.webp" alt="" width="142" height="168" loading="lazy" decoding="async" />
           </h3>
           {madPillar.length > 0 && (

@@ -18,17 +18,17 @@ const formatDate = (d: Date) => {
 const isNew = (d: Date) => d.getTime() > Date.now() - 7 * 24 * 3600 * 1000;
 ---
 
-<BaseLayout title="技術共有">
+<BaseLayout title="記事">
   <section class="section">
     <div class="wrap">
-      <div class="page-head"><h2>技術共有</h2><span class="ph-line"></span><img class="ph-char" src="/images/deco-head-tech.png" alt="" /></div>
+      <div class="page-head"><h2>記事</h2><span class="ph-line"></span><img class="ph-char" src="/images/deco-head-tech.png" alt="" /></div>
       {
         posts.length > 0 ? (
           <div class="grid">
             {posts.map((post) => (
               <article class="card">
                 <a class="thumb" href={`/posts/${post.id}/`}>
-                  <span class="tag">技術共有</span>
+                  <span class="tag">記事</span>
                   <span class="thumb-title">{post.data.title}</span>
                 </a>
                 <h3>

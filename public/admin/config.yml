@@ -46,8 +46,8 @@ collections:
         multiple: true
         required: false
         options:
-          - { label: "音MAD", value: "音MAD" }
-          - { label: "技術共有", value: "プラグイン" }
+          - { label: "動画", value: "音MAD" }
+          - { label: "記事", value: "プラグイン" }
           - { label: "後記", value: "後記" }
           - { label: "お知らせ", value: "お知らせ" }
       - { name: body, label: 本文, widget: markdown }
