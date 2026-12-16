@@ -134,3 +134,15 @@
   - `/scrapbox/` の一覧はビルド時に取得した Scrapbox ページタイトルを表示するため、外部ページ名由来の「音MAD」が画面に残ります（本文・タイトル由来の例外として変更せず）。「技術共有」はありません。
   - 見本のメニューには「便利ツール」と「（仮）」項目がありますが、依頼シートの指定どおり0件の見出しは非表示・仮項目は未収録のため、実装のメニューは見本より短くなっています。
   - `public/admin/config.yml` の `value` と `public/write/index.html` の `TAG_OPTIONS` の `value` にデータ値 `音MAD` / `プラグイン` が残っています（指定どおり表示ラベルだけ変更）。
+
+---
+
+## 追加修正: メニューを開くと上のバーが消える不具合（2026-12-16）
+
+- `src/layouts/BaseLayout.astro` の `html.menu-open, html.menu-open body { overflow: hidden; }` を `html.menu-open { overflow: hidden; }` に変更し、`body` 側の `overflow: hidden` を外しました。スクロールバー幅を補う `html.menu-open body { padding-right: var(--menu-sb, 0px); }` はそのままです。
+- 確認（`127.0.0.1:4422` の `astro preview`、Chromium / Playwright、1440x900 と 390x844）:
+  - スクロール位置 0 / 600 / 2000px のすべてで、メニューを開いている間も `header.site-header` の上端は `0px`（画面内に残る）。
+  - 開いている間にホイールで 600px スクロールを試しても `scrollY` は開く前の位置から変わらず、後ろはスクロールしない。
+  - Esc で閉じた後も `scrollY` は開く前と同じ（0 / 600 / 2000px）、ヘッダー上端も `0px`。
+  - 開いている間の計算値は `html` が `overflow: hidden`、`body` が `overflow-x: clip` のまま。コンソールエラーなし。
+- `npm run build` 成功（14ページ）。コミットは1回、push はしていません。作業に使ったサーバー（ポート 4422）は終了時に停止し、ポート 8950 は使っていません。`../repo` には触れていません。

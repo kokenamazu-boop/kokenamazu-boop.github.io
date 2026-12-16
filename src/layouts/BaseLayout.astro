@@ -137,8 +137,7 @@ const visibleMenuGroups = menuGroups.filter((group) => group.items.length > 0);
       }
 
       /* 右から出るメニュー本体（閉じている間は inert で触れず、動かさない） */
-      html.menu-open,
-      html.menu-open body {
+      html.menu-open {
         overflow: hidden;
       }
       html.menu-open body {
