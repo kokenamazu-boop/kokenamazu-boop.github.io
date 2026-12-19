@@ -284,6 +284,28 @@
       #editor .cm-md-link { color: var(--blue); text-decoration: underline; pointer-events: none; }
       #editor .cm-md-img { display: inline-block; max-width: 100%; vertical-align: bottom; }
       #editor .cm-md-img img { max-width: 100%; border-radius: 5px; display: block; }
+      #editor .cm-md-pending {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 12px;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        background: #f7fbff;
+        color: var(--sub);
+        font-size: 13px;
+        line-height: 1.6;
+        vertical-align: bottom;
+      }
+      #editor .cm-md-pending .spinner {
+        width: 13px;
+        height: 13px;
+        border: 2px solid var(--line);
+        border-top-color: var(--blue);
+        border-radius: 50%;
+        animation: cm-spin 0.8s linear infinite;
+      }
+      @keyframes cm-spin { to { transform: rotate(360deg); } }
       #editor-fallback {
         width: 100%;
         min-height: 42vh;
@@ -314,6 +336,7 @@
         margin-top: 4px;
       }
       #status { font-size: 13px; color: var(--sub); margin-left: auto; text-align: right; }
+      .toolbar-note { font-size: 11.5px; line-height: 1.6; color: var(--sub); margin: 6px 0 0; }
       #status a { color: var(--blue); }
       .note { font-size: 12.5px; color: var(--sub); line-height: 1.8; margin-top: 30px; border-top: 1px solid var(--line); padding-top: 14px; }
       #list-panel {
@@ -435,6 +458,8 @@
         </div>
         <div class="toolbar">
           <button class="ghost" id="clear-btn" type="button">下書きを消す</button>
+          <button class="ghost" id="image-btn" type="button">画像を入れる</button>
+          <input id="image-input" type="file" accept="image/*" multiple hidden>
           <span id="status"></span>
         </div>
         <p class="note">
@@ -453,6 +478,13 @@
           <button type="button" id="tag-dialog-cancel">キャンセル</button>
           <button type="button" id="tag-dialog-ok" class="primary">OK</button>
         </div>
+      </div>
+    </div>
+
+    <div id="upload-dialog" class="tag-dialog-backdrop" hidden>
+      <div class="tag-dialog" role="dialog" aria-modal="true" aria-labelledby="upload-dialog-msg">
+        <p id="upload-dialog-msg"></p>
+        <div class="tag-dialog-actions" id="upload-dialog-actions"></div>
       </div>
     </div>
 
@@ -480,6 +512,8 @@
       const REPO = "kokenamazu-boop/kokenamazu-boop.github.io";
       const BRANCH = "main";
       const POSTS_DIR = "src/content/posts";
+      const IMAGES_DIR = "public/images/posts";
+      const DOWNLOADS_DIR = "public/downloads";
       const SITE = "https://kokenamazu-boop.github.io";
       const TAG_FALLBACK = ["音声", "映像", "ソフト紹介", "ブラウザ拡張", "VST", "作り方"];
       const TAGS_PATH = "public/write/tags.json";
@@ -686,6 +720,40 @@
         });
       }
 
+      function openChoiceDialog(message, buttons) {
+        return new Promise((resolve) => {
+          const overlay = $("upload-dialog"), msg = $("upload-dialog-msg"), actions = $("upload-dialog-actions");
+          msg.textContent = message;
+          actions.innerHTML = "";
+          overlay.hidden = false;
+          let done = false;
+          const finish = (value) => {
+            if (done) return;
+            done = true;
+            overlay.hidden = true;
+            actions.innerHTML = "";
+            overlay.onclick = null;
+            document.removeEventListener("keydown", onKey);
+            resolve(value);
+          };
+          const onKey = (e) => {
+            if (e.key === "Escape") { e.preventDefault(); finish(null); }
+          };
+          for (const b of buttons) {
+            const el = document.createElement("button");
+            el.type = "button";
+            el.textContent = b.label;
+            if (b.primary) el.className = "primary";
+            el.addEventListener("click", () => finish(b.value));
+            actions.appendChild(el);
+          }
+          overlay.onclick = (e) => { if (e.target === overlay) finish(null); };
+          document.addEventListener("keydown", onKey);
+          const first = actions.querySelector("button");
+          if (first) first.focus();
+        });
+      }
+
       async function addTag() {
         if (!getToken()) {
           setTagMessage("タグを追加するには、先に接続設定をしてください。", true);
@@ -788,6 +856,13 @@
       let cmView = null;
       let fallbackTa = null;
       let pendingText = "";
+      const imageBlobUrls = new Map();
+      let pendingSeq = 0;
+
+      function newPendingId() {
+        pendingSeq++;
+        return `p${Date.now().toString(36)}-${pendingSeq}`;
+      }
 
       function editorFallback(reason) {
         console.warn("CodeMirror を読み込めないため、本文は通常の入力欄にします。", reason);
@@ -845,10 +920,22 @@
           eq(other) { return other.alt === this.alt && other.src === this.src; }
           toDOM() {
             const wrap = document.createElement("span");
+            if (this.src.startsWith("pending:")) {
+              wrap.className = "cm-md-pending";
+              wrap.setAttribute("role", "status");
+              wrap.setAttribute("aria-label", "アップロード中…");
+              const spinner = document.createElement("span");
+              spinner.className = "spinner";
+              wrap.appendChild(spinner);
+              const label = document.createElement("span");
+              label.textContent = "アップロード中…";
+              wrap.appendChild(label);
+              return wrap;
+            }
             wrap.className = "cm-md-img";
             const img = document.createElement("img");
             img.alt = this.alt;
-            img.src = this.src;
+            img.src = imageBlobUrls.get(this.src) || this.src;
             img.draggable = false;
             wrap.appendChild(img);
             return wrap;
@@ -891,7 +978,7 @@
             const end = start + m[0].length;
             if (m[1] !== undefined) {
               // 画像
-              if (!active) {
+              if (!active || m[2].startsWith("pending:")) {
                 deco.push(Decoration.replace({ widget: new ImageWidget(m[1], m[2]) }).range(start, end));
               } else {
                 mk(start, start + 2);
@@ -915,10 +1002,14 @@
               mk(end - 1, end);
             } else if (m[6] !== undefined) {
               // リンク
-              const innerEnd = start + 1 + m[6].length;
-              mk(start, start + 1);
-              deco.push(Decoration.mark({ class: "cm-md-link" }).range(start + 1, innerEnd));
-              mk(innerEnd, end);
+              if (m[7].startsWith("pending:")) {
+                deco.push(Decoration.replace({ widget: new ImageWidget(m[6], m[7]) }).range(start, end));
+              } else {
+                const innerEnd = start + 1 + m[6].length;
+                mk(start, start + 1);
+                deco.push(Decoration.mark({ class: "cm-md-link" }).range(start + 1, innerEnd));
+                mk(innerEnd, end);
+              }
             }
           }
         }
@@ -1051,6 +1142,250 @@
         return true;
       }
 
+      /* ================= 画像・ファイルのアップロード ================= */
+      function userError(message) {
+        const err = new Error(message);
+        err.userMessage = message;
+        return err;
+      }
+      function githubFailureMessage(status) {
+        if (status === 401 || status === 403) return "トークンの権限が足りません(リポジトリの書き込み権限が必要です)";
+        if (status === 422) return "同じ名前のファイルがあります";
+        return `アップロードできませんでした（HTTP ${status}）`;
+      }
+      function uploadErrorMessage(err) {
+        if (err && err.userMessage) return err.userMessage;
+        if (err && err.status) return githubFailureMessage(err.status);
+        return "通信できませんでした";
+      }
+      function arrayBufferToBase64(buf) {
+        const bytes = new Uint8Array(buf);
+        let bin = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+      async function fetchDirListing(dir) {
+        const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${dir}?ref=${BRANCH}`, { headers: ghHeaders() });
+        if (res.status === 404) return [];
+        if (!res.ok) {
+          const err = new Error("GET");
+          err.status = res.status;
+          throw err;
+        }
+        const j = await res.json();
+        return Array.isArray(j) ? j : [];
+      }
+      function isImageFile(file) {
+        if (!file) return false;
+        if (file.type && file.type.startsWith("image/")) return true;
+        return /\.(png|jpe?g|webp|gif|svg|avif|bmp)$/i.test(file.name || "");
+      }
+      function imageExt(file) {
+        const type = (file.type || "").toLowerCase();
+        const map = {
+          "image/png": "png", "image/jpeg": "jpg", "image/jpg": "jpg", "image/webp": "webp",
+          "image/gif": "gif", "image/svg+xml": "svg", "image/avif": "avif", "image/bmp": "bmp",
+        };
+        if (map[type]) return map[type];
+        const m = (file.name || "").match(/\.([A-Za-z0-9]+)$/);
+        return m ? m[1].toLowerCase() : "bin";
+      }
+      function isUnconvertedImage(file) {
+        const type = (file.type || "").toLowerCase();
+        const ext = imageExt(file);
+        return type === "image/gif" || ext === "gif" || type === "image/svg+xml" || ext === "svg";
+      }
+      const imageUsedByDate = new Map();
+      async function loadImageDateNumbers(date) {
+        if (imageUsedByDate.has(date)) return imageUsedByDate.get(date);
+        const list = await fetchDirListing(IMAGES_DIR);
+        const used = new Set();
+        for (const it of list) {
+          const name = it && typeof it.name === "string" ? it.name : "";
+          const m = name.match(new RegExp(`^${date}-(\\d+)\\.[^/]+$`));
+          if (m) used.add(Number(m[1]));
+        }
+        imageUsedByDate.set(date, used);
+        return used;
+      }
+      async function prepareImage(file) {
+        const origExt = imageExt(file);
+        if (isUnconvertedImage(file)) return { blob: file, ext: origExt };
+        let bmp;
+        try {
+          bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+        } catch {
+          throw userError("画像として読めませんでした");
+        }
+        try {
+          if (!bmp.width || !bmp.height) throw userError("画像として読めませんでした");
+          const scale = bmp.width > 1600 ? 1600 / bmp.width : 1;
+          const w = Math.max(1, Math.round(bmp.width * scale));
+          const h = Math.max(1, Math.round(bmp.height * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) throw userError("画像として読めませんでした");
+          ctx.drawImage(bmp, 0, 0, w, h);
+          const webpBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", 0.85));
+          if (!webpBlob) throw userError("画像として読めませんでした");
+          if (webpBlob.size <= file.size) return { blob: webpBlob, ext: "webp" };
+          return { blob: file, ext: origExt };
+        } finally {
+          if (bmp && bmp.close) bmp.close();
+        }
+      }
+      async function putImageBlob(blob, ext) {
+        const date = todayStr();
+        const used = await loadImageDateNumbers(date);
+        for (let attempt = 0; attempt < 20; attempt++) {
+          let n = 1;
+          while (used.has(n)) n++;
+          used.add(n);
+          const name = `${date}-${n}.${ext}`;
+          const path = `${IMAGES_DIR}/${name}`;
+          let res;
+          try {
+            res = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, {
+              method: "PUT",
+              headers: { ...ghHeaders(), "Content-Type": "application/json" },
+              body: JSON.stringify({
+                message: `画像を追加: ${name}`,
+                content: arrayBufferToBase64(await blob.arrayBuffer()),
+                branch: BRANCH,
+              }),
+            });
+          } catch (err) {
+            used.delete(n);
+            throw err;
+          }
+          if (res.status === 422) {
+            // 既にある番号なので、次の番号へ進む
+            continue;
+          }
+          if (!res.ok) {
+            used.delete(n);
+            if (res.status === 401 || res.status === 403) throw userError(githubFailureMessage(res.status));
+            throw userError(`アップロードできませんでした（HTTP ${res.status}）`);
+          }
+          return `/images/posts/${name}`;
+        }
+        throw userError("同じ名前のファイルがあります");
+      }
+      function insertPendingLines(view, lines, pos) {
+        if (!view || !lines.length) return;
+        const doc = view.state.doc;
+        const p = Math.max(0, Math.min(pos == null ? view.state.selection.main.from : pos, doc.length));
+        const before = p > 0 ? doc.sliceString(p - 1, p) : "\n";
+        const after = p < doc.length ? doc.sliceString(p, p + 1) : "\n";
+        const prefix = before === "\n" ? "" : "\n";
+        const suffix = after === "\n" ? "" : "\n";
+        const insert = prefix + lines.join("\n") + suffix;
+        view.dispatch({
+          changes: { from: p, to: p, insert },
+          selection: { anchor: p + insert.length },
+          annotations: cm.state.Transaction.addToHistory.of(false),
+        });
+        saveDraft();
+      }
+      function findPendingLine(view, id) {
+        if (!view) return null;
+        const doc = view.state.doc;
+        const needle = `](pending:${id})`;
+        for (let n = 1; n <= doc.lines; n++) {
+          const line = doc.line(n);
+          if (line.text.includes(needle)) return line;
+        }
+        return null;
+      }
+      function replacePendingLine(view, id, insert, selectAlt) {
+        const line = findPendingLine(view, id);
+        if (!line) return;
+        const spec = {
+          changes: { from: line.from, to: line.to, insert },
+          annotations: cm.state.Transaction.addToHistory.of(false),
+        };
+        if (selectAlt && insert.startsWith("![")) {
+          const altStart = line.from + 2;
+          const altEnd = altStart + insert.slice(2).indexOf("](");
+          spec.selection = { anchor: altStart, head: altEnd };
+        } else {
+          const pos = line.from + insert.length;
+          spec.selection = { anchor: pos, head: pos };
+        }
+        view.dispatch(spec);
+        saveDraft();
+      }
+      function removePendingLine(view, id) {
+        const line = findPendingLine(view, id);
+        if (!line) return;
+        const doc = view.state.doc;
+        let changes;
+        if (doc.lines === 1) changes = { from: line.from, to: line.to, insert: "" };
+        else if (line.to < doc.length) changes = { from: line.from, to: line.to + 1, insert: "" };
+        else changes = { from: line.from - 1, to: line.to, insert: "" };
+        view.dispatch({ changes, annotations: cm.state.Transaction.addToHistory.of(false) });
+        saveDraft();
+      }
+      async function processImageTask(task) {
+        const { id, file } = task;
+        try {
+          const prepared = await prepareImage(file);
+          if (prepared.blob.size > 5 * 1024 * 1024) {
+            const mb = (prepared.blob.size / (1024 * 1024)).toFixed(1);
+            const ok = await openChoiceDialog(`5MB を超えています(${mb} MB)。このまま置きますか?`, [
+              { label: "やめる", value: false },
+              { label: "置く", value: true, primary: true },
+            ]);
+            if (!ok) {
+              removePendingLine(cmView, id);
+              statusEl.textContent = "画像を置きませんでした";
+              return;
+            }
+          }
+          const publicPath = await putImageBlob(prepared.blob, prepared.ext);
+          if (!imageBlobUrls.has(publicPath)) imageBlobUrls.set(publicPath, URL.createObjectURL(prepared.blob));
+          replacePendingLine(cmView, id, `![画像](${publicPath})`, true);
+          statusEl.textContent = "画像を追加しました";
+        } catch (err) {
+          removePendingLine(cmView, id);
+          statusEl.textContent = uploadErrorMessage(err);
+        }
+      }
+      async function handleImageFiles(fileList, pos) {
+        if (!cmView) return;
+        const files = Array.from(fileList || []).filter(isImageFile);
+        if (!files.length) return;
+        if (!getToken()) {
+          statusEl.textContent = "接続設定でトークンを保存してください";
+          showTokenPanel(true);
+          return;
+        }
+        const at = pos == null ? cmView.state.selection.main.from : pos;
+        const tasks = files.map((file) => {
+          const id = newPendingId();
+          return { id, file, line: `![アップロード中…](pending:${id})` };
+        });
+        insertPendingLines(cmView, tasks.map((t) => t.line), at);
+        statusEl.textContent = "アップロードしています…";
+        for (const task of tasks) {
+          await processImageTask(task);
+        }
+      }
+      function attachUploadButtons() {
+        $("image-btn").addEventListener("click", () => $("image-input").click());
+        $("image-input").addEventListener("change", (e) => {
+          const input = e.target;
+          const files = Array.from(input.files || []);
+          input.value = "";
+          if (files.length) handleImageFiles(files, cmView ? cmView.state.selection.main.from : 0);
+        });
+      }
+
       function buildExtensions() {
         const { EditorView, keymap } = cm.view;
         const { undo, redo, defaultKeymap, history } = cm.cmd;
@@ -1071,6 +1406,15 @@
           ]),
           EditorView.domEventHandlers({
             paste(event, view) {
+              const files = event.clipboardData ? event.clipboardData.files : null;
+              if (files && files.length) {
+                const imgs = Array.from(files).filter(isImageFile);
+                if (imgs.length) {
+                  event.preventDefault();
+                  handleImageFiles(imgs, view.state.selection.main.from);
+                  return true;
+                }
+              }
               const text = event.clipboardData ? event.clipboardData.getData("text/plain") : null;
               if (text == null) return false;
               const sel = view.state.selection.main;
@@ -1087,6 +1431,19 @@
                   annotations: cm.cmd.isolateHistory.of("full"),
                 });
                 return true;
+              }
+              return false;
+            },
+            drop(event, view) {
+              const files = event.dataTransfer ? event.dataTransfer.files : null;
+              if (files && files.length) {
+                const imgs = Array.from(files).filter(isImageFile);
+                if (imgs.length) {
+                  event.preventDefault();
+                  const pos = view.posAtCoords({ x: event.clientX, y: event.clientY });
+                  handleImageFiles(imgs, pos == null ? view.state.selection.main.from : pos);
+                  return true;
+                }
               }
               return false;
             },
@@ -1484,6 +1841,7 @@
       }
       $("publish").addEventListener("click", async () => {
         const btn = $("publish");
+        if (/\]\(pending:[^)]+\)/.test(getEditorText())) { statusEl.textContent = "アップロードが終わるまでお待ちください"; return; }
         if (!getToken()) { showTokenPanel(true); statusEl.textContent = "先に接続設定でトークンを保存してください"; return; }
         if (!titleEl.value.trim()) { statusEl.textContent = "タイトルを入れてください"; titleEl.focus(); return; }
         if (!getEditorText().trim()) { statusEl.textContent = "本文を書いてください"; return; }
@@ -1539,6 +1897,7 @@
         btn.disabled = false;
       });
 
+      attachUploadButtons();
       loadDraft();
       window.__tagsReady = loadTags();
       window.__editorReady = initEditor();
