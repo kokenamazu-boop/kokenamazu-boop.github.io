@@ -111,9 +111,54 @@
         font-weight: 400;
       }
       .chip.on { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 700; }
-      .chip.on[data-tag="プラグイン"] { background: var(--blue-mid); border-color: var(--blue-mid); }
-      .chip.on[data-tag="後記"] { background: #fff; border-color: var(--blue); color: var(--blue); }
-      .chip.on[data-tag="お知らせ"] { background: var(--pale); border-color: var(--pale); color: var(--blue); }
+      .tag-tools { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+      .tag-tools button {
+        font-size: 12px;
+        font-weight: 400;
+        padding: 3px 10px;
+        border-radius: 3px;
+        border-color: var(--line);
+        color: var(--blue);
+        background: var(--card);
+      }
+      .tag-tools button.on { background: var(--pale); border-color: var(--blue); font-weight: 700; }
+      .tag-edit-row { display: inline-flex; align-items: center; gap: 3px; }
+      .tag-op {
+        font-size: 11px;
+        font-weight: 400;
+        padding: 3px 7px;
+        border-radius: 3px;
+        border-color: var(--line);
+        color: var(--sub);
+        background: #fff;
+      }
+      #tag-status { margin: -6px 0 12px; font-size: 12.5px; line-height: 1.7; color: var(--sub); min-height: 0; }
+      #tag-status.error { color: #9b2c2c; }
+      .tag-dialog-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(16, 36, 56, 0.4);
+      }
+      .tag-dialog-backdrop[hidden] { display: none; }
+      .tag-dialog {
+        width: min(440px, 100%);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 20px 22px 16px;
+        box-shadow: 0 10px 30px rgba(16, 36, 56, 0.25);
+        font-size: 14px;
+        line-height: 1.8;
+        color: var(--ink);
+      }
+      .tag-dialog p { margin: 0 0 16px; white-space: pre-wrap; }
+      .tag-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+      .tag-dialog-actions button { font-size: 13px; padding: 6px 16px; }
       #title {
         width: 100%;
         border: none;
@@ -366,7 +411,12 @@
         <div class="meta">
           <input id="date" type="date" aria-label="日付">
           <div class="chips" id="chips"></div>
+          <div class="tag-tools">
+            <button type="button" id="tag-add">＋タグを追加</button>
+            <button type="button" id="tag-edit">タグを編集</button>
+          </div>
         </div>
+        <p id="tag-status" role="status"></p>
         <input id="title" type="text" placeholder="タイトル" autocomplete="off">
         <input id="desc" type="text" placeholder="説明（任意）" autocomplete="off">
         <div id="editor" aria-label="本文"></div>
@@ -396,6 +446,16 @@
       </div>
     </main>
 
+    <div id="tag-dialog" class="tag-dialog-backdrop" hidden>
+      <div class="tag-dialog" role="dialog" aria-modal="true" aria-labelledby="tag-dialog-msg">
+        <p id="tag-dialog-msg"></p>
+        <div class="tag-dialog-actions">
+          <button type="button" id="tag-dialog-cancel">キャンセル</button>
+          <button type="button" id="tag-dialog-ok" class="primary">OK</button>
+        </div>
+      </div>
+    </div>
+
     <script type="importmap">
       {
         "imports": {
@@ -421,7 +481,8 @@
       const BRANCH = "main";
       const POSTS_DIR = "src/content/posts";
       const SITE = "https://kokenamazu-boop.github.io";
-      const TAG_OPTIONS = [{ label: "動画", value: "音MAD" }, { label: "記事", value: "プラグイン" }, { label: "後記", value: "後記" }, { label: "お知らせ", value: "お知らせ" }];
+      const TAG_FALLBACK = ["音声", "映像", "ソフト紹介", "ブラウザ拡張", "VST", "作り方"];
+      const TAGS_PATH = "public/write/tags.json";
       const TOKEN_KEY = "mcw-token";
       const DRAFT_KEY = "mcw-draft";
 
@@ -430,20 +491,287 @@
       const statusEl = $("status");
       const selectedTags = new Set();
 
-      // --- tags chips ---
+      // --- 記事の子タグ ---
       const chipsEl = $("chips");
-      TAG_OPTIONS.forEach((t) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "chip";
-        b.textContent = t.label;
-        b.addEventListener("click", () => {
-          if (selectedTags.has(t.value)) { selectedTags.delete(t.value); b.classList.remove("on"); }
-          else { selectedTags.add(t.value); b.classList.add("on"); }
-          saveDraft();
+      const tagStatusEl = $("tag-status");
+      let tagList = [...TAG_FALLBACK];
+      let remoteTagSha = null;
+      let tagEditMode = false;
+
+      function setTagMessage(text, isError) {
+        tagStatusEl.textContent = text || "";
+        tagStatusEl.classList.toggle("error", !!isError && !!text);
+      }
+      function cleanTagList(arr) {
+        if (!Array.isArray(arr)) return null;
+        const out = [];
+        for (const v of arr) {
+          if (typeof v !== "string") return null;
+          const t = v.trim();
+          if (t && !out.includes(t)) out.push(t);
+        }
+        return out;
+      }
+      function tagsApiUrl() {
+        return `https://api.github.com/repos/${REPO}/contents/${TAGS_PATH}`;
+      }
+      function serializeTags(tags) {
+        return `{"tags": [${tags.map((t) => JSON.stringify(t)).join(",")}]}\n`;
+      }
+      function orderedSelectedTags() {
+        const out = [];
+        for (const t of tagList) if (selectedTags.has(t)) out.push(t);
+        for (const t of selectedTags) if (!tagList.includes(t)) out.push(t);
+        return out;
+      }
+      function renderChips() {
+        chipsEl.innerHTML = "";
+        const makeChip = (tag, extra) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip" + (selectedTags.has(tag) ? " on" : "") + (extra ? " extra" : "");
+          b.textContent = tag;
+          b.dataset.tag = tag;
+          b.addEventListener("click", () => {
+            if (selectedTags.has(tag)) selectedTags.delete(tag);
+            else selectedTags.add(tag);
+            saveDraft();
+            renderChips();
+          });
+          return b;
+        };
+        for (const t of tagList) {
+          if (tagEditMode) {
+            const wrap = document.createElement("span");
+            wrap.className = "tag-edit-row";
+            wrap.appendChild(makeChip(t));
+            const rb = document.createElement("button");
+            rb.type = "button";
+            rb.className = "tag-op";
+            rb.dataset.act = "rename";
+            rb.dataset.tag = t;
+            rb.textContent = "名前を変える";
+            rb.addEventListener("click", (e) => { e.stopPropagation(); renameTag(t); });
+            wrap.appendChild(rb);
+            const db = document.createElement("button");
+            db.type = "button";
+            db.className = "tag-op";
+            db.dataset.act = "delete";
+            db.dataset.tag = t;
+            db.textContent = "削除";
+            db.addEventListener("click", (e) => { e.stopPropagation(); deleteTag(t); });
+            wrap.appendChild(db);
+            chipsEl.appendChild(wrap);
+          } else {
+            chipsEl.appendChild(makeChip(t, false));
+          }
+        }
+        for (const t of selectedTags) {
+          if (!tagList.includes(t)) chipsEl.appendChild(makeChip(t, true));
+        }
+      }
+
+      async function loadTags() {
+        let loaded = null;
+        let sha = null;
+        if (getToken()) {
+          try {
+            const res = await fetch(`${tagsApiUrl()}?ref=${BRANCH}`, { headers: ghHeaders() });
+            if (res.ok) {
+              const j = await res.json();
+              if (j && typeof j.content === "string") {
+                const parsed = JSON.parse(b64decode(j.content));
+                const list = cleanTagList(parsed && parsed.tags);
+                if (list) {
+                  loaded = list;
+                  sha = typeof j.sha === "string" ? j.sha : null;
+                }
+              }
+            }
+          } catch {}
+        }
+        if (!loaded) {
+          try {
+            const res = await fetch("/write/tags.json", { cache: "no-store" });
+            if (res.ok) {
+              const j = await res.json();
+              const list = cleanTagList(j && j.tags);
+              if (list) loaded = list;
+            }
+          } catch {}
+        }
+        tagList = loaded || [...TAG_FALLBACK];
+        remoteTagSha = sha;
+        renderChips();
+        return tagList;
+      }
+
+      async function saveTagList(nextTags) {
+        if (!getToken()) {
+          setTagMessage("先に接続設定をしてください。", true);
+          return false;
+        }
+        const prev = tagList.slice();
+        const prevSha = remoteTagSha;
+        tagList = nextTags.slice();
+        renderChips();
+        try {
+          let sha = remoteTagSha;
+          if (!sha) {
+            const gr = await fetch(`${tagsApiUrl()}?ref=${BRANCH}`, { headers: ghHeaders() });
+            if (!gr.ok) {
+              const err = new Error("GET");
+              err.status = gr.status;
+              throw err;
+            }
+            const gj = await gr.json();
+            if (!gj || typeof gj.sha !== "string") throw new Error("sha を取得できませんでした");
+            sha = gj.sha;
+          }
+          const res = await fetch(tagsApiUrl(), {
+            method: "PUT",
+            headers: { ...ghHeaders(), "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: "タグを更新",
+              content: b64encode(serializeTags(nextTags)),
+              branch: BRANCH,
+              sha,
+            }),
+          });
+          if (!res.ok) {
+            const err = new Error("PUT");
+            err.status = res.status;
+            throw err;
+          }
+          let newSha = null;
+          try {
+            const rj = await res.json();
+            if (rj && rj.content && typeof rj.content.sha === "string") newSha = rj.content.sha;
+          } catch {}
+          remoteTagSha = newSha;
+          setTagMessage("タグを保存しました", false);
+          return true;
+        } catch (err) {
+          tagList = prev;
+          remoteTagSha = prevSha;
+          renderChips();
+          const reason = err && err.status ? `HTTP ${err.status}` : (err && err.message ? err.message : "通信エラー");
+          setTagMessage(`タグを保存できませんでした（${reason}）。元に戻しました。`, true);
+          return false;
+        }
+      }
+
+      function confirmTagDialog(message, okLabel) {
+        return new Promise((resolve) => {
+          const overlay = $("tag-dialog"), msg = $("tag-dialog-msg"), ok = $("tag-dialog-ok"), cancel = $("tag-dialog-cancel");
+          msg.textContent = message;
+          ok.textContent = okLabel;
+          overlay.hidden = false;
+          const finish = (value) => {
+            overlay.hidden = true;
+            ok.onclick = null;
+            cancel.onclick = null;
+            overlay.onclick = null;
+            document.removeEventListener("keydown", onKey);
+            resolve(value);
+          };
+          const onKey = (e) => {
+            if (e.key === "Escape") { e.preventDefault(); finish(false); }
+          };
+          ok.onclick = () => finish(true);
+          cancel.onclick = () => finish(false);
+          overlay.onclick = (e) => { if (e.target === overlay) finish(false); };
+          document.addEventListener("keydown", onKey);
+          cancel.focus();
         });
-        b.dataset.tag = t.value;
-        chipsEl.appendChild(b);
+      }
+
+      async function addTag() {
+        if (!getToken()) {
+          setTagMessage("タグを追加するには、先に接続設定をしてください。", true);
+          return;
+        }
+        const input = prompt("追加するタグの名前を入れてください（30文字まで）");
+        if (input == null) return;
+        const name = input.trim();
+        if (!name) { setTagMessage("タグ名を入力してください。", true); return; }
+        if ([...name].length > 30) { setTagMessage("タグ名は30文字までです。", true); return; }
+        if (tagList.includes(name)) { setTagMessage("同じ名前のタグがあります。", true); return; }
+        await saveTagList([...tagList, name]);
+      }
+
+      async function renameTag(oldName) {
+        if (!getToken()) {
+          setTagMessage("タグを編集するには、先に接続設定をしてください。", true);
+          return;
+        }
+        const input = prompt(`「${oldName}」の新しい名前を入れてください（30文字まで）`, oldName);
+        if (input == null) return;
+        const name = input.trim();
+        if (!name) { setTagMessage("タグ名を入力してください。", true); return; }
+        if ([...name].length > 30) { setTagMessage("タグ名は30文字までです。", true); return; }
+        if (name === oldName) return;
+        if (tagList.includes(name)) { setTagMessage("同じ名前のタグがあります。", true); return; }
+        const okRename = await confirmTagDialog(`タグ名を「${oldName}」から「${name}」に変えます。\n一覧だけを変え、すでにある記事のタグは変えません。よろしいですか？`, "変更する");
+        if (!okRename) return;
+        await saveTagList(tagList.map((t) => (t === oldName ? name : t)));
+      }
+
+      async function countPostsWithTag(tag) {
+        if (!getToken()) return null;
+        try {
+          const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${POSTS_DIR}?ref=${BRANCH}`, { headers: ghHeaders() });
+          if (!res.ok) return null;
+          const list = await res.json();
+          if (!Array.isArray(list)) return null;
+          const files = list.filter((x) => x && x.type === "file" && typeof x.name === "string" && x.name.endsWith(".md"));
+          const results = await Promise.all(files.map(async (it) => {
+            try {
+              let text = null;
+              if (typeof it.content === "string" && it.content) {
+                text = b64decode(it.content);
+              } else {
+                const u = it.url || `https://api.github.com/repos/${REPO}/contents/${POSTS_DIR}/${encodeURIComponent(it.name)}?ref=${BRANCH}`;
+                const fr = await fetch(u, { headers: ghHeaders() });
+                if (!fr.ok) return null;
+                const fj = await fr.json();
+                if (!fj || typeof fj.content !== "string") return null;
+                text = b64decode(fj.content);
+              }
+              const parsed = parsePost(text);
+              return (parsed.tags || []).includes(tag) ? 1 : 0;
+            } catch { return null; }
+          }));
+          if (results.some((v) => v === null)) return null;
+          return results.reduce((a, b) => a + b, 0);
+        } catch { return null; }
+      }
+
+      async function deleteTag(name) {
+        if (!getToken()) {
+          setTagMessage("タグを編集するには、先に接続設定をしてください。", true);
+          return;
+        }
+        const count = await countPostsWithTag(name);
+        const msg = count == null
+          ? "そのタグが付いている記事の件数は確認できませんでした。記事からは外れません(記事を開き直すと選べなくなります)。削除しますか？"
+          : `そのタグが付いている記事が${count}件あります。記事からは外れません(記事を開き直すと選べなくなります)。削除しますか？`;
+        const okDelete = await confirmTagDialog(msg, "削除する");
+        if (!okDelete) return;
+        await saveTagList(tagList.filter((t) => t !== name));
+      }
+
+      $("tag-add").addEventListener("click", addTag);
+      $("tag-edit").addEventListener("click", () => {
+        if (!getToken()) {
+          setTagMessage("タグを編集するには、先に接続設定をしてください。", true);
+          return;
+        }
+        tagEditMode = !tagEditMode;
+        $("tag-edit").classList.toggle("on", tagEditMode);
+        $("tag-edit").textContent = tagEditMode ? "編集を終わる" : "タグを編集";
+        setTagMessage("", false);
+        renderChips();
       });
 
       // --- date default: today ---
@@ -975,15 +1303,12 @@
             descEl.value = d.desc || "";
             body = d.body || "";
             (d.tags || []).forEach((t) => {
-              if (TAG_OPTIONS.some((o) => o.value === t)) {
-                selectedTags.add(t);
-                const b = chipsEl.querySelector(`[data-tag="${t}"]`);
-                if (b) b.classList.add("on");
-              }
+              if (typeof t === "string" && t.trim()) selectedTags.add(t.trim());
             });
             if (d.path) setEditMode(d.path);
           }
         } catch {}
+        renderChips();
         setEditorText(body);
       }
       [titleEl, dateEl, descEl].forEach((el) => el.addEventListener("input", saveDraft));
@@ -1064,14 +1389,10 @@
         if (item.parsed.date) dateEl.value = item.parsed.date;
         descEl.value = item.parsed.desc || "";
         selectedTags.clear();
-        chipsEl.querySelectorAll(".chip").forEach((b) => b.classList.remove("on"));
         (item.parsed.tags || []).forEach((t) => {
-          if (TAG_OPTIONS.some((o) => o.value === t)) {
-            selectedTags.add(t);
-            const b = chipsEl.querySelector(`[data-tag="${t}"]`);
-            if (b) b.classList.add("on");
-          }
+          if (typeof t === "string" && t.trim()) selectedTags.add(t.trim());
         });
+        renderChips();
         setEditorText(item.parsed.body || "");
         setEditMode(item.path);
         $("list-panel").hidden = true;
@@ -1131,7 +1452,7 @@
         titleEl.value = ""; descEl.value = "";
         dateEl.value = todayStr();
         selectedTags.clear();
-        chipsEl.querySelectorAll(".chip").forEach((b) => b.classList.remove("on"));
+        renderChips();
         setEditorText("");
       }
       $("new-btn").addEventListener("click", () => {
@@ -1156,7 +1477,7 @@
       function buildFile() {
         const fm = ["---", `title: ${JSON.stringify(titleEl.value.trim())}`, `date: ${dateEl.value}`];
         if (descEl.value.trim()) fm.push(`description: ${JSON.stringify(descEl.value.trim())}`);
-        const tags = TAG_OPTIONS.filter((o) => selectedTags.has(o.value)).map((o) => o.value);
+        const tags = orderedSelectedTags();
         fm.push(`tags: [${tags.map((t) => JSON.stringify(t)).join(", ")}]`);
         fm.push("---", "");
         return fm.join("\n") + getEditorText().trim() + "\n";
@@ -1219,6 +1540,7 @@
       });
 
       loadDraft();
+      window.__tagsReady = loadTags();
       window.__editorReady = initEditor();
     </script>
   </body>
