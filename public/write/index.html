@@ -3649,7 +3649,9 @@
         return users;
       }
       function renderMediaUsageText(kind, name) {
-        if (!postsCache) return "使っている記事: 確認できませんでした";
+        if (!postsCache) {
+          return (mediaLoading || postsLoadingPromise) ? "使っている記事: 確認中…" : "使っている記事: 確認できませんでした";
+        }
         const users = findMediaUsage(kind, name);
         if (!users.length) return "使われていません";
         const titles = users.map((p) => p.title || p.name);
