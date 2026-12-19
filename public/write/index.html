@@ -613,10 +613,76 @@
       .toolbar {
         display: flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: 10px;
         margin-top: 4px;
       }
       .toolbar button { white-space: nowrap; flex-shrink: 0; }
+      .insert-wrap { position: relative; display: inline-flex; flex: none; }
+      .insert-menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        z-index: 80;
+        width: min(320px, calc(100vw - 32px));
+        padding: 8px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        box-shadow: 0 8px 22px rgba(16, 36, 56, 0.18);
+        font-size: 13px;
+        color: var(--ink);
+      }
+      .insert-menu[hidden],
+      .insert-menu [hidden] { display: none; }
+      .insert-list { display: flex; flex-direction: column; gap: 4px; }
+      .insert-list button,
+      .insert-panel button {
+        font-size: 13px;
+        font-weight: 700;
+        padding: 6px 10px;
+        border-radius: 5px;
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--blue);
+      }
+      .insert-list button { text-align: left; }
+      .insert-list button:hover,
+      .insert-panel button:hover { background: var(--pale); }
+      .insert-panel { display: flex; flex-direction: column; gap: 6px; }
+      .insert-fields { display: flex; flex-direction: column; gap: 6px; }
+      .insert-panel input,
+      .insert-panel select {
+        width: 100%;
+        min-width: 0;
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 8px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fff;
+        color: var(--ink);
+      }
+      .insert-panel label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--sub); }
+      .insert-panel label select { flex: 1 1 auto; }
+      .insert-msg {
+        margin: 0;
+        min-height: 1.4em;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #9b2c2c;
+        font-weight: 700;
+      }
+      .insert-msg:empty { display: none; }
+      .insert-back {
+        margin-top: 6px;
+        font-size: 12px !important;
+        font-weight: 400 !important;
+        padding: 3px 10px !important;
+        border-color: var(--line) !important;
+        background: transparent !important;
+        color: var(--sub) !important;
+      }
       #status { font-size: 13px; color: var(--sub); margin-left: auto; text-align: right; flex: 1 1 auto; min-width: 0; }
       #status.error { color: #9b2c2c; font-weight: 700; background: #fdecec; border: 1px solid #e2b4b4; border-radius: 4px; padding: 2px 8px; }
       .toolbar-note { font-size: 11.5px; line-height: 1.6; color: var(--sub); margin: 6px 0 0; }
@@ -1409,7 +1475,16 @@
       }
       #fmtbar button:hover { background: rgba(255, 255, 255, 0.18); }
       #fmtbar .sep { width: 1px; align-self: stretch; background: rgba(255, 255, 255, 0.3); margin: 4px 2px; }
-      #fmtbar .fmt-color { position: relative; display: inline-flex; }
+      #fmtbar .fmt-color,
+      #fmtbar .fmt-box { position: relative; display: inline-flex; }
+      #fmtbar .fmt-msg-row {
+        padding: 4px 9px 5px;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.5;
+      }
+      #fmtbar .fmt-msg-row[hidden] { display: none; }
       #fmtbar .color-pop {
         position: absolute;
         top: calc(100% + 4px);
@@ -1545,6 +1620,21 @@
             <button type="button" data-act="quote">引用</button>
             <button type="button" data-act="list">箇条書き</button>
             <button type="button" data-act="fence">コードブロック</button>
+            <span class="sep"></span>
+            <span class="fmt-box">
+              <button type="button" data-act="box" aria-haspopup="true" aria-expanded="false">囲み</button>
+              <span id="box-pop" class="color-pop" hidden>
+                <button type="button" data-box="memo">メモ</button>
+                <button type="button" data-box="warn">注意</button>
+                <button type="button" data-box="danger">警告</button>
+              </span>
+            </span>
+            <button type="button" data-act="steps">手順</button>
+            <button type="button" data-act="fold">折りたたみ</button>
+            <button type="button" data-act="compare">比較</button>
+            <button type="button" data-act="row">横並び</button>
+            <button type="button" data-act="cite">出典</button>
+            <button type="button" data-act="checklist">チェックリスト</button>
           </div>
           <div class="fmt-row fmt-input-row" data-input="link" hidden>
             <input id="link-url" type="url" placeholder="https://...">
@@ -1558,6 +1648,11 @@
             <input id="fence-info" type="text" placeholder="言語 ファイル名" autocomplete="off">
             <button type="button" data-act="fence-ok">囲む</button>
           </div>
+          <div class="fmt-row fmt-input-row" data-input="fold" hidden>
+            <input id="fold-title" type="text" placeholder="見出し" autocomplete="off">
+            <button type="button" data-act="fold-ok">折りたたむ</button>
+          </div>
+          <div class="fmt-row fmt-msg-row" data-msg hidden><span id="fmt-msg" role="status"></span></div>
         </div>
         <div class="toolbar">
           <button class="ghost" id="clear-btn" type="button">下書きを消す</button>
@@ -1565,6 +1660,66 @@
           <input id="image-input" type="file" accept="image/*" multiple hidden>
           <button class="ghost" id="file-btn" type="button">ファイルを入れる</button>
           <input id="file-input" type="file" multiple hidden>
+          <span class="insert-wrap">
+            <button class="ghost" id="insert-btn" type="button" aria-haspopup="true" aria-expanded="false">＋入れる</button>
+            <div id="insert-menu" class="insert-menu" role="menu" hidden>
+              <div id="insert-list" class="insert-list">
+                <button type="button" data-insert="video" role="menuitem">動画</button>
+                <button type="button" data-insert="download" role="menuitem">ダウンロード</button>
+                <button type="button" data-insert="card" role="menuitem">リンクカード</button>
+                <button type="button" data-insert="table" role="menuitem">表</button>
+                <button type="button" data-insert="row" role="menuitem">画像の横並び</button>
+              </div>
+              <div class="insert-panel" data-panel="video" hidden>
+                <input id="insert-video-url" type="url" placeholder="https://..." aria-label="動画の URL">
+                <button type="button" data-insert-act="video">入れる</button>
+                <p id="insert-video-msg" class="insert-msg" role="status"></p>
+              </div>
+              <div class="insert-panel" data-panel="download" hidden>
+                <button type="button" data-insert-act="download-file">ファイルを選ぶ</button>
+                <div class="insert-fields">
+                  <input id="insert-download-name" type="text" placeholder="表示名" aria-label="ダウンロードの表示名">
+                  <input id="insert-download-url" type="url" placeholder="https://..." aria-label="ダウンロードの URL">
+                  <button type="button" data-insert-act="download-url">URL で入れる</button>
+                </div>
+                <p id="insert-download-msg" class="insert-msg" role="status"></p>
+              </div>
+              <div class="insert-panel" data-panel="card" hidden>
+                <div class="insert-fields">
+                  <input id="insert-card-title" type="text" placeholder="タイトル" aria-label="リンクカードのタイトル">
+                  <input id="insert-card-url" type="url" placeholder="https://..." aria-label="リンクカードの URL">
+                  <button type="button" data-insert-act="card">入れる</button>
+                </div>
+                <p id="insert-card-msg" class="insert-msg" role="status"></p>
+              </div>
+              <div class="insert-panel" data-panel="table" hidden>
+                <label>列
+                  <select id="insert-table-cols" aria-label="表の列数">
+                    <option value="2">2</option>
+                    <option value="3" selected>3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                  </select>
+                </label>
+                <label>行
+                  <select id="insert-table-rows" aria-label="表の行数">
+                    <option value="2">2</option>
+                    <option value="3" selected>3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                  </select>
+                </label>
+                <button type="button" data-insert-act="table">入れる</button>
+              </div>
+              <div class="insert-panel" data-panel="row" hidden>
+                <button type="button" data-insert-act="row-files">画像を選ぶ</button>
+                <p id="insert-row-msg" class="insert-msg" role="status"></p>
+              </div>
+              <button type="button" class="insert-back" data-insert-act="back" hidden>← 戻る</button>
+            </div>
+          </span>
           <span id="status"></span>
         </div>
         <p class="toolbar-note">置いたファイルは公開リポジトリに残り、誰でも落とせます。秘密のもの、他人のソフトの再配布は置かないでください</p>
@@ -2567,10 +2722,25 @@
         }
         throw userError("同じ名前のファイルがあります");
       }
-      function insertPendingLines(view, lines, pos) {
+      function insertPendingLines(view, lines, pos, blankAround) {
         if (!view || !lines.length) return;
         const doc = view.state.doc;
         const p = Math.max(0, Math.min(pos == null ? view.state.selection.main.from : pos, doc.length));
+        if (blankAround) {
+          const before = doc.sliceString(0, p);
+          const after = doc.sliceString(p);
+          const prefix = before.length ? (before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n") : "";
+          const suffix = !after.length ? "\n\n" : after.startsWith("\n\n") ? "" : after.startsWith("\n") ? "\n" : "\n\n";
+          const block = lines.join("\n");
+          const insert = prefix + block + suffix;
+          view.dispatch({
+            changes: { from: p, to: p, insert },
+            selection: { anchor: p + prefix.length + block.length },
+            annotations: cm.state.Transaction.addToHistory.of(false),
+          });
+          saveDraft();
+          return;
+        }
         const before = p > 0 ? doc.sliceString(p - 1, p) : "\n";
         const after = p < doc.length ? doc.sliceString(p, p + 1) : "\n";
         const prefix = before === "\n" ? "" : "\n";
@@ -2668,6 +2838,40 @@
         for (const task of tasks) {
           await processImageTask(task);
         }
+      }
+      async function handleRowImageFiles(fileList, pos) {
+        const files = Array.from(fileList || []).filter(isImageFile);
+        if (!files.length) return;
+        if (!cmView) return;
+        if (!getToken()) {
+          setStatus("接続設定でトークンを保存してください");
+          showTokenPanel(true);
+          return;
+        }
+        const paths = [];
+        setStatus("アップロードしています…");
+        for (const file of files) {
+          try {
+            const prepared = await prepareImage(file);
+            if (prepared.blob.size > 5 * 1024 * 1024) {
+              const mb = (prepared.blob.size / (1024 * 1024)).toFixed(1);
+              const ok = await openChoiceDialog(`5MB を超えています(${mb} MB)。このまま置きますか?`, [
+                { label: "やめる", value: false },
+                { label: "置く", value: true, primary: true },
+              ]);
+              if (!ok) continue;
+            }
+            const publicPath = await putImageBlob(prepared.blob, prepared.ext);
+            if (!imageBlobUrls.has(publicPath)) imageBlobUrls.set(publicPath, URL.createObjectURL(prepared.blob));
+            paths.push(publicPath);
+          } catch (err) {
+            setStatus(uploadErrorMessage(err));
+          }
+        }
+        if (!paths.length) return;
+        const lines = [":::row", ...paths.map((p) => `![画像](${p})`), ":::"];
+        insertBlockLines(lines, pos);
+        setStatus("画像を追加しました");
       }
 
       /* ================= サムネイル画像（専用の欄） ================= */
@@ -2906,7 +3110,7 @@
             throw userError(`アップロードできませんでした（HTTP ${res.status}）`);
           }
           rememberDownloadSize(finalName, file.size);
-          replacePendingLine(cmView, id, `[${finalName}](/downloads/${finalName})`, false);
+          replacePendingLine(cmView, id, `::download[${finalName}](/downloads/${finalName})`, false);
           setStatus("ファイルを追加しました");
         } catch (err) {
           removePendingLine(cmView, id);
@@ -2934,30 +3138,49 @@
             continue;
           }
           const id = newPendingId();
-          tasks.push({ id, file, line: `[アップロード中…](pending:${id})` });
+          tasks.push({ id, file, line: `::download[アップロード中…](pending:${id})` });
         }
         if (!tasks.length) return;
         const at = pos == null ? cmView.state.selection.main.from : pos;
-        insertPendingLines(cmView, tasks.map((t) => t.line), at);
+        insertPendingLines(cmView, tasks.map((t) => t.line), at, true);
         setStatus("アップロードしています…");
         for (const task of tasks) {
           await processDownloadTask(task);
         }
       }
+      let imageUploadMode = "normal";
+      let rowInsertPos = null;
+      let fileInsertPos = null;
       function attachUploadButtons() {
-        $("image-btn").addEventListener("click", () => $("image-input").click());
-        $("image-input").addEventListener("change", (e) => {
+        $("image-btn").addEventListener("click", () => {
+          imageUploadMode = "normal";
+          rowInsertPos = null;
+          $("image-input").click();
+        });
+        $("image-input").addEventListener("change", async (e) => {
           const input = e.target;
           const files = Array.from(input.files || []);
           input.value = "";
-          if (files.length) handleImageFiles(files, cmView ? cmView.state.selection.main.from : 0);
+          if (imageUploadMode === "row") {
+            const pos = rowInsertPos;
+            imageUploadMode = "normal";
+            rowInsertPos = null;
+            if (files.length) await handleRowImageFiles(files, pos);
+          } else if (files.length) {
+            handleImageFiles(files, cmView ? cmView.state.selection.main.from : 0);
+          }
         });
-        $("file-btn").addEventListener("click", () => $("file-input").click());
+        $("file-btn").addEventListener("click", () => {
+          fileInsertPos = getInsertPos();
+          $("file-input").click();
+        });
         $("file-input").addEventListener("change", (e) => {
           const input = e.target;
           const files = Array.from(input.files || []);
           input.value = "";
-          if (files.length) handleDownloadFiles(files, cmView ? cmView.state.selection.main.from : 0);
+          const pos = fileInsertPos;
+          fileInsertPos = null;
+          if (files.length) handleDownloadFiles(files, pos == null ? (cmView ? cmView.state.selection.main.from : 0) : pos);
         });
       }
 
@@ -3600,6 +3823,7 @@
         if (!markedLib || previewActive) return;
         endLink();
         hideFmtbar();
+        closeInsertMenu();
         const scroller = editorEl.querySelector(".cm-scroller");
         previewSavedScroll = {
           x: window.scrollX,
@@ -3848,8 +4072,12 @@
       const linkInput = $("link-url");
       const rubyInput = $("ruby-reading");
       const fenceInput = $("fence-info");
+      const foldTitleInput = $("fold-title");
       const colorPop = $("color-pop");
-      let fmtInputMode = null; // "link" | "ruby" | "fence" | null
+      const boxPop = $("box-pop");
+      const fmtMsgRow = fmtbar.querySelector("[data-msg]");
+      const fmtMsg = $("fmt-msg");
+      let fmtInputMode = null; // "link" | "ruby" | "fence" | "fold" | null
       let savedSel = null; // {a, b} 入力中に選択範囲を保持
       let inputAnchorRect = null;
 
@@ -3895,6 +4123,17 @@
         fmtbar.querySelectorAll(".fmt-row[data-row]").forEach((r) => { r.hidden = true; });
         fmtbar.querySelectorAll(".fmt-input-row").forEach((r) => { r.hidden = r.dataset.input !== mode; });
       }
+      function clearFmtMsg() {
+        if (fmtMsgRow) fmtMsgRow.hidden = true;
+        if (fmtMsg) fmtMsg.textContent = "";
+      }
+      function showFmtMsg(text) {
+        if (!fmtMsg || !fmtMsgRow) return;
+        fmtMsg.textContent = text;
+        fmtMsgRow.hidden = false;
+        const s = selOffsets();
+        if (s && !s.collapsed) showFmtbar();
+      }
       function hideColorPop() {
         colorPop.hidden = true;
         const b = fmtbar.querySelector("[data-act='color']");
@@ -3902,15 +4141,30 @@
       }
       function toggleColorPop() {
         const open = colorPop.hidden;
+        if (open) hideBoxPop();
         colorPop.hidden = !open;
         const b = fmtbar.querySelector("[data-act='color']");
+        if (b) b.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      function hideBoxPop() {
+        boxPop.hidden = true;
+        const b = fmtbar.querySelector("[data-act='box']");
+        if (b) b.setAttribute("aria-expanded", "false");
+      }
+      function toggleBoxPop() {
+        const open = boxPop.hidden;
+        if (open) hideColorPop();
+        boxPop.hidden = !open;
+        const b = fmtbar.querySelector("[data-act='box']");
         if (b) b.setAttribute("aria-expanded", open ? "true" : "false");
       }
       function startInputMode(mode) {
         fmtInputMode = mode;
         hideColorPop();
+        hideBoxPop();
+        clearFmtMsg();
         showFmtInputRow(mode);
-        const input = mode === "link" ? linkInput : mode === "ruby" ? rubyInput : fenceInput;
+        const input = mode === "link" ? linkInput : mode === "ruby" ? rubyInput : mode === "fold" ? foldTitleInput : fenceInput;
         input.value = "";
         showFmtbar(inputAnchorRect);
         input.focus();
@@ -3920,6 +4174,7 @@
         savedSel = null;
         inputAnchorRect = null;
         hideColorPop();
+        hideBoxPop();
         showFmtRows();
       }
       function endLink() { endFmtInput(); }
@@ -4164,6 +4419,333 @@
         updateFmtbar();
       }
 
+      function getInsertPos() {
+        if (!cmView) return null;
+        const state = cmView.state;
+        const main = state.selection.main;
+        if (!main.empty) {
+          const endLine = state.doc.lineAt(main.to);
+          let last = endLine.number;
+          if (main.to > main.from && main.to === endLine.from && last > 1) last--;
+          return state.doc.line(last).to;
+        }
+        return state.doc.lineAt(main.from).to;
+      }
+      function insertBlockLines(lineList, posArg) {
+        if (!cmView) return;
+        const state = cmView.state;
+        const doc = state.doc;
+        let pos = posArg;
+        if (pos == null) pos = getInsertPos();
+        if (pos == null) pos = doc.length;
+        pos = Math.max(0, Math.min(pos, doc.length));
+        const before = doc.sliceString(0, pos);
+        const after = doc.sliceString(pos);
+        const block = Array.isArray(lineList) ? lineList.join("\n") : String(lineList);
+        const prefix = before.length ? (before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n") : "";
+        const suffix = !after.length ? "\n\n" : after.startsWith("\n\n") ? "" : after.startsWith("\n") ? "\n" : "\n\n";
+        const insert = prefix + block + suffix;
+        const cursor = pos + prefix.length + block.length;
+        cmView.dispatch({
+          changes: { from: pos, to: pos, insert },
+          selection: { anchor: cursor },
+          annotations: cm.cmd.isolateHistory.of("full"),
+        });
+        saveDraft();
+        updateFmtbar();
+      }
+      function parseWrapperOpener(text) {
+        const m = String(text || "").match(/^(:{3,})([A-Za-z][A-Za-z0-9_-]*)(?:\[([^\]]*)\])?\s*$/);
+        if (!m) return null;
+        return { colons: m[1].length, name: m[2].toLowerCase(), label: m[3] };
+      }
+      function findWrapper(state, first, last) {
+        const doc = state.doc;
+        if (first < last) {
+          const op = parseWrapperOpener(doc.line(first).text);
+          const cl = doc.line(last).text.match(/^(:{3,})\s*$/);
+          if (op && cl && cl[1].length >= op.colons) {
+            return { mode: "selected", op, openLine: first, closeLine: last, contentFirst: first + 1, contentLast: last - 1 };
+          }
+        }
+        if (first > 1 && last < doc.lines) {
+          const op = parseWrapperOpener(doc.line(first - 1).text);
+          const cl = doc.line(last + 1).text.match(/^(:{3,})\s*$/);
+          if (op && cl && cl[1].length >= op.colons) {
+            return { mode: "surrounded", op, openLine: first - 1, closeLine: last + 1, contentFirst: first, contentLast: last };
+          }
+        }
+        return null;
+      }
+      function getBlockLines(state, first, last) {
+        const out = [];
+        for (let n = first; n <= last; n++) out.push(state.doc.line(n).text);
+        return out;
+      }
+      function wrappingColons(rawLines) {
+        let max = 3;
+        for (const raw of rawLines) {
+          const m = String(raw).match(/^(:{3,})/);
+          if (m) max = Math.max(max, m[1].length + 1);
+        }
+        return max;
+      }
+      function dispatchBlockLines(state, firstNum, lastNum, newLines, selectionLines) {
+        const doc = state.doc;
+        const fromLine = doc.line(firstNum);
+        const toLine = doc.line(lastNum);
+        const from = fromLine.from;
+        const to = toLine.to;
+        if (!newLines.length) {
+          let delFrom = from;
+          let delTo = to;
+          if (to < doc.length) delTo = to + 1;
+          else if (from > 0) delFrom = from - 1;
+          cmView.dispatch({
+            changes: { from: delFrom, to: delTo, insert: "" },
+            selection: { anchor: delFrom },
+            annotations: cm.cmd.isolateHistory.of("full"),
+          });
+          saveDraft();
+          updateFmtbar();
+          return;
+        }
+        const offsets = [];
+        let p = 0;
+        for (const l of newLines) { offsets.push(p); p += l.length + 1; }
+        let anchor = from;
+        let head = from;
+        if (selectionLines && selectionLines.start <= selectionLines.end) {
+          const s = Math.max(0, Math.min(selectionLines.start, newLines.length - 1));
+          const e = Math.max(s, Math.min(selectionLines.end, newLines.length - 1));
+          anchor = from + offsets[s];
+          head = from + offsets[e] + newLines[e].length;
+        }
+        const insert = newLines.join("\n");
+        cmView.dispatch({
+          changes: { from, to, insert },
+          selection: anchor === head ? { anchor } : { anchor, head },
+          annotations: cm.cmd.isolateHistory.of("full"),
+        });
+        saveDraft();
+        updateFmtbar();
+      }
+      function unwrapWrapper(state, wrapper, options) {
+        const content = getBlockLines(state, wrapper.contentFirst, wrapper.contentLast);
+        if (options && options.removeCompareSep) {
+          const idx = content.findIndex((l) => /^\s*===\s*$/.test(l));
+          if (idx >= 0) content.splice(idx, 1);
+        }
+        dispatchBlockLines(
+          state,
+          wrapper.openLine,
+          wrapper.closeLine,
+          content,
+          content.length ? { start: 0, end: content.length - 1 } : null,
+        );
+      }
+      function applyBox(name) {
+        if (!cmView) return;
+        clearFmtMsg();
+        const state = cmView.state;
+        const { first, last } = selectedLineRange(state);
+        const wrapper = findWrapper(state, first, last);
+        const boxNames = new Set(["memo", "warn", "danger"]);
+        if (wrapper && boxNames.has(wrapper.op.name)) {
+          const doc = state.doc;
+          const content = getBlockLines(state, wrapper.contentFirst, wrapper.contentLast);
+          if (wrapper.op.name === name) {
+            unwrapWrapper(state, wrapper);
+          } else {
+            const opener = ":".repeat(wrapper.op.colons) + name +
+              (wrapper.op.label !== undefined ? `[${wrapper.op.label}]` : "");
+            const newLines = [opener, ...content, ":".repeat(wrapper.op.colons)];
+            dispatchBlockLines(
+              state,
+              wrapper.openLine,
+              wrapper.closeLine,
+              newLines,
+              content.length ? { start: 1, end: 1 + content.length - 1 } : null,
+            );
+          }
+          cmView.focus();
+          return;
+        }
+        const rawLines = getBlockLines(state, first, last);
+        const colons = wrappingColons(rawLines);
+        const opener = ":".repeat(colons) + name;
+        const newLines = [opener, ...rawLines, ":".repeat(colons)];
+        dispatchBlockLines(state, first, last, newLines, { start: 1, end: newLines.length - 2 });
+        cmView.focus();
+      }
+      function applySteps() {
+        if (!cmView) return;
+        clearFmtMsg();
+        const state = cmView.state;
+        const { first, last } = selectedLineRange(state);
+        const wrapper = findWrapper(state, first, last);
+        if (wrapper && wrapper.op.name === "steps") {
+          unwrapWrapper(state, wrapper);
+          cmView.focus();
+          return;
+        }
+        const rawLines = getBlockLines(state, first, last);
+        const colons = wrappingColons(rawLines);
+        const numbered = [];
+        let idx = 0;
+        for (const raw of rawLines) {
+          if (!raw.trim()) { numbered.push(raw); continue; }
+          idx++;
+          if (/^\s*\d+\.\s+/.test(raw)) {
+            numbered.push(raw);
+          } else {
+            const um = raw.match(/^(\s*)[-*+]\s+(.*)$/);
+            if (um) numbered.push(`${um[1]}${idx}. ${um[2]}`);
+            else numbered.push(`${idx}. ${raw}`);
+          }
+        }
+        const newLines = [":".repeat(colons) + "steps", ...numbered, ":".repeat(colons)];
+        dispatchBlockLines(state, first, last, newLines, { start: 1, end: newLines.length - 2 });
+        cmView.focus();
+      }
+      function startFold() {
+        if (!cmView) return;
+        clearFmtMsg();
+        const s = selOffsets();
+        if (!s || s.collapsed) return;
+        const state = cmView.state;
+        const { first, last } = selectedLineRange(state);
+        const wrapper = findWrapper(state, first, last);
+        if (wrapper && wrapper.op.name === "fold") {
+          unwrapWrapper(state, wrapper);
+          cmView.focus();
+          return;
+        }
+        savedSel = { a: s.a, b: s.b };
+        inputAnchorRect = selectionRect();
+        startInputMode("fold");
+      }
+      function applyFold() {
+        if (!savedSel || !cmView) { endFmtInput(); updateFmtbar(); return; }
+        const heading = foldTitleInput.value.trim();
+        if (!heading) { foldTitleInput.focus(); return; }
+        const sel = savedSel;
+        endFmtInput();
+        const state = cmView.state;
+        const first = state.doc.lineAt(sel.a).number;
+        let last = state.doc.lineAt(sel.b).number;
+        if (sel.b > sel.a && sel.b === state.doc.lineAt(sel.b).from) last--;
+        if (last < first) last = first;
+        const wrapper = findWrapper(state, first, last);
+        if (wrapper && wrapper.op.name === "fold") {
+          unwrapWrapper(state, wrapper);
+          cmView.focus();
+          return;
+        }
+        const rawLines = getBlockLines(state, first, last);
+        const colons = wrappingColons(rawLines);
+        const safeHeading = heading.replace(/\]/g, "］");
+        const newLines = [":".repeat(colons) + `fold[${safeHeading}]`, ...rawLines, ":".repeat(colons)];
+        dispatchBlockLines(state, first, last, newLines, { start: 1, end: newLines.length - 2 });
+        cmView.focus();
+      }
+      function applyCompare() {
+        if (!cmView) return;
+        clearFmtMsg();
+        const state = cmView.state;
+        const { first, last } = selectedLineRange(state);
+        const wrapper = findWrapper(state, first, last);
+        if (wrapper && wrapper.op.name === "compare") {
+          unwrapWrapper(state, wrapper, { removeCompareSep: true });
+          cmView.focus();
+          return;
+        }
+        const rawLines = getBlockLines(state, first, last);
+        const content = rawLines.slice();
+        if (!content.some((l) => /^\s*===\s*$/.test(l))) {
+          const n = content.length;
+          const mid = (n - 1) / 2;
+          let chosen = -1;
+          let bestDist = Infinity;
+          for (let k = 0; k < n; k++) {
+            if (!content[k].trim()) {
+              const d = Math.abs(k - mid);
+              if (d < bestDist) { bestDist = d; chosen = k; }
+            }
+          }
+          if (chosen >= 0) content[chosen] = "===";
+          else content.splice(Math.floor(n / 2), 0, "===");
+        }
+        const colons = wrappingColons(rawLines);
+        const newLines = [":".repeat(colons) + "compare", ...content, ":".repeat(colons)];
+        dispatchBlockLines(state, first, last, newLines, { start: 1, end: newLines.length - 2 });
+        cmView.focus();
+      }
+      function applyRow() {
+        if (!cmView) return;
+        clearFmtMsg();
+        const state = cmView.state;
+        const { first, last } = selectedLineRange(state);
+        const wrapper = findWrapper(state, first, last);
+        if (wrapper && wrapper.op.name === "row") {
+          unwrapWrapper(state, wrapper);
+          cmView.focus();
+          return;
+        }
+        const rawLines = getBlockLines(state, first, last);
+        const imageCount = rawLines.filter((l) => /^\s*!\[[^\]]*\]\([^)\s]+\)\s*$/.test(l)).length;
+        if (imageCount < 2) {
+          showFmtMsg("画像の行を 2 つ以上選んでください");
+          return;
+        }
+        const colons = wrappingColons(rawLines);
+        const newLines = [":".repeat(colons) + "row", ...rawLines, ":".repeat(colons)];
+        dispatchBlockLines(state, first, last, newLines, { start: 1, end: newLines.length - 2 });
+        cmView.focus();
+      }
+      function applyCite() {
+        if (!cmView) return;
+        clearFmtMsg();
+        const state = cmView.state;
+        const { first, last } = selectedLineRange(state);
+        const doc = state.doc;
+        const lines = [];
+        for (let n = first; n <= last; n++) {
+          const raw = doc.line(n).text;
+          lines.push(/^\s*>/.test(raw) ? raw : `> ${raw}`);
+        }
+        lines.push("> — ");
+        const fromLine = doc.line(first);
+        const toLine = doc.line(last);
+        const insert = lines.join("\n");
+        const end = fromLine.from + insert.length;
+        cmView.dispatch({
+          changes: { from: fromLine.from, to: toLine.to, insert },
+          selection: { anchor: end },
+          annotations: cm.cmd.isolateHistory.of("full"),
+        });
+        saveDraft();
+        cmView.focus();
+        hideFmtbar();
+      }
+      function applyChecklist() {
+        if (!cmView) return;
+        clearFmtMsg();
+        const state = cmView.state;
+        const { first, last } = selectedLineRange(state);
+        const rawLines = getBlockLines(state, first, last);
+        const newLines = rawLines.map((raw) => {
+          if (!raw.trim()) return raw;
+          const cb = raw.match(/^(\s*)-\s+\[[ xX]\]\s*(.*)$/);
+          if (cb) return cb[1] + cb[2];
+          const um = raw.match(/^(\s*)-\s+(.*)$/);
+          if (um) return `${um[1]}- [ ] ${um[2]}`;
+          return `- [ ] ${raw}`;
+        });
+        dispatchBlockLines(state, first, last, newLines, { start: 0, end: newLines.length - 1 });
+        cmView.focus();
+      }
+
       function showFmtbar(rectArg) {
         if (previewActive || !cmView) return;
         const rect = rectArg || selectionRect();
@@ -4177,7 +4759,7 @@
         fmtbar.style.left = left + "px";
         fmtbar.style.top = top + "px";
       }
-      function hideFmtbar() { fmtbar.classList.remove("show"); }
+      function hideFmtbar() { fmtbar.classList.remove("show"); clearFmtMsg(); }
       function updateFmtbar() {
         if (fmtInputMode) return;
         if (previewActive || !cmView) { hideFmtbar(); return; }
@@ -4188,6 +4770,7 @@
       document.addEventListener("selectionchange", () => { if (!previewActive && !fmtInputMode) updateFmtbar(); });
       document.addEventListener("click", (e) => {
         if (!colorPop.hidden && !fmtbar.contains(e.target)) hideColorPop();
+        if (!boxPop.hidden && !fmtbar.contains(e.target)) hideBoxPop();
       });
       fmtbar.addEventListener("mousedown", (e) => { e.preventDefault(); e.stopPropagation(); });
       fmtbar.querySelectorAll("button[data-act]").forEach((b) => {
@@ -4206,8 +4789,17 @@
           else if (act === "keys") applyDeco("keys");
           else if (act === "fence") startFence();
           else if (act === "fence-ok") applyFence();
+          else if (act === "box") toggleBoxPop();
+          else if (act === "steps") applySteps();
+          else if (act === "fold") startFold();
+          else if (act === "fold-ok") applyFold();
+          else if (act === "compare") applyCompare();
+          else if (act === "row") applyRow();
+          else if (act === "cite") applyCite();
+          else if (act === "checklist") applyChecklist();
           else if (act === "h2" || act === "h3" || act === "quote" || act === "list") { setLinePrefix(act); updateFmtbar(); }
           if (act !== "color") hideColorPop();
+          if (act !== "box") hideBoxPop();
         });
       });
       fmtbar.querySelectorAll("[data-color]").forEach((b) => {
@@ -4215,6 +4807,13 @@
           const color = b.dataset.color;
           hideColorPop();
           applyDeco("color", color);
+        });
+      });
+      fmtbar.querySelectorAll("[data-box]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const kind = b.dataset.box;
+          hideBoxPop();
+          applyBox(kind);
         });
       });
       function bindFmtInput(input, onEnter) {
@@ -4231,6 +4830,146 @@
       bindFmtInput(linkInput, applyLink);
       bindFmtInput(rubyInput, applyRuby);
       bindFmtInput(fenceInput, applyFence);
+      bindFmtInput(foldTitleInput, applyFold);
+
+      /* ================= 「＋入れる」メニュー ================= */
+      const insertBtn = $("insert-btn");
+      const insertMenu = $("insert-menu");
+      const insertList = $("insert-list");
+      const insertBack = insertMenu.querySelector(".insert-back");
+      function setInsertMsg(id, text) {
+        const el = $(id);
+        if (el) el.textContent = text || "";
+      }
+      function clearInsertMsgs() {
+        ["insert-video-msg", "insert-download-msg", "insert-card-msg", "insert-row-msg"].forEach((id) => setInsertMsg(id, ""));
+      }
+      function showInsertList() {
+        insertList.hidden = false;
+        insertMenu.querySelectorAll(".insert-panel").forEach((p) => { p.hidden = true; });
+        insertBack.hidden = true;
+        clearInsertMsgs();
+      }
+      function showInsertPanel(name) {
+        insertList.hidden = true;
+        insertMenu.querySelectorAll(".insert-panel").forEach((p) => { p.hidden = p.dataset.panel !== name; });
+        insertBack.hidden = false;
+        clearInsertMsgs();
+        const panel = insertMenu.querySelector(`.insert-panel[data-panel="${name}"]`);
+        const focusEl = panel && panel.querySelector("input, select, button");
+        if (focusEl) focusEl.focus();
+      }
+      function openInsertMenu() {
+        insertMenu.hidden = false;
+        insertBtn.setAttribute("aria-expanded", "true");
+        showInsertList();
+      }
+      function closeInsertMenu() {
+        if (insertMenu.hidden) return;
+        insertMenu.hidden = true;
+        insertBtn.setAttribute("aria-expanded", "false");
+        showInsertList();
+      }
+      function toggleInsertMenu() {
+        if (insertMenu.hidden) openInsertMenu();
+        else closeInsertMenu();
+      }
+      insertBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleInsertMenu();
+      });
+      insertMenu.addEventListener("click", (e) => { e.stopPropagation(); });
+      document.addEventListener("click", (e) => {
+        if (!insertMenu.hidden && !insertMenu.contains(e.target) && e.target !== insertBtn && !insertBtn.contains(e.target)) {
+          closeInsertMenu();
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !insertMenu.hidden) {
+          e.preventDefault();
+          closeInsertMenu();
+          insertBtn.focus();
+        }
+      });
+      insertMenu.querySelectorAll("[data-insert]").forEach((b) => {
+        b.addEventListener("click", () => showInsertPanel(b.dataset.insert));
+      });
+      insertBack.addEventListener("click", showInsertList);
+      function submitInsertVideo() {
+        const url = $("insert-video-url").value.trim();
+        if (!parseVideoUrl(url)) {
+          setInsertMsg("insert-video-msg", "ニコニコ動画か YouTube の URL を入れてください");
+          $("insert-video-url").focus();
+          return;
+        }
+        closeInsertMenu();
+        insertBlockLines([url]);
+        if (cmView) cmView.focus();
+      }
+      function submitInsertDownloadUrl() {
+        const name = $("insert-download-name").value.trim();
+        const url = $("insert-download-url").value.trim();
+        if (!name || !url) {
+          setInsertMsg("insert-download-msg", "表示名と URL を入力してください");
+          return;
+        }
+        closeInsertMenu();
+        const safeName = name.replace(/\]/g, "］");
+        insertBlockLines([`::download[${safeName}](${url})`]);
+        if (cmView) cmView.focus();
+      }
+      function submitInsertCard() {
+        const title = $("insert-card-title").value.trim();
+        const url = $("insert-card-url").value.trim();
+        if (!title || !url) {
+          setInsertMsg("insert-card-msg", "タイトルと URL を入力してください");
+          return;
+        }
+        closeInsertMenu();
+        const safeTitle = title.replace(/\]/g, "］");
+        insertBlockLines([`::card[${safeTitle}](${url})`]);
+        if (cmView) cmView.focus();
+      }
+      function submitInsertTable() {
+        const cols = Math.max(2, Math.min(6, Number($("insert-table-cols").value) || 3));
+        const rows = Math.max(2, Math.min(6, Number($("insert-table-rows").value) || 3));
+        closeInsertMenu();
+        const headers = Array.from({ length: cols }, (_, i) => `見出し${i + 1}`);
+        const sep = Array.from({ length: cols }, () => "---");
+        const lines = [
+          `| ${headers.join(" | ")} |`,
+          `| ${sep.join(" | ")} |`,
+        ];
+        for (let r = 0; r < rows; r++) {
+          lines.push(`| ${Array.from({ length: cols }, () => " ").join(" | ")} |`);
+        }
+        insertBlockLines(lines);
+        if (cmView) cmView.focus();
+      }
+      insertMenu.querySelector('[data-insert-act="video"]').addEventListener("click", submitInsertVideo);
+      $("insert-video-url").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); submitInsertVideo(); }
+      });
+      insertMenu.querySelector('[data-insert-act="download-file"]').addEventListener("click", () => {
+        fileInsertPos = getInsertPos();
+        closeInsertMenu();
+        $("file-input").click();
+      });
+      insertMenu.querySelector('[data-insert-act="download-url"]').addEventListener("click", submitInsertDownloadUrl);
+      $("insert-download-url").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); submitInsertDownloadUrl(); }
+      });
+      insertMenu.querySelector('[data-insert-act="card"]').addEventListener("click", submitInsertCard);
+      $("insert-card-url").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); submitInsertCard(); }
+      });
+      insertMenu.querySelector('[data-insert-act="table"]').addEventListener("click", submitInsertTable);
+      insertMenu.querySelector('[data-insert-act="row-files"]').addEventListener("click", () => {
+        rowInsertPos = getInsertPos();
+        imageUploadMode = "row";
+        closeInsertMenu();
+        $("image-input").click();
+      });
 
       // --- drafts (multiple, autosave) ---
       let drafts = [];
