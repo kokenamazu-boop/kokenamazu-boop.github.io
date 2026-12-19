@@ -1,0 +1,507 @@
+{
+  "f1.undo_redo": {
+    "ok": true,
+    "detail": {
+      "typed": "一行目\n追記二行目\n三行目",
+      "headTyped": 6,
+      "undos": [
+        {
+          "text": "一行目\n二行目\n三行目",
+          "head": 4
+        },
+        {
+          "text": "一行目\n二行目\n",
+          "head": 8
+        },
+        {
+          "text": "一行目\n二行目",
+          "head": 7
+        },
+        {
+          "text": "一行目\n",
+          "head": 4
+        },
+        {
+          "text": "一行目",
+          "head": 3
+        },
+        {
+          "text": "",
+          "head": 0
+        }
+      ],
+      "redoSeq": [
+        "一行目",
+        "一行目\n",
+        "一行目\n二行目",
+        "一行目\n二行目\n",
+        "一行目\n二行目\n三行目",
+        "一行目\n追記二行目\n三行目"
+      ]
+    }
+  },
+  "f1.title_undo": {
+    "ok": true,
+    "detail": {
+      "titleAfter": "タイト",
+      "bodyAfterTitleUndo": "本文はそのまま"
+    }
+  },
+  "f1.copy_cut_delete": {
+    "ok": true,
+    "detail": {
+      "selected3": "AAA\nBBB\nCCC",
+      "pasted": "AAA\nBBB\nCCC\nAAA\nBBB\nCCC",
+      "pasteUndo": "AAA\nBBB\nCCC\n",
+      "cut": "\nBBB\nCCC\n",
+      "cutUndo": "AAA\nBBB\nCCC\n",
+      "del": "\nBBB\nCCC\n",
+      "delUndo": "AAA\nBBB\nCCC\n"
+    }
+  },
+  "f1.selection_keys": {
+    "ok": true,
+    "detail": {
+      "selAcross": "abc def\nghi jkl",
+      "homeHead": 0,
+      "endHead": 7,
+      "ctrlRightHead": 3,
+      "ctrlLeftHead": 0
+    }
+  },
+  "f1.arrow_lines": {
+    "ok": true,
+    "detail": {
+      "downLines": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "upLines": [
+        10,
+        9,
+        8,
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ]
+    }
+  },
+  "f1.enter_tab": {
+    "ok": true,
+    "detail": {
+      "list2": "- item1\n- item2",
+      "listEmpty": "- item1\n- item2\n- ",
+      "listEnded": "- item1\n- item2\n",
+      "quote2": "> q1\n> q2",
+      "tabbed": "  hello",
+      "tabHead": 2,
+      "untabbed": "hello"
+    }
+  },
+  "f1.multiline_fmtbar": {
+    "ok": true,
+    "detail": {
+      "quote": {
+        "visible": 1,
+        "applied": "> one\n> two",
+        "undone": "one\ntwo"
+      },
+      "list": {
+        "visible": 1,
+        "applied": "- one\n- two",
+        "undone": "one\ntwo"
+      },
+      "h2": {
+        "visible": 1,
+        "applied": "## one\n## two",
+        "undone": "one\ntwo"
+      }
+    }
+  },
+  "f1.shortcuts": {
+    "ok": true,
+    "detail": {
+      "ctrlB": "**bold**",
+      "ctrlShiftX": "~~bold~~",
+      "linkVisible": true,
+      "ctrlK": "[abc](https://example.com)",
+      "bracketVisible": true,
+      "bracketLink": "[abc](https://x.test)",
+      "wraps": {
+        "*": "**abc**",
+        "~": "~~abc~~",
+        "`": "`abc`"
+      }
+    }
+  },
+  "f1.image_decoration": {
+    "ok": true,
+    "detail": {
+      "imgInactive": 1,
+      "imgActive": 0
+    }
+  },
+  "f1.performance_3000_lines": {
+    "ok": true,
+    "detail": {
+      "lines": 3000,
+      "pasteMs": 4.100000001490116,
+      "maxTypeMs": 2.5,
+      "avgTypeMs": 1.6
+    }
+  },
+  "f1.paste": {
+    "ok": true,
+    "detail": {
+      "pasteMulti": "line1\nline2\nline3",
+      "pasteUrl": "[hello](https://example.org/a)"
+    }
+  },
+  "f1.history_clear": {
+    "ok": true,
+    "detail": {
+      "afterClearUndo": "X",
+      "afterClearUndo2": "X"
+    }
+  },
+  "f1.no_console_errors": {
+    "ok": true,
+    "detail": []
+  },
+  "f1.cdn_fallback": {
+    "ok": true,
+    "detail": {
+      "mode": "fallback",
+      "taCount": 1,
+      "warning": "本文エディタ（CodeMirror）を読み込めませんでした。本文欄だけ通常の入力欄で表示しています。",
+      "val": "フォールバック本文"
+    }
+  },
+  "f1.buildFile_same_as_before": {
+    "ok": true,
+    "detail": {
+      "2026-12-08-test-page.md": {
+        "oldOut": "---\ntitle: \"テストページ（表示確認用）\"\ndate: 2026-12-08\ndescription: \"記事ページの表示確認用のテストページです。\"\ntags: [\"後記\"]\n---\nこれは表示確認用のテストページです。記事ページの文字の大きさや余白、見出しの見え方を確認するために置いています。お知らせではありません。\n\n本文はこんなふうに続きます。文章が長くなった時に、行の間隔や幅がどう見えるかの確認用です。サイトの見た目を調整する時に、このページを開いて比べます。\n\n## 見出しのテスト\n\n見出しの下の文章です。箇条書きも置いておきます。\n\n- 項目ひとつめ\n- 項目ふたつめ\n- 項目みっつめ\n\n最後の段落です。確認が終わったら、このページは消して大丈夫です。\n",
+        "newOut": "---\ntitle: \"テストページ（表示確認用）\"\ndate: 2026-12-08\ndescription: \"記事ページの表示確認用のテストページです。\"\ntags: [\"後記\"]\n---\nこれは表示確認用のテストページです。記事ページの文字の大きさや余白、見出しの見え方を確認するために置いています。お知らせではありません。\n\n本文はこんなふうに続きます。文章が長くなった時に、行の間隔や幅がどう見えるかの確認用です。サイトの見た目を調整する時に、このページを開いて比べます。\n\n## 見出しのテスト\n\n見出しの下の文章です。箇条書きも置いておきます。\n\n- 項目ひとつめ\n- 項目ふたつめ\n- 項目みっつめ\n\n最後の段落です。確認が終わったら、このページは消して大丈夫です。\n",
+        "same": true
+      },
+      "2026-12-08-おしり.md": {
+        "oldOut": "---\ntitle: \"おしり\"\ndate: 2026-12-08\ntags: [\"プラグイン\"]\n---\nけつ\n",
+        "newOut": "---\ntitle: \"おしり\"\ndate: 2026-12-08\ntags: [\"プラグイン\"]\n---\nけつ\n",
+        "same": true
+      }
+    }
+  },
+  "f2.load_from_api": {
+    "ok": true,
+    "detail": [
+      "音声",
+      "映像",
+      "ソフト紹介",
+      "ブラウザ拡張",
+      "VST",
+      "作り方"
+    ]
+  },
+  "f2.add_put": {
+    "ok": true,
+    "detail": {
+      "message": "タグを更新",
+      "sha": "sha1",
+      "decoded": {
+        "tags": [
+          "音声",
+          "映像",
+          "ソフト紹介",
+          "ブラウザ拡張",
+          "VST",
+          "作り方",
+          "新タグ"
+        ]
+      }
+    }
+  },
+  "f2.add_validation": {
+    "ok": true,
+    "detail": {
+      "emptyMsg": "タグ名を入力してください。",
+      "longMsg": "タグ名は30文字までです。",
+      "dupMsg": "同じ名前のタグがあります。",
+      "puts": 1
+    }
+  },
+  "f2.rename_put": {
+    "ok": true,
+    "detail": {
+      "renamePromptCount": 1,
+      "renameDialogText": "タグ名を「映像」から「映」に変えます。\n一覧だけを変え、すでにある記事のタグは変えません。よろしいですか？",
+      "message": "タグを更新",
+      "sha": "sha2",
+      "decoded": {
+        "tags": [
+          "音声",
+          "映",
+          "ソフト紹介",
+          "ブラウザ拡張",
+          "VST",
+          "作り方",
+          "新タグ"
+        ]
+      }
+    }
+  },
+  "f2.delete_count_put": {
+    "ok": true,
+    "detail": {
+      "delDialogText": "そのタグが付いている記事が2件あります。記事からは外れません(記事を開き直すと選べなくなります)。削除しますか？",
+      "message": "タグを更新",
+      "sha": "sha3",
+      "decoded": {
+        "tags": [
+          "映",
+          "ソフト紹介",
+          "ブラウザ拡張",
+          "VST",
+          "作り方",
+          "新タグ"
+        ]
+      }
+    }
+  },
+  "f2.delete_dialog_screenshot_text": {
+    "ok": true,
+    "detail": "そのタグが付いている記事が2件あります。記事からは外れません(記事を開き直すと選べなくなります)。削除しますか？"
+  },
+  "f2.delete_count_unknown": {
+    "ok": true,
+    "detail": "そのタグが付いている記事の件数は確認できませんでした。記事からは外れません(記事を開き直すと選べなくなります)。削除しますか？"
+  },
+  "f2.failure_revert": {
+    "ok": true,
+    "detail": {
+      "failChips": [
+        "映",
+        "ソフト紹介",
+        "ブラウザ拡張",
+        "VST",
+        "作り方",
+        "新タグ",
+        "音声",
+        "映像"
+      ],
+      "failStatus": "タグを保存できませんでした（HTTP 500）。元に戻しました。"
+    }
+  },
+  "f2.old_tags_kept": {
+    "ok": true,
+    "detail": {
+      "oldChips": [
+        {
+          "t": "映",
+          "on": false
+        },
+        {
+          "t": "ソフト紹介",
+          "on": false
+        },
+        {
+          "t": "ブラウザ拡張",
+          "on": false
+        },
+        {
+          "t": "VST",
+          "on": false
+        },
+        {
+          "t": "作り方",
+          "on": false
+        },
+        {
+          "t": "新タグ",
+          "on": false
+        },
+        {
+          "t": "音声",
+          "on": true
+        },
+        {
+          "t": "音MAD",
+          "on": true
+        }
+      ],
+      "oldBuild": "---\ntitle: \"A\"\ndate: 2026-12-08\ntags: [\"音声\", \"音MAD\"]\n---\nA\n"
+    }
+  },
+  "f2.no_console_errors": {
+    "ok": true,
+    "detail": []
+  },
+  "f2.site_tags_and_no_token": {
+    "ok": true,
+    "detail": {
+      "chips": [
+        "音声",
+        "映像",
+        "ソフト紹介",
+        "ブラウザ拡張",
+        "VST",
+        "作り方"
+      ],
+      "editMsg": "タグを編集するには、先に接続設定をしてください。",
+      "addMsg": "タグを追加するには、先に接続設定をしてください。",
+      "opCount": 0
+    }
+  },
+  "f2.tags_site_fallback": {
+    "ok": true,
+    "detail": [
+      "音声",
+      "映像",
+      "ソフト紹介",
+      "ブラウザ拡張",
+      "VST",
+      "作り方"
+    ]
+  },
+  "f2.api_fail_uses_site_fallback": {
+    "ok": true,
+    "detail": [
+      "音声",
+      "映像",
+      "ソフト紹介",
+      "ブラウザ拡張",
+      "VST",
+      "作り方"
+    ]
+  },
+  "f3.no_overflow_errors_old_classes": {
+    "ok": true,
+    "detail": {
+      "1440 /": {
+        "overflow": 0,
+        "oldClasses": 0,
+        "errors": 0
+      },
+      "1440 /posts/": {
+        "overflow": 0,
+        "oldClasses": 0,
+        "errors": 0
+      },
+      "1440 /tech/": {
+        "overflow": 0,
+        "oldClasses": 0,
+        "errors": 0
+      },
+      "1440 /posts/2026-12-08-test-page/": {
+        "overflow": 0,
+        "oldClasses": 0,
+        "errors": 0
+      },
+      "390 /": {
+        "overflow": 0,
+        "oldClasses": 0,
+        "errors": 0
+      },
+      "390 /posts/": {
+        "overflow": 0,
+        "oldClasses": 0,
+        "errors": 0
+      },
+      "390 /tech/": {
+        "overflow": 0,
+        "oldClasses": 0,
+        "errors": 0
+      },
+      "390 /posts/2026-12-08-test-page/": {
+        "overflow": 0,
+        "oldClasses": 0,
+        "errors": 0
+      }
+    }
+  },
+  "f3.site_content_colors": {
+    "ok": true,
+    "detail": {
+      "top": {
+        "latest": [
+          "aaaaa",
+          "aa",
+          "aaaaaaaaaa"
+        ],
+        "latestCount": 3,
+        "videoColPostLinks": 0,
+        "videoColNicoLinks": 3,
+        "techColPostLinks": 3,
+        "techColTitles": [
+          "aaaaa",
+          "aa",
+          "aaaaaaaaaa"
+        ],
+        "zThumbBg": "rgb(208, 224, 238)",
+        "zTagBg": null,
+        "techThumbBg": "rgb(208, 224, 238)"
+      },
+      "tech": {
+        "count": 8,
+        "titles": [
+          "aaaaa",
+          "aa",
+          "aaaaaaaaaa",
+          "テストページ（表示確認用）",
+          "おしり2",
+          "おしり1",
+          "おしり",
+          "おしり3"
+        ],
+        "labels": [
+          [],
+          [],
+          [],
+          [
+            "後記"
+          ]
+        ],
+        "thumbBg": "rgb(208, 224, 238)"
+      },
+      "posts": {
+        "count": 8,
+        "labels": [
+          [],
+          [],
+          [],
+          [
+            "後記"
+          ]
+        ],
+        "thumbBg": "rgb(208, 224, 238)",
+        "hoverBgRule": false
+      },
+      "article": {
+        "chips": [
+          "後記"
+        ],
+        "chipBg": "rgb(227, 238, 248)",
+        "eyecatchBg": "rgb(208, 224, 238)",
+        "relatedThumbBg": "rgb(208, 224, 238)"
+      }
+    }
+  },
+  "f3.hero_post_color": {
+    "ok": true,
+    "detail": {
+      "heroPostBg": "rgb(208, 224, 238)"
+    }
+  }
+}
