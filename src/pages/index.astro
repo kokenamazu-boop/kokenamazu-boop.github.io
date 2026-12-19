@@ -5,6 +5,7 @@ import ZSection from '../components/ZSection.astro';
 import { getNicoVideos, nicoUrl, type NicoVideo } from '../lib/nico';
 import { getSbPages, sbUrl } from '../lib/scrapbox';
 import { tagLabels } from '../lib/postTags';
+import { postThumb, MIMI_THUMB } from '../lib/postThumb';
 
 const posts = (await getCollection('posts')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
@@ -63,6 +64,7 @@ const madPillar: PillarItem[] = nicoVideos
   .sort((a, b) => b.date.getTime() - a.date.getTime())
   .slice(0, 12);
 const plugPosts = posts.slice(0, 6);
+const plugThumbs = plugPosts.map((post) => postThumb(post));
 
 // 浮かぶみみっち（絵）: PC は 1440px 座標、スマホは 390px 座標
 const floatsPostsPc = [
@@ -105,22 +107,30 @@ const floatsSp = (right: string, left: string) => [
               <button class="arrow" id="hero-prev" aria-label="前の記事へ">‹</button>
             )}
             <div class="cards" id="hero-cards">
-              {heroItems.map((item) =>
-                item.kind === 'post' ? (
-                  <article class="fcard">
-                    <a class="fthumb" href={`/posts/${item.post.id}/`}>
-                      {tagLabels(item.post.data.tags).length > 0 && (
-                        <span class="fbadges">
-                          {tagLabels(item.post.data.tags).map((label) => (
-                            <span class="fbadge">{label.text}</span>
-                          ))}
-                        </span>
-                      )}
-                      <span>{item.post.data.title}</span>
-                    </a>
-                    <a class="bar" href={`/posts/${item.post.id}/`}>{item.post.data.title}</a>
-                  </article>
-                ) : (
+              {heroItems.map((item) => {
+                if (item.kind === 'post') {
+                  const thumb = postThumb(item.post);
+                  return (
+                    <article class="fcard">
+                      <a class="fthumb has-thumb" href={`/posts/${item.post.id}/`}>
+                        {tagLabels(item.post.data.tags).length > 0 && (
+                          <span class="fbadges">
+                            {tagLabels(item.post.data.tags).map((label) => (
+                              <span class="fbadge">{label.text}</span>
+                            ))}
+                          </span>
+                        )}
+                        {thumb ? (
+                          <img class="post-thumb" src={thumb} alt="" onerror="this.style.display='none'" />
+                        ) : (
+                          <img class="mimi-thumb" src={MIMI_THUMB} alt="" />
+                        )}
+                      </a>
+                      <a class="bar" href={`/posts/${item.post.id}/`}>{item.post.data.title}</a>
+                    </article>
+                  );
+                }
+                return (
                   <article class="fcard">
                     <a class="fthumb video" href={nicoUrl(item.video.id)} target="_blank" rel="noopener">
                       <span class="fbadges"><span class="fbadge video">動画</span></span>
@@ -128,8 +138,8 @@ const floatsSp = (right: string, left: string) => [
                     </a>
                     <a class="bar" href={nicoUrl(item.video.id)} target="_blank" rel="noopener">{item.video.title}</a>
                   </article>
-                ),
-              )}
+                );
+              })}
             </div>
             {heroItems.length > 3 && (
               <button class="arrow" id="hero-next" aria-label="次の記事へ">›</button>
@@ -184,40 +194,43 @@ const floatsSp = (right: string, left: string) => [
       {latestPosts.length > 0 && (
         <div class="z-posts">
           <div class="z-cards">
-            {latestPosts.map((post, i) => (
-              <article class:list={['z-card', i === 0 && 'z-card-main']}>
-                <a
-                  class:list={[
-                    'z-thumb',
-                    post.data.image && 'has-img',
-                  ]}
-                  href={`/posts/${post.id}/`}
-                >
-                  {tagLabels(post.data.tags).length > 0 && (
-                    <span class="z-tags">
-                      {tagLabels(post.data.tags).map((label) => (
-                        <span class="z-tag">{label.text}</span>
-                      ))}
-                    </span>
-                  )}
-                  {post.data.image ? (
-                    <img src={post.data.image} alt="" />
-                  ) : (
-                    <span class="z-tt">{post.data.title}</span>
-                  )}
-                </a>
-                <div class="z-card-text">
-                  <h3 class="z-card-title">
-                    <span class="z-card-title-text">
-                      <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-                    </span>
-                    {isNew(post.data.date) && <span class="new-badge">NEW</span>}
-                  </h3>
-                  {post.data.description && <p class="z-lead">{post.data.description}</p>}
-                  <p class="z-date">{formatDate(post.data.date)}</p>
-                </div>
-              </article>
-            ))}
+            {latestPosts.map((post, i) => {
+              const thumb = postThumb(post);
+              return (
+                <article class:list={['z-card', i === 0 && 'z-card-main']}>
+                  <a
+                    class:list={[
+                      'z-thumb',
+                      thumb && 'has-img',
+                    ]}
+                    href={`/posts/${post.id}/`}
+                  >
+                    {tagLabels(post.data.tags).length > 0 && (
+                      <span class="z-tags">
+                        {tagLabels(post.data.tags).map((label) => (
+                          <span class="z-tag">{label.text}</span>
+                        ))}
+                      </span>
+                    )}
+                    {thumb ? (
+                      <img src={thumb} alt="" onerror="this.style.display='none'" />
+                    ) : (
+                      <img class="mimi-thumb" src={MIMI_THUMB} alt="" />
+                    )}
+                  </a>
+                  <div class="z-card-text">
+                    <h3 class="z-card-title">
+                      <span class="z-card-title-text">
+                        <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                      </span>
+                      {isNew(post.data.date) && <span class="new-badge">NEW</span>}
+                    </h3>
+                    {post.data.description && <p class="z-lead">{post.data.description}</p>}
+                    <p class="z-date">{formatDate(post.data.date)}</p>
+                  </div>
+                </article>
+              );
+            })}
           </div>
           <a class="z-more" href="/posts/">もっと見る ›</a>
         </div>
@@ -370,9 +383,15 @@ const floatsSp = (right: string, left: string) => [
           {plugPosts.length > 0 && (
             <>
               <a class="z-feature" href={`/posts/${plugPosts[0].id}/`}>
-                <span class="z-fthumb typo">
-                  <span>{plugPosts[0].data.title}</span>
-                </span>
+                {plugThumbs[0] ? (
+                  <span class="z-fthumb has-img">
+                    <img src={plugThumbs[0]} alt="" onerror="this.style.display='none'" />
+                  </span>
+                ) : (
+                  <span class="z-fthumb mimi">
+                    <img src={MIMI_THUMB} alt="" />
+                  </span>
+                )}
                 <span class="z-metaline">
                   <span class="z-date">{formatDate(plugPosts[0].data.date)}</span>
                 </span>
@@ -381,11 +400,17 @@ const floatsSp = (right: string, left: string) => [
                   {isNew(plugPosts[0].data.date) && <span class="new-badge">NEW</span>}
                 </span>
               </a>
-              {plugPosts.slice(1, 3).map((post) => (
+              {plugPosts.slice(1, 3).map((post, i) => (
                 <a class="z-row" href={`/posts/${post.id}/`}>
-                  <span class="z-row-thumb typo">
-                    <span>{post.data.title}</span>
-                  </span>
+                  {plugThumbs[i + 1] ? (
+                    <span class="z-row-thumb has-img">
+                      <img src={plugThumbs[i + 1]} alt="" onerror="this.style.display='none'" />
+                    </span>
+                  ) : (
+                    <span class="z-row-thumb mimi">
+                      <img src={MIMI_THUMB} alt="" />
+                    </span>
+                  )}
                   <span class="z-row-title">
                     {post.data.title}
                     {isNew(post.data.date) && <span class="new-badge">NEW</span>}
@@ -1021,6 +1046,24 @@ const floatsSp = (right: string, left: string) => [
       display: block;
       transform: scale(1.05);
     }
+    .fthumb.has-thumb {
+      padding: 0;
+      background: var(--pale);
+      overflow: hidden;
+    }
+    .fthumb.has-thumb img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      box-sizing: border-box;
+    }
+    .fthumb.has-thumb img.post-thumb {
+      object-fit: cover;
+    }
+    .fthumb.has-thumb img.mimi-thumb {
+      object-fit: contain;
+      padding: 12px;
+    }
     .fbadges {
       position: absolute;
       top: 8px;
@@ -1160,18 +1203,25 @@ const floatsSp = (right: string, left: string) => [
       text-decoration: none;
       font-weight: 800;
       color: var(--ink);
-      background: var(--line);
+      background: var(--pale);
       text-align: center;
     }
     .z-thumb.has-img {
       padding: 0;
-      background: var(--line);
+      background: var(--pale);
     }
-    .z-thumb.has-img img {
+    .z-thumb img {
       display: block;
       width: 100%;
       height: 100%;
+      box-sizing: border-box;
+    }
+    .z-thumb.has-img img {
       object-fit: cover;
+    }
+    .z-thumb .mimi-thumb {
+      object-fit: contain;
+      padding: 8px;
     }
     .z-tags {
       position: absolute;
@@ -1472,6 +1522,21 @@ const floatsSp = (right: string, left: string) => [
     .z-feature:hover .z-fthumb img {
       transform: scale(1.1);
     }
+    .z-fthumb.has-img {
+      background: var(--pale);
+    }
+    .z-fthumb.mimi {
+      background: var(--pale);
+      padding: 8px;
+    }
+    .z-fthumb.mimi img {
+      object-fit: contain;
+      transform: none;
+      box-sizing: border-box;
+    }
+    .z-feature:hover .z-fthumb.mimi img {
+      transform: none;
+    }
     .z-fthumb.typo {
       display: flex;
       align-items: center;
@@ -1540,9 +1605,23 @@ const floatsSp = (right: string, left: string) => [
       object-fit: cover;
       display: block;
       transition: transform 0.25s;
+      box-sizing: border-box;
     }
     .z-row:hover .z-row-thumb img {
       transform: scale(1.08);
+    }
+    .z-row-thumb.has-img {
+      background: var(--pale);
+    }
+    .z-row-thumb.mimi {
+      background: var(--pale);
+      padding: 4px;
+    }
+    .z-row-thumb.mimi img {
+      object-fit: contain;
+    }
+    .z-row:hover .z-row-thumb.mimi img {
+      transform: none;
     }
     .z-row-thumb.typo {
       display: flex;

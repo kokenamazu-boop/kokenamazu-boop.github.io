@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { tagLabels } from '../lib/postTags';
+import { postThumb, MIMI_THUMB } from '../lib/postThumb';
 
 const posts = (await getCollection('posts'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
@@ -25,25 +26,32 @@ const isNew = (d: Date) => d.getTime() > Date.now() - 7 * 24 * 3600 * 1000;
       {
         posts.length > 0 ? (
           <div class="grid">
-            {posts.map((post) => (
-              <article class="card">
-                <a class="thumb" href={`/posts/${post.id}/`}>
-                  {tagLabels(post.data.tags).length > 0 && (
-                    <span class="tags">
-                      {tagLabels(post.data.tags).map((label) => (
-                        <span class="tag">{label.text}</span>
-                      ))}
-                    </span>
-                  )}
-                  <span class="thumb-title">{post.data.title}</span>
-                </a>
-                <h3>
-                  <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-                  {isNew(post.data.date) && <span class="new-badge">NEW</span>}
-                </h3>
-                <p class="date">{formatDate(post.data.date)}</p>
-              </article>
-            ))}
+            {posts.map((post) => {
+              const thumb = postThumb(post);
+              return (
+                <article class="card">
+                  <a class="thumb" href={`/posts/${post.id}/`}>
+                    {tagLabels(post.data.tags).length > 0 && (
+                      <span class="tags">
+                        {tagLabels(post.data.tags).map((label) => (
+                          <span class="tag">{label.text}</span>
+                        ))}
+                      </span>
+                    )}
+                    {thumb ? (
+                      <img class="cover" src={thumb} alt="" onerror="this.style.display='none'" />
+                    ) : (
+                      <img class="mimi" src={MIMI_THUMB} alt="" />
+                    )}
+                  </a>
+                  <h3>
+                    <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                    {isNew(post.data.date) && <span class="new-badge">NEW</span>}
+                  </h3>
+                  <p class="date">{formatDate(post.data.date)}</p>
+                </article>
+              );
+            })}
           </div>
         ) : (
           <p class="empty">まだ記事がありません。</p>
@@ -94,37 +102,38 @@ const isNew = (d: Date) => d.getTime() > Date.now() - 7 * 24 * 3600 * 1000;
       overflow: hidden;
       border: 1px solid var(--line);
       aspect-ratio: 16 / 9;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: block;
       position: relative;
-      background: var(--line);
-      color: var(--ink);
-      padding: 14px;
+      background: var(--pale);
       text-decoration: none;
-      transition: background-color 0.18s;
     }
-    .thumb:hover {
-      background: #bcd6f0;
-    }
-    .thumb-title {
+    .thumb img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      box-sizing: border-box;
       transition: transform 0.18s;
-      font-weight: 800;
-      font-size: 17px;
-      line-height: 1.5;
-      text-align: center;
-      display: -webkit-box;
-      -webkit-line-clamp: 3;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
     }
-    .thumb:hover .thumb-title {
-      transform: scale(1.12);
+    .thumb img.mimi {
+      object-fit: contain;
+      padding: 12px;
+    }
+    .thumb:hover img.cover {
+      transform: scale(1.06);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .thumb:hover img.cover {
+        transform: none;
+      }
     }
     .tags {
       position: absolute;
       top: 8px;
       left: 8px;
+      z-index: 1;
       display: flex;
       flex-wrap: wrap;
       gap: 3px;
