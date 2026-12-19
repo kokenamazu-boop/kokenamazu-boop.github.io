@@ -1,0 +1,1228 @@
+{
+  "date": "2026-12-20",
+  "branch": "z-prod",
+  "commits": {
+    "fix1": "960cc2a",
+    "fix2": "6a9de2e",
+    "fix3": "e5e1def",
+    "tweak": "452cdb8"
+  },
+  "testEnvironment": {
+    "server": "http://127.0.0.1 (static dist server, verification ports 4473 / 4475 / 4476 / 4477)",
+    "browser": "Microsoft Edge headless via playwright-core",
+    "token": "test-token (dummy, localStorage mcw-token)",
+    "githubApi": "all requests to https://api.github.com mocked by page.route; unknown requests aborted/failed",
+    "testArticle": "dist/posts/we3-preview-test/ only (copied from existing dist page and removed after verification)",
+    "port8950": "not used",
+    "repoDir": "../repo not touched"
+  },
+  "summary": {
+    "total": 76,
+    "passed": 76,
+    "failed": 0
+  },
+  "results": [
+    {
+      "fix": "mod1",
+      "name": "autosave status format",
+      "pass": true,
+      "detail": "下書きを保存しました 01:10"
+    },
+    {
+      "fix": "mod1",
+      "name": "autosave store shape",
+      "pass": true,
+      "detail": {
+        "v": 1,
+        "current": "mxum6b82-qbu4d6",
+        "items": [
+          {
+            "id": "mxum6b82-qbu4d6",
+            "title": "自動保存テスト",
+            "date": "2026-12-15",
+            "desc": "説明です",
+            "tags": [
+              "音声"
+            ],
+            "body": "本文の一行目\n二行目",
+            "editingPath": null,
+            "updatedAt": 1797696659510
+          }
+        ]
+      }
+    },
+    {
+      "fix": "mod1",
+      "name": "reload restores title/desc/date/tags/body",
+      "pass": true,
+      "detail": {
+        "title": "自動保存テスト",
+        "date": "2026-12-15",
+        "desc": "説明です",
+        "tags": [
+          "音声"
+        ],
+        "body": "本文の一行目\n二行目",
+        "head": 10,
+        "len": 10
+      }
+    },
+    {
+      "fix": "mod1",
+      "name": "reload cursor at body end",
+      "pass": true,
+      "detail": {
+        "head": 10,
+        "len": 10
+      }
+    },
+    {
+      "fix": "mod1",
+      "name": "autosave page errors none",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "fix": "mod1",
+      "name": "legacy mcw-draft migrated to mcw-drafts item1",
+      "pass": true,
+      "detail": {
+        "old": null,
+        "neu": {
+          "v": 1,
+          "current": "mxum6cdz-9sdiim",
+          "items": [
+            {
+              "id": "mxum6cdz-9sdiim",
+              "title": "古い下書き",
+              "date": "2026-12-01",
+              "desc": "旧説明",
+              "tags": [
+                "音声"
+              ],
+              "body": "旧本文",
+              "editingPath": "src/content/posts/old.md",
+              "updatedAt": 1797696660023
+            }
+          ]
+        },
+        "title": "古い下書き",
+        "body": "旧本文",
+        "publish": "更新する"
+      }
+    },
+    {
+      "fix": "mod1",
+      "name": "legacy migration legacy key removed",
+      "pass": true,
+      "detail": {
+        "old": null
+      }
+    },
+    {
+      "fix": "mod1",
+      "name": "broken JSON ignored and page works",
+      "pass": true,
+      "detail": {
+        "ok": {
+          "title": "",
+          "body": "",
+          "hasCm": true
+        },
+        "errors": []
+      }
+    },
+    {
+      "fix": "mod1",
+      "name": "broken JSON can save after typing",
+      "pass": true,
+      "detail": "下書きを保存しました 01:11"
+    },
+    {
+      "fix": "mod1",
+      "name": "new-btn clears form and is always visible",
+      "pass": true,
+      "detail": {
+        "title": "",
+        "body": "",
+        "publish": "公開する",
+        "newHidden": false
+      }
+    },
+    {
+      "fix": "mod1",
+      "name": "3 non-empty drafts saved, empty excluded",
+      "pass": true,
+      "detail": [
+        "下書きA",
+        "下書きB",
+        "下書きC"
+      ]
+    },
+    {
+      "fix": "mod1",
+      "name": "drafts dialog lists 3 rows newest first",
+      "pass": true,
+      "detail": 3
+    },
+    {
+      "fix": "mod1",
+      "name": "open switches draft fields/tags/date",
+      "pass": true,
+      "detail": {
+        "title": "下書きA",
+        "body": "AAA本文",
+        "tags": [
+          "音声"
+        ],
+        "date": "2026-12-20",
+        "head": 5,
+        "len": 5
+      }
+    },
+    {
+      "fix": "mod1",
+      "name": "Ctrl+Z after switch does not restore previous draft",
+      "pass": true,
+      "detail": "AAA本文"
+    },
+    {
+      "fix": "mod1",
+      "name": "new/switch page errors none",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "fix": "mod1",
+      "name": "draft delete confirm shows message and やめる keeps it",
+      "pass": true,
+      "detail": {
+        "dlgVisible": true,
+        "msg": "この下書きを消します。元に戻せません",
+        "buttons": [
+          "やめる",
+          "消す"
+        ],
+        "count": 2
+      }
+    },
+    {
+      "fix": "mod1",
+      "name": "clear-btn confirm shows and やめる keeps current",
+      "pass": true,
+      "detail": {
+        "dlgVisible2": true,
+        "msg2": "この下書きを消します。元に戻せません",
+        "titleBefore": "消すテスト2",
+        "titleAfter": "消すテスト2",
+        "count": 2
+      }
+    },
+    {
+      "fix": "mod1",
+      "name": "clear deletes current only and opens latest other",
+      "pass": true,
+      "detail": {
+        "afterDelete": {
+          "title": "消すテスト1",
+          "body": "本文1"
+        },
+        "items": [
+          "消すテスト1"
+        ]
+      }
+    },
+    {
+      "fix": "mod1",
+      "name": "clear last draft gives blank new, store empty",
+      "pass": true,
+      "detail": {
+        "afterAll": {
+          "title": "",
+          "body": "",
+          "publish": "公開する"
+        },
+        "items": 0
+      }
+    },
+    {
+      "fix": "mod1",
+      "name": "publish success removes only published draft",
+      "pass": true,
+      "detail": [
+        "残す記事"
+      ]
+    },
+    {
+      "fix": "mod1",
+      "name": "publish mock calls only expected endpoints",
+      "pass": true,
+      "detail": {
+        "unexpected": [],
+        "calls": [
+          "GET /repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json",
+          "GET /repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src%2Fcontent%2Fposts%2F2026-12-20-%E5%85%AC%E9%96%8B%E3%81%99%E3%82%8B%E8%A8%98%E4%BA%8B.md",
+          "PUT /repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src%2Fcontent%2Fposts%2F2026-12-20-%E5%85%AC%E9%96%8B%E3%81%99%E3%82%8B%E8%A8%98%E4%BA%8B.md"
+        ]
+      }
+    },
+    {
+      "fix": "mod1",
+      "name": "publish page errors none",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "fix": "mod1",
+      "name": "past article opens as new editingPath draft",
+      "pass": true,
+      "detail": [
+        {
+          "t": "今の下書き",
+          "p": null
+        },
+        {
+          "t": "過去の記事",
+          "p": "src/content/posts/2026-12-10-past.md"
+        }
+      ]
+    },
+    {
+      "fix": "mod1",
+      "name": "opening same past article again does not duplicate",
+      "pass": true,
+      "detail": {
+        "count": 2,
+        "statusDup": "この記事の編集中の下書きがあります。下書きを開きます"
+      }
+    },
+    {
+      "fix": "mod1",
+      "name": "draft list shows editing past article badge",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "fix": "mod1",
+      "name": "past article page errors none",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "fix": "mod1",
+      "name": "save failure status and prominent style",
+      "pass": true,
+      "detail": {
+        "text": "保存できませんでした(容量がいっぱいです)",
+        "cls": "error",
+        "color": "rgb(155, 44, 44)"
+      }
+    },
+    {
+      "fix": "mod1",
+      "name": "save failure page errors none",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "fix": "mod1",
+      "name": "more than 50 drafts adds warning to save status",
+      "pass": true,
+      "detail": "下書きを保存しました 01:11　下書きが多くなっています。古いものを整理してください"
+    },
+    {
+      "fix": "mod2",
+      "name": "marked loads and preview button enabled",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "fix": "mod2",
+      "name": "preview toggles editor hidden and preview shown, button label",
+      "pass": true,
+      "detail": {
+        "btn": "編集に戻る",
+        "editorDisplay": "none",
+        "previewDisplay": "block"
+      }
+    },
+    {
+      "fix": "mod2",
+      "name": "preview content tags/date/title/desc",
+      "pass": true,
+      "detail": {
+        "title": "プレビュー見出し",
+        "desc": "プレビューの説明",
+        "date": "2026年12月18日",
+        "chips": [
+          "音声",
+          "映像"
+        ]
+      }
+    },
+    {
+      "fix": "mod2",
+      "name": "preview markdown renders headings/lists/quote/code/table/link/image",
+      "pass": true,
+      "detail": {
+        "btn": "編集に戻る",
+        "editorDisplay": "none",
+        "previewDisplay": "block",
+        "title": "プレビュー見出し",
+        "desc": "プレビューの説明",
+        "chips": [
+          "音声",
+          "映像"
+        ],
+        "date": "2026年12月18日",
+        "h2": 1,
+        "h3": 1,
+        "h4": 1,
+        "ul": 2,
+        "ol": 1,
+        "blockquote": 1,
+        "pre": 1,
+        "table": 1,
+        "th": 2,
+        "td": 2,
+        "link": "https://example.com/a",
+        "img": "/images/3.webp",
+        "styleH2": {
+          "fontSize": "24px",
+          "fontWeight": "900",
+          "lineHeight": "36px",
+          "margin": "48px 0px 16.8px",
+          "padding": "0px 0px 0px 14px",
+          "borderLeft": "6px solid rgb(13, 79, 140)",
+          "borderBottom": "0px none rgb(16, 36, 56)",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(16, 36, 56)",
+          "borderRadius": "0px"
+        },
+        "styleH3": {
+          "fontSize": "19px",
+          "fontWeight": "900",
+          "lineHeight": "37.05px",
+          "margin": "34.2px 0px 11.4px",
+          "padding": "0px 0px 6px",
+          "borderLeft": "0px none rgb(16, 36, 56)",
+          "borderBottom": "2px solid rgb(184, 205, 224)",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(16, 36, 56)",
+          "borderRadius": "0px"
+        },
+        "styleH4": {
+          "fontSize": "16px",
+          "fontWeight": "900",
+          "lineHeight": "31.2px",
+          "margin": "25.6px 0px 8px",
+          "padding": "0px",
+          "borderLeft": "0px none rgb(16, 36, 56)",
+          "borderBottom": "0px none rgb(16, 36, 56)",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(16, 36, 56)",
+          "borderRadius": "0px"
+        },
+        "styleBody": {
+          "fontSize": "16.5px",
+          "fontWeight": "400",
+          "lineHeight": "32.175px",
+          "margin": "0px",
+          "padding": "0px",
+          "borderLeft": "0px none rgb(16, 36, 56)",
+          "borderBottom": "0px none rgb(16, 36, 56)",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(16, 36, 56)",
+          "borderRadius": "0px"
+        },
+        "styleP": {
+          "fontSize": "16.5px",
+          "fontWeight": "400",
+          "lineHeight": "32.175px",
+          "margin": "0px 0px 23.1px",
+          "padding": "0px",
+          "borderLeft": "0px none rgb(16, 36, 56)",
+          "borderBottom": "0px none rgb(16, 36, 56)",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(16, 36, 56)",
+          "borderRadius": "0px"
+        },
+        "styleBlockquote": {
+          "fontSize": "16.5px",
+          "fontWeight": "400",
+          "lineHeight": "32.175px",
+          "margin": "0px 0px 23.1px",
+          "padding": "14px 18px",
+          "borderLeft": "4px solid rgb(13, 79, 140)",
+          "borderBottom": "0px none rgb(51, 65, 85)",
+          "background": "rgb(238, 243, 248)",
+          "color": "rgb(51, 65, 85)",
+          "borderRadius": "0px"
+        },
+        "stylePre": {
+          "fontSize": "16.5px",
+          "fontWeight": "400",
+          "lineHeight": "32.175px",
+          "margin": "0px 0px 23.1px",
+          "padding": "16px 20px",
+          "borderLeft": "1px solid rgb(201, 215, 230)",
+          "borderBottom": "1px solid rgb(201, 215, 230)",
+          "background": "rgb(241, 245, 249)",
+          "color": "rgb(16, 36, 56)",
+          "borderRadius": "4px"
+        },
+        "styleCode": {
+          "fontSize": "15.18px",
+          "fontWeight": "400",
+          "lineHeight": "29.601px",
+          "margin": "0px",
+          "padding": "2px 6px",
+          "borderLeft": "0px none rgb(8, 53, 94)",
+          "borderBottom": "0px none rgb(8, 53, 94)",
+          "background": "rgb(238, 243, 248)",
+          "color": "rgb(8, 53, 94)",
+          "borderRadius": "3px"
+        },
+        "styleTable": {
+          "fontSize": "14.5px",
+          "fontWeight": "400",
+          "lineHeight": "28.275px",
+          "margin": "0px 0px 20.3px",
+          "padding": "0px",
+          "borderLeft": "0px none rgb(16, 36, 56)",
+          "borderBottom": "0px none rgb(16, 36, 56)",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(16, 36, 56)",
+          "borderRadius": "0px"
+        },
+        "styleTd": {
+          "fontSize": "14.5px",
+          "fontWeight": "400",
+          "lineHeight": "28.275px",
+          "margin": "0px",
+          "padding": "7px 12px",
+          "borderLeft": "1px solid rgb(201, 215, 230)",
+          "borderBottom": "1px solid rgb(201, 215, 230)",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(16, 36, 56)",
+          "borderRadius": "0px"
+        },
+        "styleTh": {
+          "fontSize": "14.5px",
+          "fontWeight": "700",
+          "lineHeight": "28.275px",
+          "margin": "0px",
+          "padding": "7px 12px",
+          "borderLeft": "1px solid rgb(201, 215, 230)",
+          "borderBottom": "1px solid rgb(201, 215, 230)",
+          "background": "rgb(238, 243, 248)",
+          "color": "rgb(16, 36, 56)",
+          "borderRadius": "0px"
+        },
+        "styleImg": {
+          "fontSize": "16.5px",
+          "fontWeight": "400",
+          "lineHeight": "32.175px",
+          "margin": "16.5px 0px",
+          "padding": "0px",
+          "borderLeft": "0px none rgb(16, 36, 56)",
+          "borderBottom": "0px none rgb(16, 36, 56)",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(16, 36, 56)",
+          "borderRadius": "5px"
+        },
+        "styleTitle": {
+          "fontSize": "34px",
+          "fontWeight": "900",
+          "lineHeight": "47.6px",
+          "margin": "0px 0px 26px",
+          "padding": "0px",
+          "borderLeft": "0px none rgb(16, 36, 56)",
+          "borderBottom": "0px none rgb(16, 36, 56)",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(16, 36, 56)",
+          "borderRadius": "0px"
+        },
+        "styleChip": {
+          "fontSize": "12px",
+          "fontWeight": "700",
+          "lineHeight": "normal",
+          "margin": "0px",
+          "padding": "3px 12px",
+          "borderLeft": "0px none rgb(13, 79, 140)",
+          "borderBottom": "0px none rgb(13, 79, 140)",
+          "background": "rgb(227, 238, 248)",
+          "color": "rgb(13, 79, 140)",
+          "borderRadius": "3px"
+        },
+        "fmtbar": false
+      }
+    },
+    {
+      "fix": "mod2",
+      "name": "preview CSS matches article values",
+      "pass": true,
+      "detail": {
+        "body": {
+          "fontSize": "16.5px",
+          "fontWeight": "400",
+          "lineHeight": "32.175px",
+          "margin": "0px",
+          "padding": "0px",
+          "borderLeft": "0px none rgb(16, 36, 56)",
+          "borderBottom": "0px none rgb(16, 36, 56)",
+          "background": "rgba(0, 0, 0, 0)",
+          "color": "rgb(16, 36, 56)",
+          "borderRadius": "0px"
+        }
+      }
+    },
+    {
+      "fix": "mod2",
+      "name": "preview CSS matches article values detail",
+      "pass": true,
+      "detail": {
+        "css": {
+          "h2Ok": true,
+          "h3Ok": true,
+          "h4Ok": true,
+          "pOk": true,
+          "bqOk": true,
+          "preOk": true,
+          "codeOk": true,
+          "tableOk": true,
+          "thOk": true,
+          "imgOk": true,
+          "titleOk": true,
+          "chipOk": true
+        },
+        "samples": {
+          "h2": {
+            "fontSize": "24px",
+            "fontWeight": "900",
+            "lineHeight": "36px",
+            "margin": "48px 0px 16.8px",
+            "padding": "0px 0px 0px 14px",
+            "borderLeft": "6px solid rgb(13, 79, 140)",
+            "borderBottom": "0px none rgb(16, 36, 56)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(16, 36, 56)",
+            "borderRadius": "0px"
+          },
+          "h3": {
+            "fontSize": "19px",
+            "fontWeight": "900",
+            "lineHeight": "37.05px",
+            "margin": "34.2px 0px 11.4px",
+            "padding": "0px 0px 6px",
+            "borderLeft": "0px none rgb(16, 36, 56)",
+            "borderBottom": "2px solid rgb(184, 205, 224)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(16, 36, 56)",
+            "borderRadius": "0px"
+          },
+          "h4": {
+            "fontSize": "16px",
+            "fontWeight": "900",
+            "lineHeight": "31.2px",
+            "margin": "25.6px 0px 8px",
+            "padding": "0px",
+            "borderLeft": "0px none rgb(16, 36, 56)",
+            "borderBottom": "0px none rgb(16, 36, 56)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(16, 36, 56)",
+            "borderRadius": "0px"
+          },
+          "p": {
+            "fontSize": "16.5px",
+            "fontWeight": "400",
+            "lineHeight": "32.175px",
+            "margin": "0px 0px 23.1px",
+            "padding": "0px",
+            "borderLeft": "0px none rgb(16, 36, 56)",
+            "borderBottom": "0px none rgb(16, 36, 56)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(16, 36, 56)",
+            "borderRadius": "0px"
+          },
+          "bq": {
+            "fontSize": "16.5px",
+            "fontWeight": "400",
+            "lineHeight": "32.175px",
+            "margin": "0px 0px 23.1px",
+            "padding": "14px 18px",
+            "borderLeft": "4px solid rgb(13, 79, 140)",
+            "borderBottom": "0px none rgb(51, 65, 85)",
+            "background": "rgb(238, 243, 248)",
+            "color": "rgb(51, 65, 85)",
+            "borderRadius": "0px"
+          },
+          "pre": {
+            "fontSize": "16.5px",
+            "fontWeight": "400",
+            "lineHeight": "32.175px",
+            "margin": "0px 0px 23.1px",
+            "padding": "16px 20px",
+            "borderLeft": "1px solid rgb(201, 215, 230)",
+            "borderBottom": "1px solid rgb(201, 215, 230)",
+            "background": "rgb(241, 245, 249)",
+            "color": "rgb(16, 36, 56)",
+            "borderRadius": "4px"
+          },
+          "code": {
+            "fontSize": "15.18px",
+            "fontWeight": "400",
+            "lineHeight": "29.601px",
+            "margin": "0px",
+            "padding": "2px 6px",
+            "borderLeft": "0px none rgb(8, 53, 94)",
+            "borderBottom": "0px none rgb(8, 53, 94)",
+            "background": "rgb(238, 243, 248)",
+            "color": "rgb(8, 53, 94)",
+            "borderRadius": "3px"
+          },
+          "table": {
+            "fontSize": "14.5px",
+            "fontWeight": "400",
+            "lineHeight": "28.275px",
+            "margin": "0px 0px 20.3px",
+            "padding": "0px",
+            "borderLeft": "0px none rgb(16, 36, 56)",
+            "borderBottom": "0px none rgb(16, 36, 56)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(16, 36, 56)",
+            "borderRadius": "0px"
+          },
+          "td": {
+            "fontSize": "14.5px",
+            "fontWeight": "400",
+            "lineHeight": "28.275px",
+            "margin": "0px",
+            "padding": "7px 12px",
+            "borderLeft": "1px solid rgb(201, 215, 230)",
+            "borderBottom": "1px solid rgb(201, 215, 230)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(16, 36, 56)",
+            "borderRadius": "0px"
+          },
+          "th": {
+            "fontSize": "14.5px",
+            "fontWeight": "700",
+            "lineHeight": "28.275px",
+            "margin": "0px",
+            "padding": "7px 12px",
+            "borderLeft": "1px solid rgb(201, 215, 230)",
+            "borderBottom": "1px solid rgb(201, 215, 230)",
+            "background": "rgb(238, 243, 248)",
+            "color": "rgb(16, 36, 56)",
+            "borderRadius": "0px"
+          },
+          "img": {
+            "fontSize": "16.5px",
+            "fontWeight": "400",
+            "lineHeight": "32.175px",
+            "margin": "16.5px 0px",
+            "padding": "0px",
+            "borderLeft": "0px none rgb(16, 36, 56)",
+            "borderBottom": "0px none rgb(16, 36, 56)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(16, 36, 56)",
+            "borderRadius": "5px"
+          },
+          "title": {
+            "fontSize": "34px",
+            "fontWeight": "900",
+            "lineHeight": "47.6px",
+            "margin": "0px 0px 26px",
+            "padding": "0px",
+            "borderLeft": "0px none rgb(16, 36, 56)",
+            "borderBottom": "0px none rgb(16, 36, 56)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(16, 36, 56)",
+            "borderRadius": "0px"
+          },
+          "chip": {
+            "fontSize": "12px",
+            "fontWeight": "700",
+            "lineHeight": "normal",
+            "margin": "0px",
+            "padding": "3px 12px",
+            "borderLeft": "0px none rgb(13, 79, 140)",
+            "borderBottom": "0px none rgb(13, 79, 140)",
+            "background": "rgb(227, 238, 248)",
+            "color": "rgb(13, 79, 140)",
+            "borderRadius": "3px"
+          },
+          "body": {
+            "fontSize": "16.5px",
+            "fontWeight": "400",
+            "lineHeight": "32.175px",
+            "margin": "0px",
+            "padding": "0px",
+            "borderLeft": "0px none rgb(16, 36, 56)",
+            "borderBottom": "0px none rgb(16, 36, 56)",
+            "background": "rgba(0, 0, 0, 0)",
+            "color": "rgb(16, 36, 56)",
+            "borderRadius": "0px"
+          }
+        }
+      }
+    },
+    {
+      "fix": "mod2",
+      "name": "preview has no fmtbar shown",
+      "pass": true
+    },
+    {
+      "fix": "mod2",
+      "name": "return to editor via button",
+      "pass": true,
+      "detail": {
+        "btn": "プレビュー",
+        "editorDisplay": "block",
+        "previewHidden": true,
+        "titleDisplay": "inline-block"
+      }
+    },
+    {
+      "fix": "mod2",
+      "name": "preview page errors none",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "fix": "mod2",
+      "name": "preview sanitizes script/iframe/style/on*/javascript:",
+      "pass": true,
+      "detail": {
+        "scripts": 0,
+        "iframes": 0,
+        "styles": 0,
+        "onAttrs": [],
+        "jsUrls": [],
+        "bodyDisplay": "block"
+      }
+    },
+    {
+      "fix": "mod2",
+      "name": "preview still shows safe img after sanitize",
+      "pass": true,
+      "detail": "<article class=\"preview-article\"><p class=\"preview-meta\"><span class=\"preview-date\">2026年12月20日</span></p><h1 class=\"preview-title\">XSSテスト</h1><div class=\"preview-body\"><img src=\"x\"><p><a>bad</a></p>\n<p><a>x</a></p>\n<p><img src=\"https://example.com/a.png\" alt=\"alt\"></p>\n</div></article>"
+    },
+    {
+      "fix": "mod2",
+      "name": "xss page errors none",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "fix": "mod2",
+      "name": "pending image/file lines show アップロード中… in preview",
+      "pass": true,
+      "detail": {
+        "pendCount": 2,
+        "imgs": 1,
+        "texts": [
+          "アップロード中…",
+          "アップロード中…"
+        ],
+        "pendImgs": 0
+      }
+    },
+    {
+      "fix": "mod2",
+      "name": "uploaded image in preview uses blob URL from Map",
+      "pass": true,
+      "detail": {
+        "body": "![画像](/images/posts/2026-12-20-1.png)",
+        "src": "blob:http://127.0.0.1:4475/b8d8af4b-00af-4d12-81b1-9b5ae549b6f9",
+        "complete": true,
+        "w": 2,
+        "alt": "画像"
+      }
+    },
+    {
+      "fix": "mod2",
+      "name": "preview page errors/calls expected",
+      "pass": true,
+      "detail": {
+        "errors": [],
+        "unexpected": []
+      }
+    },
+    {
+      "fix": "mod2",
+      "name": "Ctrl+Z/Ctrl+B in preview do not modify editor or history text",
+      "pass": true,
+      "detail": {
+        "sameBody": true,
+        "duringSel": {
+          "a": 43,
+          "h": 43
+        },
+        "beforeSel": {
+          "a": 43,
+          "h": 43
+        }
+      }
+    },
+    {
+      "fix": "mod2",
+      "name": "Esc returns preserving selection and scroll",
+      "pass": true,
+      "detail": {
+        "scrollBefore": 250,
+        "scrollY": 250,
+        "selBefore": {
+          "a": 43,
+          "h": 43
+        },
+        "selAfter": {
+          "a": 43,
+          "h": 43
+        },
+        "focused": true
+      }
+    },
+    {
+      "fix": "mod2",
+      "name": "undo history preserved after preview return",
+      "pass": true,
+      "detail": {
+        "changed": true,
+        "snippet": "行1 テキスト\n行2 テキスト\n行3 テキスト\n行4 テキスト\n行5 テキスト\n行6 テキスト\n行7 テキスト\n行8 テキスト\n行9 テキスト\n行10 テキスト\n行11 テキスト\n行12 テキスト\n行13 テキスト\n行14 テキスト\n行15"
+      }
+    },
+    {
+      "fix": "mod2",
+      "name": "preview rebuilt from latest body each time",
+      "pass": true,
+      "detail": true
+    },
+    {
+      "fix": "mod2",
+      "name": "history/esc page errors none",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "fix": "mod2",
+      "name": "marked CDN failure disables preview and shows message",
+      "pass": true,
+      "detail": {
+        "disabled": true,
+        "errHidden": false,
+        "errText": "プレビューを読み込めませんでした",
+        "errDisplay": "block",
+        "cm": true
+      }
+    },
+    {
+      "fix": "mod2",
+      "name": "CDN failure page errors none",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "fix": "mod3",
+      "name": "publish opens confirm dialog with heading and fields",
+      "pass": true,
+      "detail": {
+        "visible": true,
+        "heading": "この内容で公開しますか?",
+        "bodyText": "タイトル確認テスト日付2026-12-20タグ音声映像文字数: 34画像: 1",
+        "titleText": "タイトル確認テスト日付2026-12-20タグ音声映像",
+        "charText": "文字数: 34",
+        "imgText": "画像: 1",
+        "tags": [
+          "音声",
+          "映像"
+        ],
+        "blockers": [],
+        "notices": [],
+        "okLabel": "公開する",
+        "okDisabled": false,
+        "cancelLabel": "戻る",
+        "cancelDisabled": false
+      }
+    },
+    {
+      "fix": "mod3",
+      "name": "confirm dialog counts chars/images correctly",
+      "pass": true,
+      "detail": {
+        "charText": "文字数: 34",
+        "expectedChars": 34,
+        "imgText": "画像: 1"
+      }
+    },
+    {
+      "fix": "mod3",
+      "name": "publish click alone sends no API request",
+      "pass": true,
+      "detail": {
+        "baseCount": 1,
+        "now": 1
+      }
+    },
+    {
+      "fix": "mod3",
+      "name": "back closes dialog and sends nothing",
+      "pass": true,
+      "detail": {
+        "requests": 0
+      }
+    },
+    {
+      "fix": "mod3",
+      "name": "Esc closes dialog and sends nothing",
+      "pass": true,
+      "detail": {
+        "requests": 0
+      }
+    },
+    {
+      "fix": "mod3",
+      "name": "dialog open/close page errors none",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "fix": "mod3",
+      "name": "while sending dialog shows 公開しています… and buttons disabled",
+      "pass": true,
+      "detail": {
+        "visible": true,
+        "okLabel": "公開しています…",
+        "okDisabled": true,
+        "cancelDisabled": true,
+        "publishDisabled": true,
+        "status": "送信しています…"
+      }
+    },
+    {
+      "fix": "mod3",
+      "name": "double confirm sends PUT exactly once and dialog closes on success",
+      "pass": true,
+      "detail": {
+        "apiCalls": [
+          "GET /repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src/content/posts/2026-12-20-送信テスト.md",
+          "PUT /repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src/content/posts/2026-12-20-送信テスト.md"
+        ],
+        "storeItems": 0,
+        "visible": false,
+        "status": "公開しました。数分でサイトに反映されます。記事ページ（反映後に開けます）"
+      }
+    },
+    {
+      "fix": "mod3",
+      "name": "published body built correctly",
+      "pass": true,
+      "detail": "記事を追加: 2026-12-20-送信テスト.md"
+    },
+    {
+      "fix": "mod3",
+      "name": "confirm send page errors none",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "fix": "mod3",
+      "name": "empty title/body blocks publish with red reasons",
+      "pass": true,
+      "detail": {
+        "visible": true,
+        "heading": "この内容で公開しますか?",
+        "bodyText": "タイトルなし日付2026-12-20タグなし文字数: 0画像: 0タイトルが空です本文が空ですタグが1つもありません説明が空です",
+        "titleText": "タイトルなし日付2026-12-20タグなし",
+        "charText": "文字数: 0",
+        "imgText": "画像: 0",
+        "tags": [],
+        "blockers": [
+          "タイトルが空です",
+          "本文が空です"
+        ],
+        "notices": [
+          "タグが1つもありません",
+          "説明が空です"
+        ],
+        "okLabel": "公開する",
+        "okDisabled": true,
+        "cancelLabel": "戻る",
+        "cancelDisabled": false
+      }
+    },
+    {
+      "fix": "mod3",
+      "name": "blocker text is red",
+      "pass": true,
+      "detail": "rgb(155, 44, 44)"
+    },
+    {
+      "fix": "mod3",
+      "name": "pending line blocks publish",
+      "pass": true,
+      "detail": {
+        "visible": true,
+        "heading": "この内容で公開しますか?",
+        "bodyText": "タイトルタイトル日付2026-12-20タグなし文字数: 26画像: 1アップロード中の仮の行（pending:）がありますタグが1つもありません説明が空です",
+        "titleText": "タイトルタイトル日付2026-12-20タグなし",
+        "charText": "文字数: 26",
+        "imgText": "画像: 1",
+        "tags": [],
+        "blockers": [
+          "アップロード中の仮の行（pending:）があります"
+        ],
+        "notices": [
+          "タグが1つもありません",
+          "説明が空です"
+        ],
+        "okLabel": "公開する",
+        "okDisabled": true,
+        "cancelLabel": "戻る",
+        "cancelDisabled": false
+      }
+    },
+    {
+      "fix": "mod3",
+      "name": "blocked publish sends no request",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "fix": "mod3",
+      "name": "notices warn no tags/no desc/alt missing count/future date and allow publish",
+      "pass": true,
+      "detail": {
+        "visible": true,
+        "heading": "この内容で公開しますか?",
+        "bodyText": "タイトル注意テスト日付2099-01-01タグなし文字数: 40画像: 3タグが1つもありません説明が空です画像に説明（alt）がないものが2件あります日付が今日より先です",
+        "titleText": "タイトル注意テスト日付2099-01-01タグなし",
+        "charText": "文字数: 40",
+        "imgText": "画像: 3",
+        "tags": [],
+        "blockers": [],
+        "notices": [
+          "タグが1つもありません",
+          "説明が空です",
+          "画像に説明（alt）がないものが2件あります",
+          "日付が今日より先です"
+        ],
+        "okLabel": "公開する",
+        "okDisabled": false,
+        "cancelLabel": "戻る",
+        "cancelDisabled": false
+      }
+    },
+    {
+      "fix": "mod3",
+      "name": "counts match actual chars/images with notices",
+      "pass": true,
+      "detail": {
+        "charText": "文字数: 40",
+        "expectedChars": 40,
+        "imgText": "画像: 3"
+      }
+    },
+    {
+      "fix": "mod3",
+      "name": "notice color uses site blue (not yellow)",
+      "pass": true,
+      "detail": "rgb(13, 79, 140)"
+    },
+    {
+      "fix": "mod3",
+      "name": "no notices case has no notice list",
+      "pass": true
+    },
+    {
+      "fix": "mod3",
+      "name": "notices page errors none",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "fix": "mod3",
+      "name": "update confirm wording differs",
+      "pass": true,
+      "detail": {
+        "visible": true,
+        "heading": "この内容で更新しますか?",
+        "bodyText": "タイトル過去の記事日付2026-12-10タグ音声文字数: 8画像: 0",
+        "titleText": "タイトル過去の記事日付2026-12-10タグ音声",
+        "charText": "文字数: 8",
+        "imgText": "画像: 0",
+        "tags": [
+          "音声"
+        ],
+        "blockers": [],
+        "notices": [],
+        "okLabel": "更新する",
+        "okDisabled": false,
+        "cancelLabel": "戻る",
+        "cancelDisabled": false
+      }
+    },
+    {
+      "fix": "mod3",
+      "name": "update sends GET sha then PUT with sha",
+      "pass": true,
+      "detail": {
+        "calls": [
+          "GET /repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src/content/posts/2026-12-10-past.md",
+          "PUT /repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src/content/posts/2026-12-10-past.md"
+        ],
+        "sha": "old-sha-123"
+      }
+    },
+    {
+      "fix": "mod3",
+      "name": "update failure/success dialog closed and status shown",
+      "pass": true,
+      "detail": {
+        "status": "更新しました。数分でサイトに反映されます。記事ページ（反映後に開けます）",
+        "dialogVisible": false
+      }
+    },
+    {
+      "fix": "mod3",
+      "name": "update page errors none",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "fix": "mod3",
+      "name": "failure closes dialog, shows reason, keeps draft",
+      "pass": true,
+      "detail": {
+        "dialogVisible": false,
+        "status": "送信できませんでした（500）。トークンの期限切れの場合は、接続設定で貼り直してください。",
+        "publishDisabled": false,
+        "store": {
+          "v": 1,
+          "current": "mxum6fu5-myjsfb",
+          "items": [
+            {
+              "id": "mxum6fu5-myjsfb",
+              "title": "失敗テスト",
+              "date": "2026-12-20",
+              "desc": "説明",
+              "tags": [
+                "音声"
+              ],
+              "body": "失敗本文",
+              "editingPath": null,
+              "updatedAt": 1797696665326
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fix": "mod3",
+      "name": "failure page errors none",
+      "pass": true,
+      "detail": []
+    }
+  ]
+}
