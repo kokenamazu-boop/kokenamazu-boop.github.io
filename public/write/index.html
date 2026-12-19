@@ -499,6 +499,26 @@
         font-size: 0.92em;
       }
       #editor .cm-md-link { color: var(--blue); text-decoration: underline; pointer-events: none; }
+      #editor .cm-md-mark {
+        background: linear-gradient(transparent 55%, #f8c8d3 55%);
+      }
+      #editor .cm-md-pink { color: #c4506e; font-weight: 700; }
+      #editor .cm-md-blue { color: #0d4f8c; font-weight: 700; }
+      #editor .cm-md-gray { color: #6f7d92; }
+      #editor .cm-md-small { font-size: 0.85em; color: #526a82; }
+      #editor .cm-md-ruby-rt { font-size: 0.72em; color: #526a82; }
+      #editor .cm-md-kbd {
+        display: inline-block;
+        font-family: ui-monospace, "SF Mono", Consolas, "Courier New", monospace;
+        font-size: 0.86em;
+        line-height: 1.45;
+        color: #08355e;
+        background: #eef3f8;
+        border: 1px solid #c9d7e6;
+        border-bottom: 2px solid #9fb6cd;
+        border-radius: 4px;
+        padding: 0 4px;
+      }
       #editor .cm-md-img { display: inline-block; max-width: 100%; vertical-align: bottom; }
       #editor .cm-md-img img { max-width: 100%; border-radius: 5px; display: block; }
       #editor .cm-md-pending {
@@ -707,6 +727,56 @@
       }
       #preview .preview-body p {
         margin: 0 0 1.4em;
+      }
+      #preview .preview-body .d-mark {
+        background: linear-gradient(transparent 55%, #f8c8d3 55%);
+        color: inherit;
+        padding: 0;
+      }
+      #preview .preview-body .d-pink {
+        color: #c4506e;
+        font-weight: 700;
+      }
+      #preview .preview-body .d-blue {
+        color: #0d4f8c;
+        font-weight: 700;
+      }
+      #preview .preview-body .d-gray {
+        color: #6f7d92;
+      }
+      #preview .preview-body .d-small {
+        font-size: 0.85em;
+        color: #526a82;
+      }
+      #preview .preview-body .d-ruby rt {
+        font-size: 0.6em;
+      }
+      #preview .preview-body .d-keys {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 2px;
+        font-family: ui-monospace, "SF Mono", Consolas, "Courier New", monospace;
+        font-size: 0.86em;
+        line-height: 1.5;
+        vertical-align: baseline;
+        white-space: nowrap;
+      }
+      #preview .preview-body .d-keys kbd {
+        display: inline-block;
+        font-family: inherit;
+        font-size: 1em;
+        line-height: 1.45;
+        color: #08355e;
+        background: #eef3f8;
+        border: 1px solid #c9d7e6;
+        border-bottom: 2px solid #9fb6cd;
+        border-radius: 4px;
+        padding: 0 6px;
+      }
+      #preview .preview-body .d-keys i {
+        font-style: normal;
+        color: #526a82;
+        padding: 0 1px;
       }
       #preview .preview-pending {
         display: inline-flex;
@@ -1532,7 +1602,7 @@
         }));
       }
 
-      const INLINE_MD_RE = /!\[([^\]]*)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|~~([^~]+)~~|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
+      const INLINE_MD_RE = /!\[([^\]]*)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|~~([^~]+)~~|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)|==(?!=)(?!\s)([^\n]*?\S)==(?!=)|:(pink|blue|gray|small)\[([^\]\n]*)\]|\{([^{}|\n]*[\u3400-\u4dbf\u4e00-\u9fff々][^{}|\n]*)\|([^{}|\n]+)\}|\[\[([^\[\]\n]+)\]\]/g;
 
       function buildDecorations(view) {
         const { Decoration, WidgetType } = cm.view;
@@ -1642,6 +1712,39 @@
                 deco.push(Decoration.mark({ class: "cm-md-link" }).range(start + 1, innerEnd));
                 mk(innerEnd, end);
               }
+            } else if (m[8] !== undefined) {
+              // 蛍光ペン ==文字==
+              mk(start, start + 2);
+              if (end - 2 > start + 2) deco.push(Decoration.mark({ class: "cm-md-mark" }).range(start + 2, end - 2));
+              mk(end - 2, end);
+            } else if (m[9] !== undefined) {
+              // 色・小さい文字 :pink[文字] など
+              const name = m[9];
+              const openLen = name.length + 2;
+              const cls = name === "small" ? "cm-md-small" : "cm-md-" + name;
+              mk(start, start + openLen);
+              if (end - 1 > start + openLen) deco.push(Decoration.mark({ class: cls }).range(start + openLen, end - 1));
+              mk(end - 1, end);
+            } else if (m[11] !== undefined) {
+              // ふりがな {漢字|かんじ}
+              mk(start, start + 1);
+              const baseEnd = start + 1 + m[11].length;
+              mk(baseEnd, baseEnd + 1);
+              if (end - 1 > baseEnd + 1) deco.push(Decoration.mark({ class: "cm-md-ruby-rt" }).range(baseEnd + 1, end - 1));
+              mk(end - 1, end);
+            } else if (m[13] !== undefined) {
+              // キー表示 [[Ctrl+C]]
+              mk(start, start + 2);
+              const inner = m[13];
+              let segStart = 0;
+              for (let i = 0; i <= inner.length; i++) {
+                if (i === inner.length || inner[i] === "+") {
+                  if (i > segStart) deco.push(Decoration.mark({ class: "cm-md-kbd" }).range(start + 2 + segStart, start + 2 + i));
+                  if (i < inner.length) mk(start + 2 + i, start + 2 + i + 1);
+                  segStart = i + 1;
+                }
+              }
+              mk(end - 2, end);
             }
           }
         }
@@ -2659,6 +2762,102 @@
         if (mod && ["z", "y", "b", "k", "x"].includes(key)) e.preventDefault();
       }, true);
 
+      function escapePreviewHtml(value) {
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function setupPreviewDeco(lib) {
+        if (!lib || typeof lib.use !== "function" || lib.__decoSetup) return;
+        lib.__decoSetup = true;
+        const extensions = [
+          {
+            name: "decoDirective",
+            level: "inline",
+            start(src) {
+              const m = src.match(/:(?:pink|blue|gray|small)\[/);
+              return m ? m.index : undefined;
+            },
+            tokenizer(src) {
+              const m = src.match(/^:(pink|blue|gray|small)\[([^\]\n]*)\]/);
+              if (!m) return;
+              return {
+                type: "decoDirective",
+                raw: m[0],
+                name: m[1],
+                text: m[2],
+                tokens: this.lexer.inlineTokens(m[2]),
+              };
+            },
+            renderer(token) {
+              const tag = token.name === "small" ? "small" : "span";
+              const cls = token.name === "small" ? "d-small" : "d-" + token.name;
+              return "<" + tag + ' class="' + cls + '">' + this.parser.parseInline(token.tokens) + "</" + tag + ">";
+            },
+          },
+          {
+            name: "decoMark",
+            level: "inline",
+            start(src) {
+              const i = src.indexOf("==");
+              return i >= 0 ? i : undefined;
+            },
+            tokenizer(src) {
+              const m = src.match(/^==(?!=)(?!\s)([^\n]*?\S)==(?!=)/);
+              if (!m) return;
+              return {
+                type: "decoMark",
+                raw: m[0],
+                text: m[1],
+                tokens: this.lexer.inlineTokens(m[1]),
+              };
+            },
+            renderer(token) {
+              return '<mark class="d-mark">' + this.parser.parseInline(token.tokens) + "</mark>";
+            },
+          },
+          {
+            name: "decoRuby",
+            level: "inline",
+            start(src) {
+              const i = src.indexOf("{");
+              return i >= 0 ? i : undefined;
+            },
+            tokenizer(src) {
+              const m = src.match(/^\{([^{}|\n]*[\u3400-\u4dbf\u4e00-\u9fff々][^{}|\n]*)\|([^{}|\n]+)\}/);
+              if (!m) return;
+              return { type: "decoRuby", raw: m[0], base: m[1], reading: m[2] };
+            },
+            renderer(token) {
+              return '<ruby class="d-ruby">' + escapePreviewHtml(token.base) + "<rp>(</rp><rt>" + escapePreviewHtml(token.reading) + "</rt><rp>)</rp></ruby>";
+            },
+          },
+          {
+            name: "decoKeys",
+            level: "inline",
+            start(src) {
+              const i = src.indexOf("[[");
+              return i >= 0 ? i : undefined;
+            },
+            tokenizer(src) {
+              const m = src.match(/^\[\[([^\[\]\n]+)\]\]/);
+              if (!m) return;
+              const parts = m[1].split("+").map((s) => s.trim()).filter(Boolean);
+              if (!parts.length) return;
+              return { type: "decoKeys", raw: m[0], parts };
+            },
+            renderer(token) {
+              const inner = token.parts.map((k) => "<kbd>" + escapePreviewHtml(k) + "</kbd>").join("<i>+</i>");
+              return '<span class="d-keys">' + inner + "</span>";
+            },
+          },
+        ];
+        lib.use({ extensions });
+      }
+
       async function initPreview() {
         const btn = $("preview-btn");
         const errEl = $("preview-error");
@@ -2667,6 +2866,7 @@
           const mod = await Promise.race([import("marked"), timeout]);
           const lib = mod.marked || (mod.default && mod.default.marked) || mod.default || mod;
           if (!lib || typeof lib.parse !== "function") throw new Error("marked parse unavailable");
+          setupPreviewDeco(lib);
           markedLib = lib;
           btn.disabled = false;
           errEl.hidden = true;
