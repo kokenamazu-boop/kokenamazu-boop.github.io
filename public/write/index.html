@@ -158,6 +158,20 @@
         color: var(--ink);
       }
       .tag-dialog p { margin: 0 0 16px; white-space: pre-wrap; }
+      .tag-dialog-extra {
+        margin: -6px 0 16px;
+        padding: 8px 12px;
+        border: 1px solid #e2b4b4;
+        border-left: 4px solid #9b2c2c;
+        border-radius: 4px;
+        background: #fdecec;
+        color: #9b2c2c;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.7;
+        white-space: pre-wrap;
+      }
+      .tag-dialog-extra[hidden] { display: none; }
       .tag-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
       .tag-dialog-actions button { font-size: 13px; padding: 6px 16px; }
       .draft-dialog { width: min(640px, 100%); max-height: 84vh; overflow-y: auto; }
@@ -716,23 +730,73 @@
         margin-bottom: 28px;
         font-size: 14px;
       }
-      #list-panel h2 { font-size: 15px; margin: 0 0 8px; color: var(--blue); }
-      .post-item {
-        display: block;
-        width: 100%;
-        text-align: left;
-        border: none;
-        border-bottom: 1px solid var(--line);
-        background: none;
-        padding: 9px 4px;
-        font-size: 14.5px;
-        font-weight: 400;
+      .list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
+      #list-panel h2 { font-size: 15px; margin: 0; color: var(--blue); }
+      .list-head-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      #list-count { color: var(--sub); font-size: 12.5px; }
+      #list-refresh { font-size: 12px; font-weight: 400; padding: 4px 12px; border-color: var(--line); color: var(--blue); background: var(--card); }
+      .list-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 10px; }
+      #list-search {
+        flex: 1 1 260px;
+        min-width: 0;
+        font: inherit;
+        font-size: 13.5px;
+        padding: 7px 11px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fff;
         color: var(--ink);
-        border-radius: 0;
       }
-      .post-item:hover { background: #f2f7fb; }
-      .post-item .pdate { color: var(--sub); font-size: 12.5px; margin-right: 10px; }
-      #list-status { color: var(--sub); font-size: 13px; margin: 8px 0 0; }
+      #list-sort {
+        font: inherit;
+        font-size: 13px;
+        padding: 7px 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fff;
+        color: var(--ink);
+      }
+      #list-tags { margin: 0 0 10px; }
+      #list-tags:empty { display: none; }
+      #post-list { border-top: 1px solid var(--line); }
+      .post-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 2px;
+        border-bottom: 1px solid var(--line);
+      }
+      .post-thumb {
+        flex: none;
+        width: 96px;
+        height: 54px;
+        object-fit: cover;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--pale);
+        display: block;
+      }
+      .post-thumb.mimi { object-fit: contain; padding: 4px; }
+      .post-main { flex: 1 1 auto; min-width: 0; }
+      .post-title { font-size: 14.5px; font-weight: 700; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+      .post-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 3px 0 0; }
+      .post-date { color: var(--sub); font-size: 12px; }
+      .post-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+      .post-tag {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.5;
+        padding: 1px 8px;
+        border-radius: 3px;
+        background: var(--pale);
+        color: var(--blue);
+      }
+      .post-actions { flex: none; display: flex; gap: 6px; }
+      .post-actions button { font-size: 12px; padding: 4px 12px; }
+      .list-empty { color: var(--sub); font-size: 13px; padding: 14px 2px; margin: 0; }
+      #list-status { color: var(--sub); font-size: 13px; margin: 8px 0 0; min-height: 1.5em; }
+      #list-status.error { color: #9b2c2c; font-weight: 700; }
       /* --- 選択時に出る装飾バー（note式） --- */
       #fmtbar {
         position: fixed;
@@ -796,7 +860,22 @@
       </section>
 
       <section id="list-panel" hidden>
-        <h2>過去の記事</h2>
+        <div class="list-head">
+          <h2>過去の記事</h2>
+          <div class="list-head-right">
+            <span id="list-count"></span>
+            <button id="list-refresh" type="button">更新</button>
+          </div>
+        </div>
+        <div class="list-controls">
+          <input id="list-search" type="search" placeholder="タイトル・説明・タグ・本文で検索" aria-label="過去の記事を検索" autocomplete="off">
+          <select id="list-sort" aria-label="並べ替え">
+            <option value="new">新しい順</option>
+            <option value="old">古い順</option>
+            <option value="title">タイトル順</option>
+          </select>
+        </div>
+        <div id="list-tags" class="chips"></div>
         <div id="post-list"></div>
         <p id="list-status"></p>
       </section>
@@ -856,7 +935,7 @@
           本文は Scrapbox と同じで、打った行がその場で姿を変えます。## で見出し、- で箇条書き、**文字** で太字、&gt; で引用です。
           文字を選ぶと装飾バーが出ます。ショートカットは、太字 Ctrl+B／リンク Ctrl+K／取消線 Ctrl+Shift+X、選択して [ や * のキーでも装飾できます。
           下書きは自動でこのブラウザに保存されます。「公開する」を押すと記事がサイトに送られ、数分で反映されます。
-          過去の記事は上の「過去の記事」から開いて直せます。記事の削除は /admin/ の編集画面からできます。
+          過去の記事は上の「過去の記事」から検索・並べ替えして開いて直せます。記事の削除も一覧の「削除」からできます。
         </p>
       </div>
     </main>
@@ -864,6 +943,7 @@
     <div id="tag-dialog" class="tag-dialog-backdrop" hidden>
       <div class="tag-dialog" role="dialog" aria-modal="true" aria-labelledby="tag-dialog-msg">
         <p id="tag-dialog-msg"></p>
+        <div id="tag-dialog-extra" class="tag-dialog-extra" hidden></div>
         <div class="tag-dialog-actions">
           <button type="button" id="tag-dialog-cancel">キャンセル</button>
           <button type="button" id="tag-dialog-ok" class="primary">OK</button>
@@ -1139,12 +1219,22 @@
         }
       }
 
-      function confirmTagDialog(message, okLabel, cancelLabel) {
+      function openConfirmDialog(options) {
+        const opts = options && typeof options === "object" ? options : { message: String(options || "") };
         return new Promise((resolve) => {
-          const overlay = $("tag-dialog"), msg = $("tag-dialog-msg"), ok = $("tag-dialog-ok"), cancel = $("tag-dialog-cancel");
-          msg.textContent = message;
-          ok.textContent = okLabel;
-          cancel.textContent = cancelLabel || "キャンセル";
+          const overlay = $("tag-dialog"), msg = $("tag-dialog-msg"), extra = $("tag-dialog-extra"), ok = $("tag-dialog-ok"), cancel = $("tag-dialog-cancel");
+          msg.textContent = opts.message || "";
+          if (opts.extra) {
+            extra.textContent = opts.extra;
+            extra.className = "tag-dialog-extra" + (opts.warning ? " warning" : "");
+            extra.hidden = false;
+          } else {
+            extra.textContent = "";
+            extra.hidden = true;
+          }
+          ok.textContent = opts.okLabel || "OK";
+          ok.className = opts.okClass || "primary";
+          cancel.textContent = opts.cancelLabel || "キャンセル";
           overlay.hidden = false;
           const finish = (value) => {
             overlay.hidden = true;
@@ -1163,6 +1253,9 @@
           document.addEventListener("keydown", onKey);
           cancel.focus();
         });
+      }
+      function confirmTagDialog(message, okLabel, cancelLabel) {
+        return openConfirmDialog({ message, okLabel, cancelLabel });
       }
 
       function openChoiceDialog(message, buttons) {
@@ -3050,53 +3143,393 @@
         setStatus(`「${item.parsed.title || item.name}」を開きました`, false);
         window.scrollTo({ top: 0 });
       }
+      // --- 過去の記事の一覧（検索・並べ替え・削除） ---
+      const MIMI_THUMB = "/images/29.webp";
+      const POST_LIST_CONCURRENCY = 5;
+      let postsCache = null; // null: まだ取っていない / 配列: 読み込み済み（ページを読み直すまで保つ）
+      let postsLoadingPromise = null;
+      let listSelectedTag = "";
+      let listSortMode = "new";
+      let listDeletingPaths = new Set();
+      let postProgressText = "";
+      const postProgressListeners = new Set();
+
+      function emitPostProgress(text) {
+        postProgressText = text || "";
+        const st = $("list-status");
+        if (st) {
+          st.classList.remove("error");
+          st.textContent = postProgressText;
+        }
+        for (const fn of postProgressListeners) {
+          try { fn(postProgressText); } catch {}
+        }
+      }
+      function subscribePostProgress(fn) {
+        postProgressListeners.add(fn);
+        try { fn(postProgressText); } catch {}
+        return () => postProgressListeners.delete(fn);
+      }
+      function normalizeSearchText(s) {
+        return String(s == null ? "" : s).normalize("NFKC").toLowerCase();
+      }
+      function listPostThumb(post) {
+        const explicit = typeof post.image === "string" ? post.image.trim() : "";
+        if (explicit) return explicit;
+        const match = /!\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+[^)]*)?\)/.exec(post.body || "");
+        if (!match) return null;
+        const url = match[1].trim();
+        return url || null;
+      }
+      async function fetchPostText(it) {
+        const headers = getToken() ? ghHeaders() : {};
+        if (it && typeof it.content === "string" && it.content) {
+          try { return b64decode(it.content); } catch {}
+        }
+        if (it && it.url) {
+          const r = await fetch(it.url, { headers });
+          if (!r.ok) { const err = new Error("GET"); err.status = r.status; throw err; }
+          const j = await r.json();
+          if (j && typeof j.content === "string") return b64decode(j.content);
+          if (j && j.download_url) {
+            const dr = await fetch(j.download_url, { headers });
+            if (!dr.ok) { const err = new Error("GET"); err.status = dr.status; throw err; }
+            return await dr.text();
+          }
+        }
+        if (it && it.download_url) {
+          const r = await fetch(it.download_url, { headers });
+          if (!r.ok) { const err = new Error("GET"); err.status = r.status; throw err; }
+          return await r.text();
+        }
+        throw new Error("本文を取得できませんでした");
+      }
+      async function loadPosts(force) {
+        if (!force && postsCache) return postsCache;
+        if (postsLoadingPromise) return postsLoadingPromise;
+        postsLoadingPromise = (async () => {
+          const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${POSTS_DIR}?ref=${BRANCH}`, { headers: getToken() ? ghHeaders() : {} });
+          if (!res.ok) { const err = new Error("GET"); err.status = res.status; throw err; }
+          const raw = await res.json();
+          const items = Array.isArray(raw)
+            ? raw.filter((x) => x && x.type === "file" && typeof x.name === "string" && x.name.endsWith(".md"))
+            : [];
+          if (!items.length) {
+            postsCache = [];
+            emitPostProgress("");
+            return postsCache;
+          }
+          const total = items.length;
+          let done = 0;
+          emitPostProgress(`読み込んでいます(0/${total})`);
+          const results = new Array(total);
+          let cursor = 0;
+          let failed = null;
+          const worker = async () => {
+            while (true) {
+              const i = cursor++;
+              if (i >= total) return;
+              const it = items[i];
+              const text = await fetchPostText(it);
+              const parsed = parsePost(text);
+              results[i] = {
+                path: it.path || `${POSTS_DIR}/${it.name}`,
+                name: it.name,
+                url: it.url || "",
+                download_url: it.download_url || "",
+                parsed,
+                title: parsed.title || "",
+                date: parsed.date || "",
+                desc: parsed.desc || "",
+                image: parsed.image || "",
+                tags: parsed.tags || [],
+                body: parsed.body || "",
+              };
+              done++;
+              emitPostProgress(`読み込んでいます(${done}/${total})`);
+            }
+          };
+          const workers = [];
+          for (let i = 0; i < Math.min(POST_LIST_CONCURRENCY, total); i++) {
+            workers.push(worker().catch((err) => { if (!failed) failed = err; }));
+          }
+          await Promise.all(workers);
+          if (failed) throw failed;
+          postsCache = results;
+          emitPostProgress("");
+          return postsCache;
+        })();
+        try {
+          return await postsLoadingPromise;
+        } finally {
+          postsLoadingPromise = null;
+        }
+      }
+      function listFilterTagNames() {
+        const names = [];
+        const add = (t) => {
+          const s = String(t || "").trim();
+          if (s && !names.includes(s)) names.push(s);
+        };
+        for (const t of tagList) add(t);
+        for (const p of postsCache || []) for (const t of p.tags || []) add(t);
+        return names;
+      }
+      function renderListTagChips() {
+        const wrap = $("list-tags");
+        wrap.innerHTML = "";
+        const names = listFilterTagNames();
+        for (const tag of names) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip" + (listSelectedTag === tag ? " on" : "");
+          b.textContent = tag;
+          b.dataset.tag = tag;
+          b.addEventListener("click", () => {
+            listSelectedTag = listSelectedTag === tag ? "" : tag;
+            renderListTagChips();
+            renderPostList();
+          });
+          wrap.appendChild(b);
+        }
+      }
+      function filteredSortedPosts() {
+        const all = postsCache || [];
+        const q = normalizeSearchText($("list-search").value).trim();
+        const terms = q ? q.split(/\s+/).filter(Boolean) : [];
+        const filtered = all.filter((p) => {
+          if (listSelectedTag && !(p.tags || []).includes(listSelectedTag)) return false;
+          if (!terms.length) return true;
+          const hay = normalizeSearchText([
+            p.title,
+            p.desc,
+            (p.tags || []).join(" "),
+            p.body,
+          ].join("\n"));
+          return terms.every((term) => hay.includes(term));
+        });
+        const cmpTitle = (a, b) => (a.title || a.name).localeCompare(b.title || b.name, "ja");
+        const cmpDate = (a, b) => (a.date || a.name.slice(0, 10)).localeCompare(b.date || b.name.slice(0, 10));
+        const sorted = filtered.slice();
+        if (listSortMode === "old") {
+          sorted.sort((a, b) => cmpDate(a, b) || a.name.localeCompare(b.name));
+        } else if (listSortMode === "title") {
+          sorted.sort((a, b) => cmpTitle(a, b) || cmpDate(b, a));
+        } else {
+          sorted.sort((a, b) => cmpDate(b, a) || b.name.localeCompare(a.name));
+        }
+        return sorted;
+      }
+      function renderPostList() {
+        const listEl = $("post-list");
+        const countEl = $("list-count");
+        listEl.innerHTML = "";
+        const all = postsCache || [];
+        if (!all.length) {
+          countEl.textContent = "全 0 件";
+          const p = document.createElement("p");
+          p.className = "list-empty";
+          p.textContent = "記事がまだありません。";
+          listEl.appendChild(p);
+          return;
+        }
+        const items = filteredSortedPosts();
+        countEl.textContent = `全 ${all.length} 件中 ${items.length} 件`;
+        if (!items.length) {
+          const p = document.createElement("p");
+          p.className = "list-empty";
+          p.textContent = "該当する記事はありません。";
+          listEl.appendChild(p);
+          return;
+        }
+        for (const item of items) {
+          const row = document.createElement("div");
+          row.className = "post-row";
+          row.dataset.path = item.path;
+          const thumb = document.createElement("img");
+          thumb.className = "post-thumb" + (listPostThumb(item) ? "" : " mimi");
+          thumb.alt = "";
+          thumb.loading = "lazy";
+          thumb.src = listPostThumb(item) || MIMI_THUMB;
+          thumb.onerror = () => {
+            thumb.onerror = null;
+            thumb.src = MIMI_THUMB;
+            thumb.classList.add("mimi");
+          };
+          row.appendChild(thumb);
+          const main = document.createElement("div");
+          main.className = "post-main";
+          const title = document.createElement("div");
+          title.className = "post-title";
+          title.textContent = item.title || item.name;
+          main.appendChild(title);
+          const meta = document.createElement("div");
+          meta.className = "post-meta";
+          const date = document.createElement("span");
+          date.className = "post-date";
+          date.textContent = item.date || item.name.slice(0, 10);
+          meta.appendChild(date);
+          if (item.tags && item.tags.length) {
+            const tags = document.createElement("span");
+            tags.className = "post-tags";
+            for (const t of item.tags) {
+              const tag = document.createElement("span");
+              tag.className = "post-tag";
+              tag.textContent = t;
+              tags.appendChild(tag);
+            }
+            meta.appendChild(tags);
+          }
+          main.appendChild(meta);
+          row.appendChild(main);
+          const actions = document.createElement("div");
+          actions.className = "post-actions";
+          const openBtn = document.createElement("button");
+          openBtn.type = "button";
+          openBtn.className = "post-open";
+          openBtn.textContent = "開く";
+          openBtn.addEventListener("click", () => {
+            openPost({ path: item.path, name: item.name, parsed: item.parsed });
+          });
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "ghost post-delete";
+          delBtn.textContent = "削除";
+          delBtn.disabled = listDeletingPaths.has(item.path);
+          delBtn.addEventListener("click", () => deletePostEntry(item, delBtn));
+          actions.appendChild(openBtn);
+          actions.appendChild(delBtn);
+          row.appendChild(actions);
+          listEl.appendChild(row);
+        }
+      }
+      async function openListPanel(force) {
+        const panel = $("list-panel");
+        if (!panel.hidden) return;
+        panel.hidden = false;
+        const st = $("list-status");
+        const refreshBtn = $("list-refresh");
+        if (!force && postsCache) {
+          renderListTagChips();
+          renderPostList();
+          return;
+        }
+        if (!postsCache) {
+          $("list-count").textContent = "";
+          $("post-list").innerHTML = "";
+          renderListTagChips();
+        }
+        st.classList.remove("error");
+        st.textContent = "読み込んでいます…";
+        refreshBtn.disabled = true;
+        try {
+          await loadPosts(force);
+          renderListTagChips();
+          renderPostList();
+          st.textContent = postsCache && postsCache.length ? "" : "記事がまだありません。";
+        } catch {
+          st.classList.add("error");
+          st.textContent = "一覧を読み込めませんでした。接続設定のトークンを確認してください。";
+        } finally {
+          refreshBtn.disabled = false;
+        }
+      }
+      function deleteFailureReason(err) {
+        const status = err && err.status;
+        if (status === 401 || status === 403) return `削除できませんでした（HTTP ${status}）。トークンの権限が足りません(リポジトリの書き込み権限が必要です)`;
+        if (status === 404) return "削除できませんでした（HTTP 404）。記事が見つかりませんでした";
+        if (status) return `削除できませんでした（HTTP ${status}）`;
+        if (err && err.message === "sha") return "削除できませんでした。sha を取得できませんでした";
+        return "削除できませんでした。通信できませんでした";
+      }
+      async function deletePostEntry(item, btn) {
+        if (listDeletingPaths.has(item.path)) return;
+        if (!getToken()) {
+          showTokenPanel(true);
+          $("list-status").classList.remove("error");
+          $("list-status").textContent = "先に接続設定でトークンを保存してください";
+          return;
+        }
+        const hasDraft = drafts.some((d) => d && d.editingPath === item.path) || editingPath === item.path;
+        const title = item.title || item.name;
+        const message = `『${title}』を削除します。サイトからも消えます。元に戻せません(GitHub の履歴には残ります)`;
+        const extra = hasDraft
+          ? "この記事の編集中の下書きがあります。下書きは残り、新しい記事として公開できるようになります"
+          : "";
+        const ok = await openConfirmDialog({ message, extra, okLabel: "削除する", cancelLabel: "やめる" });
+        if (!ok) return;
+        listDeletingPaths.add(item.path);
+        btn.disabled = true;
+        try {
+          const baseUrl = item.url
+            ? item.url.split("?")[0]
+            : `https://api.github.com/repos/${REPO}/contents/${encodeURIComponent(item.path)}`;
+          const getUrl = item.url && item.url.includes("?")
+            ? item.url
+            : `${baseUrl}${item.url ? `?ref=${BRANCH}` : "?ref=" + BRANCH}`;
+          const gr = await fetch(getUrl, { headers: ghHeaders() });
+          if (!gr.ok) { const err = new Error("GET"); err.status = gr.status; throw err; }
+          const gj = await gr.json();
+          if (!gj || typeof gj.sha !== "string" || !gj.sha) throw new Error("sha");
+          const dr = await fetch(baseUrl, {
+            method: "DELETE",
+            headers: { ...ghHeaders(), "Content-Type": "application/json" },
+            body: JSON.stringify({ message: `記事を削除: ${item.name}`, sha: gj.sha, branch: BRANCH }),
+          });
+          if (!dr.ok) { const err = new Error("DELETE"); err.status = dr.status; throw err; }
+          postsCache = (postsCache || []).filter((p) => p.path !== item.path);
+          for (const d of drafts) {
+            if (d && d.editingPath === item.path) d.editingPath = null;
+          }
+          if (editingPath === item.path) {
+            editingPath = null;
+            $("publish").textContent = "公開する";
+          }
+          persistDrafts();
+          renderListTagChips();
+          renderPostList();
+          const st = $("list-status");
+          st.classList.remove("error");
+          st.textContent = `『${title}』を削除しました。数分でサイトから消えます`;
+        } catch (err) {
+          const reason = deleteFailureReason(err);
+          const st = $("list-status");
+          st.classList.add("error");
+          st.textContent = reason;
+          setStatus(reason, true);
+        } finally {
+          listDeletingPaths.delete(item.path);
+          if (btn && btn.isConnected) btn.disabled = false;
+        }
+      }
       $("list-open").addEventListener("click", async () => {
         const panel = $("list-panel");
-        panel.hidden = !panel.hidden;
-        if (panel.hidden) return;
-        const listEl = $("post-list");
+        if (!panel.hidden) { panel.hidden = true; return; }
+        await openListPanel(false);
+      });
+      $("list-refresh").addEventListener("click", async () => {
+        if (postsLoadingPromise) return;
         const st = $("list-status");
-        listEl.innerHTML = "";
+        st.classList.remove("error");
         st.textContent = "読み込んでいます…";
+        $("list-refresh").disabled = true;
         try {
-          const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${POSTS_DIR}?ref=${BRANCH}`, { headers: getToken() ? ghHeaders() : {} });
-          if (!res.ok) throw new Error(res.status);
-          const items = (await res.json()).filter((x) => x.type === "file" && x.name.endsWith(".md")).sort((a, b) => b.name.localeCompare(a.name));
-          if (!items.length) { st.textContent = "記事がまだありません。"; return; }
-          st.textContent = "";
-          for (const it of items) {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "post-item";
-            btn.textContent = it.name;
-            listEl.appendChild(btn);
-            btn.addEventListener("click", async () => {
-              st.textContent = "開いています…";
-              try {
-                const fr = await fetch(it.url, { headers: getToken() ? ghHeaders() : {} });
-                if (!fr.ok) throw new Error(fr.status);
-                const fj = await fr.json();
-                openPost({ path: it.path, name: it.name, parsed: parsePost(b64decode(fj.content)) });
-              } catch { st.textContent = "開けませんでした。接続設定のトークンを確認してください。"; }
-            });
-            // 一覧にタイトルを出すため中身も読む
-            try {
-              const fr = await fetch(it.url, { headers: getToken() ? ghHeaders() : {} });
-              if (fr.ok) {
-                const fj = await fr.json();
-                const parsed = parsePost(b64decode(fj.content));
-                btn.innerHTML = "";
-                const ds = document.createElement("span");
-                ds.className = "pdate";
-                ds.textContent = parsed.date || it.name.slice(0, 10);
-                btn.appendChild(ds);
-                btn.appendChild(document.createTextNode(parsed.title || it.name));
-              }
-            } catch {}
-          }
+          await loadPosts(true);
+          renderListTagChips();
+          renderPostList();
+          st.textContent = postsCache && postsCache.length ? "" : "記事がまだありません。";
         } catch {
+          st.classList.add("error");
           st.textContent = "一覧を読み込めませんでした。接続設定のトークンを確認してください。";
+        } finally {
+          $("list-refresh").disabled = false;
         }
+      });
+      $("list-search").addEventListener("input", () => { renderPostList(); });
+      $("list-sort").addEventListener("change", (e) => {
+        const v = e.target.value;
+        listSortMode = v === "old" || v === "title" ? v : "new";
+        renderPostList();
       });
       $("new-btn").addEventListener("click", () => {
         if (draftDirty || saveTimer) commitDraft(true);
