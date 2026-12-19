@@ -139,7 +139,7 @@
         outline: none;
       }
       #desc::placeholder { color: var(--mk); }
-      /* --- 本文エディタ（Scrapbox式：行ごとに、その場で装飾が付く） --- */
+      /* --- 本文エディタ（CodeMirror 6：その場で装飾が付く） --- */
       #editor {
         font-size: 16.5px;
         line-height: 1.95;
@@ -147,46 +147,79 @@
         min-height: 42vh;
         cursor: text;
       }
-      #editor .ln {
+      #editor .cm-editor { background: transparent; }
+      #editor .cm-editor.cm-focused { outline: none; }
+      #editor .cm-scroller {
+        font-family: inherit;
+        line-height: inherit;
+        overflow: visible;
+      }
+      #editor .cm-content {
+        padding: 0;
+        caret-color: var(--ink);
+      }
+      #editor .cm-line {
         min-height: 1.95em;
         padding: 0 2px;
         border-radius: 3px;
         overflow-wrap: break-word;
-        white-space: pre-wrap;
       }
-      #editor .ln:focus { outline: none; }
-      #editor .ln.h2 {
+      #editor .cm-line.h2 {
+        position: relative;
         font-size: 24px;
         font-weight: 900;
         line-height: 1.5;
-        border-left: 6px solid var(--blue);
         padding-left: 14px;
-        margin: 0.9em 0 0.3em;
+        padding-top: 0.9em;
+        padding-bottom: 0.75em;
       }
-      #editor .ln.h3 {
+      #editor .cm-line.h2::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.9em;
+        bottom: 0.3em;
+        width: 6px;
+        background: var(--blue);
+      }
+      #editor .cm-line.h3 {
         font-size: 19px;
         font-weight: 900;
         border-bottom: 2px solid #b8cde0;
-        padding-bottom: 4px;
-        margin: 0.8em 0 0.3em;
+        padding-top: 0.8em;
+        padding-bottom: calc(4px + 0.3em);
       }
-      #editor .ln.h4 { font-weight: 900; margin: 0.7em 0 0.2em; }
-      #editor .ln.h4::before {
+      #editor .cm-line.h4 {
+        font-weight: 900;
+        padding-top: 0.7em;
+        padding-bottom: 0.2em;
+      }
+      #editor .cm-line.h4::before {
         content: "";
         display: inline-block;
         width: 8px; height: 8px;
         background: var(--blue);
         margin-right: 8px;
       }
-      #editor .ln.quote {
-        border-left: 4px solid var(--blue);
-        background: #eef3f8;
+      #editor .cm-line.quote {
+        position: relative;
+        isolation: isolate;
         color: #334155;
-        padding: 6px 14px;
-        margin: 0.3em 0;
+        padding: calc(6px + 0.3em) 14px;
       }
-      #editor .ln.list { padding-left: 1.6em; text-indent: -1.6em; }
-      #editor .ln.code {
+      #editor .cm-line.quote::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0.3em;
+        bottom: 0.3em;
+        background: #eef3f8;
+        border-left: 4px solid var(--blue);
+        z-index: -1;
+      }
+      #editor .cm-line.list { padding-left: 1.6em; text-indent: -1.6em; }
+      #editor .cm-line.code {
         font-family: ui-monospace, "SF Mono", Consolas, monospace;
         font-size: 13.5px;
         line-height: 1.6;
@@ -194,17 +227,41 @@
         padding: 2px 14px;
       }
       #editor .mk { color: var(--mk); }
-      #editor .ln strong { font-weight: 700; }
-      #editor .ln code {
+      #editor .cm-md-strong { font-weight: 700; }
+      #editor .cm-md-del { text-decoration: line-through; }
+      #editor .cm-md-code {
         background: #eef3f8;
         color: #08355e;
         padding: 2px 6px;
         border-radius: 3px;
         font-size: 0.92em;
       }
-      #editor .ln a { color: var(--blue); text-decoration: underline; pointer-events: none; }
-      #editor .ln img { max-width: 100%; border-radius: 5px; }
-      #editor .placeholder { color: var(--mk); }
+      #editor .cm-md-link { color: var(--blue); text-decoration: underline; pointer-events: none; }
+      #editor .cm-md-img { display: inline-block; max-width: 100%; vertical-align: bottom; }
+      #editor .cm-md-img img { max-width: 100%; border-radius: 5px; display: block; }
+      #editor-fallback {
+        width: 100%;
+        min-height: 42vh;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--card);
+        color: var(--ink);
+        font: inherit;
+        font-size: 16.5px;
+        line-height: 1.95;
+        padding: 10px 12px;
+        resize: vertical;
+      }
+      #editor-warning {
+        margin: 0 0 8px;
+        padding: 8px 12px;
+        border: 1px solid #e4b98a;
+        border-radius: 6px;
+        background: #fff4e5;
+        color: #6b3d0a;
+        font-size: 13px;
+        line-height: 1.7;
+      }
       .toolbar {
         display: flex;
         align-items: center;
@@ -339,6 +396,26 @@
       </div>
     </main>
 
+    <script type="importmap">
+      {
+        "imports": {
+          "@codemirror/state": "https://esm.sh/@codemirror/state@6.7.6?target=es2022",
+          "@codemirror/view": "https://esm.sh/@codemirror/view@6.44.3?external=@codemirror/state&target=es2022",
+          "@codemirror/commands": "https://esm.sh/@codemirror/commands@6.11.2?external=@codemirror/state,@codemirror/view,@codemirror/language,@lezer/common&target=es2022",
+          "@codemirror/language": "https://esm.sh/@codemirror/language@6.13.1?external=@codemirror/state,@codemirror/view,@lezer/common,@lezer/highlight,@lezer/lr&target=es2022",
+          "@codemirror/lang-markdown": "https://esm.sh/@codemirror/lang-markdown@6.5.3?external=@codemirror/state,@codemirror/view,@codemirror/language,@codemirror/commands,@codemirror/autocomplete,@codemirror/lang-html,@lezer/common,@lezer/markdown&target=es2022",
+          "@codemirror/autocomplete": "https://esm.sh/@codemirror/autocomplete@6.20.4?external=@codemirror/state,@codemirror/view,@codemirror/language,@lezer/common&target=es2022",
+          "@codemirror/lang-html": "https://esm.sh/@codemirror/lang-html@6.4.12?external=@codemirror/state,@codemirror/view,@codemirror/language,@codemirror/autocomplete,@lezer/common,@lezer/css,@lezer/html&target=es2022",
+          "@lezer/common": "https://esm.sh/@lezer/common@1.5.7?target=es2022",
+          "@lezer/highlight": "https://esm.sh/@lezer/highlight@1.2.5?target=es2022",
+          "@lezer/lr": "https://esm.sh/@lezer/lr@1.4.14?target=es2022",
+          "@lezer/markdown": "https://esm.sh/@lezer/markdown@1.8.3?external=@lezer/common&target=es2022",
+          "@lezer/css": "https://esm.sh/@lezer/css@1.3.9?external=@lezer/common&target=es2022",
+          "@lezer/html": "https://esm.sh/@lezer/html@1.3.14?external=@lezer/common&target=es2022",
+          "@lezer/javascript": "https://esm.sh/@lezer/javascript@1.5.8?external=@lezer/common&target=es2022"
+        }
+      }
+    </script>
     <script>
       const REPO = "kokenamazu-boop/kokenamazu-boop.github.io";
       const BRANCH = "main";
@@ -377,280 +454,451 @@
       }
       dateEl.value = todayStr();
 
-      /* ================= 本文エディタ（行単位・その場装飾） ================= */
-      const editor = $("editor");
-      let currentLine = null; // 編集中の行（生テキスト表示）
+      /* ================= 本文エディタ（CodeMirror 6・その場装飾） ================= */
+      const editorEl = $("editor");
+      let cm = null;
+      let cmView = null;
+      let fallbackTa = null;
+      let pendingText = "";
 
-      function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+      function editorFallback(reason) {
+        console.warn("CodeMirror を読み込めないため、本文は通常の入力欄にします。", reason);
+        editorEl.innerHTML = "";
+        const warn = document.createElement("p");
+        warn.id = "editor-warning";
+        warn.setAttribute("role", "alert");
+        warn.textContent = "本文エディタ（CodeMirror）を読み込めませんでした。本文欄だけ通常の入力欄で表示しています。";
+        const ta = document.createElement("textarea");
+        ta.id = "editor-fallback";
+        ta.setAttribute("aria-label", "本文");
+        ta.value = pendingText;
+        ta.addEventListener("input", saveDraft);
+        editorEl.appendChild(warn);
+        editorEl.appendChild(ta);
+        fallbackTa = ta;
+        document.documentElement.dataset.editorMode = "fallback";
+      }
 
-      // 行の種類を判定（コードブロック内かどうかは前後関係で決める）
-      function lineKind(raw, inCode) {
-        if (/^```/.test(raw)) return "fence";
-        if (inCode) return "code";
-        if (/^#{1,2}\s/.test(raw)) return "h2";
-        if (/^#{3}\s/.test(raw)) return "h3";
-        if (/^#{4}\s/.test(raw)) return "h4";
-        if (/^>\s?/.test(raw)) return "quote";
-        if (/^\s*-\s+/.test(raw)) return "list";
-        return "";
-      }
-      // 全行の種類を再計算（コードブロックの開閉を追う）
-      function refreshKinds() {
-        let inCode = false;
-        [...editor.children].forEach((ln) => {
-          const k = lineKind(ln.dataset.raw || "", inCode);
-          if (k === "fence") inCode = !inCode;
-          ln.className = "ln" + (k ? " " + (k === "fence" ? "code" : k) : "");
-          ln.dataset.kind = k;
-        });
-      }
-      // 表示用HTML（記号は薄く、装飾はその場で効く）
-      function renderLineHTML(raw) {
-        if (raw === "") return '<span class="placeholder">​</span>';
-        let s = esc(raw);
-        // 行頭の記号
-        s = s.replace(/^(#{1,4}\s)/, '<span class="mk">$1</span>');
-        s = s.replace(/^(&gt;\s?)/, '<span class="mk">$1</span>');
-        s = s.replace(/^(\s*-\s+)/, '<span class="mk">$1</span>');
-        // 画像 → その場で表示
-        s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img alt="$1" src="$2">');
-        // 太字
-        s = s.replace(/\*\*([^*]+)\*\*/g, '<span class="mk">**</span><strong>$1</strong><span class="mk">**</span>');
-        // 取り消し線
-        s = s.replace(/~~([^~]+)~~/g, '<span class="mk">~~</span><del>$1</del><span class="mk">~~</span>');
-        // インラインコード
-        s = s.replace(/`([^`]+)`/g, '<span class="mk">`</span><code>$1</code><span class="mk">`</span>');
-        // リンク
-        s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<span class="mk">[</span><a href="$2">$1</a><span class="mk">]($2)</span>');
-        return s;
-      }
-      function makeLine(raw) {
-        const d = document.createElement("div");
-        d.className = "ln";
-        d.dataset.raw = raw;
-        d.innerHTML = renderLineHTML(raw);
-        return d;
+      function getEditorText() {
+        if (cmView) return cmView.state.doc.toString();
+        if (fallbackTa) return fallbackTa.value;
+        return pendingText;
       }
       function setEditorText(text) {
-        editor.innerHTML = "";
-        const lines = (text === "" ? [""] : text.split("\n"));
-        lines.forEach((raw) => editor.appendChild(makeLine(raw)));
-        currentLine = null;
-        refreshKinds();
-      }
-      function getEditorText() {
-        return [...editor.children].map((ln) => {
-          if (ln === currentLine) return ln.textContent.replace(/​/g, "");
-          return ln.dataset.raw || "";
-        }).join("\n");
-      }
-      // 行を「表示状態」にする
-      function renderLine(ln) {
-        ln.contentEditable = "false";
-        ln.innerHTML = renderLineHTML(ln.dataset.raw || "");
-      }
-      // 行を「編集状態」にする（生テキスト＋キャレット）
-      function editLine(ln, caretOffset) {
-        if (currentLine && currentLine !== ln) {
-          currentLine.dataset.raw = currentLine.textContent.replace(/​/g, "");
-          renderLine(currentLine);
-        }
-        currentLine = ln;
-        ln.contentEditable = "true";
-        ln.textContent = ln.dataset.raw || "";
-        ln.focus();
-        placeCaret(ln, caretOffset == null ? (ln.dataset.raw || "").length : caretOffset);
-        refreshKinds();
-      }
-      function placeCaret(ln, offset) {
-        const sel = window.getSelection();
-        const range = document.createRange();
-        const node = ln.firstChild;
-        if (!node) { range.setStart(ln, 0); }
-        else { range.setStart(node, Math.min(offset, node.textContent.length)); }
-        range.collapse(true);
-        sel.removeAllRanges();
-        sel.addRange(range);
-      }
-      function caretOffset() {
-        const sel = window.getSelection();
-        if (!sel.rangeCount || !currentLine) return 0;
-        const r = sel.getRangeAt(0);
-        if (!currentLine.contains(r.startContainer)) return 0;
-        return r.startOffset;
-      }
-      editor.addEventListener("mousedown", (e) => {
-        const ln = e.target.closest(".ln");
-        if (!ln) {
-          // 余白をクリックしたら最後の行へ
-          const last = editor.lastElementChild;
-          if (last) { e.preventDefault(); editLine(last, null); }
+        const t = text == null ? "" : String(text);
+        if (!cmView) {
+          pendingText = t;
+          if (fallbackTa) fallbackTa.value = t;
           return;
         }
-        if (ln === currentLine) return;
-        e.preventDefault();
-        // クリック位置に近いキャレット位置を、生テキスト上で推定する
-        editLine(ln, null);
-        const range = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
-        if (range && ln.contains(range.startContainer)) placeCaret(ln, range.startOffset);
-      });
-      editor.addEventListener("input", () => {
-        if (!currentLine) return;
-        currentLine.dataset.raw = currentLine.textContent.replace(/​/g, "");
-        refreshKinds();
+        endLink();
+        hideFmtbar();
+        // 新しい状態に差し替えて、元に戻す履歴を空にする
+        cmView.setState(cm.state.EditorState.create({ doc: t, extensions: buildExtensions() }));
+      }
+
+      const INLINE_MD_RE = /!\[([^\]]*)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|~~([^~]+)~~|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
+
+      function buildDecorations(view) {
+        const { Decoration, WidgetType } = cm.view;
+        const doc = view.state.doc;
+        const deco = [];
+        const selRanges = view.state.selection.ranges;
+        const visibleLines = new Set();
+        let lastLineNeeded = 1;
+        for (const vr of view.visibleRanges) {
+          const a = doc.lineAt(vr.from).number;
+          const b = doc.lineAt(vr.to).number;
+          for (let n = a; n <= b; n++) visibleLines.add(n);
+          if (b > lastLineNeeded) lastLineNeeded = b;
+        }
+        class ImageWidget extends WidgetType {
+          constructor(alt, src) { super(); this.alt = alt; this.src = src; }
+          eq(other) { return other.alt === this.alt && other.src === this.src; }
+          toDOM() {
+            const wrap = document.createElement("span");
+            wrap.className = "cm-md-img";
+            const img = document.createElement("img");
+            img.alt = this.alt;
+            img.src = this.src;
+            img.draggable = false;
+            wrap.appendChild(img);
+            return wrap;
+          }
+          ignoreEvent() { return false; }
+        }
+        const mk = (from, to) => deco.push(Decoration.mark({ class: "mk" }).range(from, to));
+        let inCode = false;
+        for (let n = 1; n <= lastLineNeeded; n++) {
+          const line = doc.line(n);
+          const raw = line.text;
+          let kind;
+          if (/^```/.test(raw)) { kind = "fence"; inCode = !inCode; }
+          else if (inCode) kind = "code";
+          else if (/^#{1,2}\s/.test(raw)) kind = "h2";
+          else if (/^#{3}\s/.test(raw)) kind = "h3";
+          else if (/^#{4}\s/.test(raw)) kind = "h4";
+          else if (/^>\s?/.test(raw)) kind = "quote";
+          else if (/^\s*-\s+/.test(raw)) kind = "list";
+          else kind = "";
+          if (!visibleLines.has(n)) continue;
+          const cls = kind === "fence" ? "code" : kind;
+          if (cls) deco.push(Decoration.line({ class: cls }).range(line.from));
+          if (kind === "h2" || kind === "h3" || kind === "h4") {
+            const m = raw.match(/^(#{1,4}\s)/);
+            if (m) mk(line.from, line.from + m[1].length);
+          } else if (kind === "quote") {
+            const m = raw.match(/^(>\s?)/);
+            if (m) mk(line.from, line.from + m[1].length);
+          } else if (kind === "list") {
+            const m = raw.match(/^(\s*-\s+)/);
+            if (m) mk(line.from, line.from + m[1].length);
+          }
+          if (kind === "code" || kind === "fence") continue;
+          const active = selRanges.some((r) => r.from <= line.to && r.to >= line.from);
+          const re = new RegExp(INLINE_MD_RE.source, "g");
+          let m;
+          while ((m = re.exec(raw))) {
+            const start = line.from + m.index;
+            const end = start + m[0].length;
+            if (m[1] !== undefined) {
+              // 画像
+              if (!active) {
+                deco.push(Decoration.replace({ widget: new ImageWidget(m[1], m[2]) }).range(start, end));
+              } else {
+                mk(start, start + 2);
+                const closeAt = start + 2 + m[1].length;
+                mk(closeAt, end);
+              }
+            } else if (m[3] !== undefined) {
+              // 太字
+              mk(start, start + 2);
+              deco.push(Decoration.mark({ class: "cm-md-strong" }).range(start + 2, end - 2));
+              mk(end - 2, end);
+            } else if (m[4] !== undefined) {
+              // 取消線
+              mk(start, start + 2);
+              deco.push(Decoration.mark({ class: "cm-md-del" }).range(start + 2, end - 2));
+              mk(end - 2, end);
+            } else if (m[5] !== undefined) {
+              // インラインコード
+              mk(start, start + 1);
+              deco.push(Decoration.mark({ class: "cm-md-code" }).range(start + 1, end - 1));
+              mk(end - 1, end);
+            } else if (m[6] !== undefined) {
+              // リンク
+              const innerEnd = start + 1 + m[6].length;
+              mk(start, start + 1);
+              deco.push(Decoration.mark({ class: "cm-md-link" }).range(start + 1, innerEnd));
+              mk(innerEnd, end);
+            }
+          }
+        }
+        return Decoration.set(deco, true);
+      }
+
+      function selectedLineRange(state) {
+        const main = state.selection.main;
+        const doc = state.doc;
+        const first = doc.lineAt(main.from).number;
+        let last = doc.lineAt(main.to).number;
+        if (main.to > main.from && main.to === doc.lineAt(main.to).from) last--;
+        if (last < first) last = first;
+        return { first, last };
+      }
+
+      function applyLineEdits(view, edits) {
+        if (!edits.length) return;
+        const state = view.state;
+        const main = state.selection.main;
+        const changes = edits.map((e) => ({ from: e.lineFrom, to: e.lineFrom + e.removeLen, insert: e.insert }));
+        const spec = { changes, annotations: cm.cmd.isolateHistory.of("full") };
+        if (state.selection.ranges.length === 1 && main.empty) {
+          const own = edits.find((e) => e.lineFrom <= main.from && main.from <= e.lineEnd);
+          if (own) {
+            let delta = 0;
+            for (const e of edits) {
+              if (e.lineFrom < own.lineFrom) delta += e.insert.length - e.removeLen;
+            }
+            const off = main.from - own.lineFrom;
+            const newOff = off <= own.removeLen ? own.insert.length : off - own.removeLen + own.insert.length;
+            const pos = own.lineFrom + delta + newOff;
+            spec.selection = { anchor: pos, head: pos };
+          }
+        }
+        view.dispatch(spec);
+      }
+
+      function setLinePrefix(kind) {
+        if (!cmView) return;
+        const state = cmView.state;
+        const { first, last } = selectedLineRange(state);
+        const want = kind === "h2" ? "## " : kind === "h3" ? "### " : kind === "quote" ? "> " : kind === "list" ? "- " : "";
+        const edits = [];
+        for (let n = first; n <= last; n++) {
+          const line = state.doc.line(n);
+          const raw = line.text;
+          const m = raw.match(/^(#{1,4}\s|>\s?|\s*-\s+)/);
+          const cur = m ? m[1] : "";
+          const next = cur === want ? "" : want;
+          if (next !== cur) {
+            edits.push({ lineFrom: line.from, lineEnd: line.to, removeLen: cur.length, insert: next });
+          }
+        }
+        applyLineEdits(cmView, edits);
         saveDraft();
-      });
-      editor.addEventListener("keydown", (e) => {
-        if (!currentLine) return;
-        // --- 装飾ショートカット（note式＋Scrapbox式） ---
-        const mod = e.ctrlKey || e.metaKey;
-        if (mod && e.key.toLowerCase() === "b") { e.preventDefault(); wrapSelection("**", "**"); return; }
-        if (mod && e.key.toLowerCase() === "k") { e.preventDefault(); startLink(); return; }
-        if (mod && e.shiftKey && e.key.toLowerCase() === "x") { e.preventDefault(); wrapSelection("~~", "~~"); return; }
-        if (e.ctrlKey && e.altKey && e.key === "2") { e.preventDefault(); setLinePrefix("h2"); return; }
-        if (e.ctrlKey && e.altKey && e.key === "3") { e.preventDefault(); setLinePrefix("h3"); return; }
-        if (e.ctrlKey && e.altKey && e.key === "0") { e.preventDefault(); setLinePrefix(""); return; }
-        if (!mod && !e.altKey && (e.key === "[" || e.key === "*")) {
-          const s = selOffsets();
-          if (s && !s.collapsed) {
-            e.preventDefault();
-            if (e.key === "[") startLink();
-            else wrapSelection("**", "**");
-            return;
-          }
+        updateFmtbar();
+      }
+
+      function indentLines(view) {
+        const state = view.state;
+        const { first, last } = selectedLineRange(state);
+        const edits = [];
+        for (let n = first; n <= last; n++) {
+          const line = state.doc.line(n);
+          edits.push({ lineFrom: line.from, lineEnd: line.to, removeLen: 0, insert: "  " });
         }
-        const raw = currentLine.textContent.replace(/​/g, "");
-        const off = caretOffset();
-        if (e.key === "Enter") {
-          e.preventDefault();
-          const before = raw.slice(0, off), after = raw.slice(off);
-          currentLine.dataset.raw = before;
-          currentLine.textContent = before;
-          const nl = makeLine(after);
-          currentLine.after(nl);
-          editLine(nl, 0);
-          saveDraft();
-        } else if (e.key === "Backspace" && off === 0) {
-          const prev = currentLine.previousElementSibling;
-          if (prev) {
-            e.preventDefault();
-            const joinAt = (prev.dataset.raw || "").length;
-            prev.dataset.raw = (prev.dataset.raw || "") + raw;
-            const cur = currentLine;
-            editLine(prev, joinAt);
-            cur.remove();
-            refreshKinds();
-            saveDraft();
-          }
-        } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-          const sib = e.key === "ArrowUp" ? currentLine.previousElementSibling : currentLine.nextElementSibling;
-          if (sib) {
-            e.preventDefault();
-            editLine(sib, Math.min(off, (sib.dataset.raw || "").length));
-          }
-        } else if (e.key === "Tab") {
-          e.preventDefault();
-          document.execCommand("insertText", false, "  ");
+        applyLineEdits(view, edits);
+        return true;
+      }
+      function dedentLines(view) {
+        const state = view.state;
+        const { first, last } = selectedLineRange(state);
+        const edits = [];
+        for (let n = first; n <= last; n++) {
+          const line = state.doc.line(n);
+          const m = line.text.match(/^( {1,2}|\t)/);
+          if (m) edits.push({ lineFrom: line.from, lineEnd: line.to, removeLen: m[1].length, insert: "" });
         }
-      });
-      editor.addEventListener("paste", (e) => {
-        e.preventDefault();
-        const text = (e.clipboardData || window.clipboardData).getData("text");
-        if (!currentLine) return;
-        const off = caretOffset();
-        const raw = currentLine.textContent.replace(/​/g, "");
-        const parts = text.replace(/\r\n?/g, "\n").split("\n");
-        if (parts.length === 1) {
-          document.execCommand("insertText", false, parts[0]);
-          return;
+        if (!edits.length) return true;
+        applyLineEdits(view, edits);
+        return true;
+      }
+
+      let mdDecoPlugin = null;
+
+      function isInCodeBlock(state, lineNumber) {
+        let inCode = false;
+        for (let n = 1; n < lineNumber; n++) {
+          if (/^```/.test(state.doc.line(n).text)) inCode = !inCode;
         }
-        const first = raw.slice(0, off) + parts[0];
-        const lastText = parts[parts.length - 1] + raw.slice(off);
-        currentLine.dataset.raw = first;
-        currentLine.textContent = first;
-        let anchor = currentLine;
-        for (let i = 1; i < parts.length - 1; i++) {
-          const nl = makeLine(parts[i]);
-          anchor.after(nl);
-          anchor = nl;
+        return inCode;
+      }
+
+      function handleEnter(view) {
+        const state = view.state;
+        const main = state.selection.main;
+        if (!main.empty) return false;
+        const line = state.doc.lineAt(main.from);
+        if (isInCodeBlock(state, line.number)) return false;
+        const raw = line.text;
+        const list = raw.match(/^(\s*-\s+)/);
+        const quote = raw.match(/^(>\s?)/);
+        const m = list || quote;
+        if (!m) return false;
+        const prefix = m[1];
+        const rest = raw.slice(prefix.length);
+        if (quote && rest.trim() === "") {
+          view.dispatch({
+            changes: { from: line.from, to: line.to, insert: "" },
+            selection: { anchor: line.from },
+            annotations: cm.cmd.isolateHistory.of("full"),
+          });
+          return true;
         }
-        const last = makeLine(lastText);
-        anchor.after(last);
-        editLine(last, parts[parts.length - 1].length);
-        refreshKinds();
-        saveDraft();
-      });
+        if (list && rest.trim() === "") {
+          view.dispatch({
+            changes: { from: line.from, to: line.to, insert: "" },
+            selection: { anchor: line.from },
+            annotations: cm.cmd.isolateHistory.of("full"),
+          });
+          return true;
+        }
+        const insert = "\n" + prefix;
+        view.dispatch({
+          changes: { from: main.from, to: main.to, insert },
+          selection: { anchor: main.from + insert.length },
+          annotations: cm.cmd.isolateHistory.of("full"),
+        });
+        return true;
+      }
+
+      function buildExtensions() {
+        const { EditorView, keymap } = cm.view;
+        const { undo, redo, defaultKeymap, history } = cm.cmd;
+        const { indentUnit } = cm.lang;
+        return [
+          history(),
+          indentUnit.of("  "),
+          EditorView.lineWrapping,
+          EditorView.updateListener.of((u) => {
+            if (u.docChanged) saveDraft();
+            if (u.selectionSet || u.docChanged) updateFmtbar();
+          }),
+          mdDecoPlugin,
+          keymap.of([
+            { key: "Enter", run: handleEnter },
+            { key: "Tab", run: indentLines, shift: dedentLines, preventDefault: true },
+            ...defaultKeymap,
+          ]),
+          EditorView.domEventHandlers({
+            paste(event, view) {
+              const text = event.clipboardData ? event.clipboardData.getData("text/plain") : null;
+              if (text == null) return false;
+              const sel = view.state.selection.main;
+              const trimmed = text.trim();
+              if (!sel.empty && trimmed && !/[\r\n]/.test(trimmed) && /^(https?:\/\/|mailto:|xmpp:|www\.)/i.test(trimmed)) {
+                event.preventDefault();
+                const url = /^www\./i.test(trimmed) ? "https://" + trimmed : trimmed;
+                const inner = view.state.sliceDoc(sel.from, sel.to);
+                const repl = `[${inner}](${url})`;
+                view.dispatch({
+                  changes: { from: sel.from, to: sel.to, insert: repl },
+                  selection: { anchor: sel.from + repl.length },
+                  userEvent: "input.paste",
+                  annotations: cm.cmd.isolateHistory.of("full"),
+                });
+                return true;
+              }
+              return false;
+            },
+            keydown(event, view) {
+              if (event.isComposing) return false;
+              const mod = event.ctrlKey || event.metaKey;
+              const sel = view.state.selection.main;
+              if (mod && !event.altKey) {
+                const k = event.key.toLowerCase();
+                if (k === "z") {
+                  event.preventDefault();
+                  if (event.shiftKey) redo(view); else undo(view);
+                  return true;
+                }
+                if (k === "y" && !event.shiftKey) {
+                  event.preventDefault();
+                  redo(view);
+                  return true;
+                }
+                if (k === "b" && !event.shiftKey) { event.preventDefault(); wrapSelection("**", "**"); return true; }
+                if (k === "k" && !event.shiftKey) { event.preventDefault(); startLink(); return true; }
+                if (k === "x" && event.shiftKey) { event.preventDefault(); wrapSelection("~~", "~~"); return true; }
+              }
+              if (event.ctrlKey && event.altKey) {
+                if (event.key === "2") { event.preventDefault(); setLinePrefix("h2"); return true; }
+                if (event.key === "3") { event.preventDefault(); setLinePrefix("h3"); return true; }
+                if (event.key === "0") { event.preventDefault(); setLinePrefix(""); return true; }
+              }
+              if (!mod && !event.altKey && !sel.empty) {
+                if (event.key === "[") { event.preventDefault(); startLink(); return true; }
+                if (event.key === "*") { event.preventDefault(); wrapSelection("**", "**"); return true; }
+                if (event.key === "~") { event.preventDefault(); wrapSelection("~~", "~~"); return true; }
+                if (event.key === "`") { event.preventDefault(); wrapSelection("`", "`"); return true; }
+              }
+              return false;
+            },
+          }),
+        ];
+      }
+
+      function mountCodeMirror() {
+        if (!mdDecoPlugin) {
+          mdDecoPlugin = cm.view.ViewPlugin.fromClass(class {
+            constructor(view) { this.decorations = buildDecorations(view); }
+            update(u) {
+              if (u.docChanged || u.viewportChanged || u.selectionSet) {
+                this.decorations = buildDecorations(u.view);
+              }
+            }
+          }, { decorations: (v) => v.decorations });
+        }
+        editorEl.innerHTML = "";
+        const state = cm.state.EditorState.create({ doc: pendingText, extensions: buildExtensions() });
+        cmView = new cm.view.EditorView({ state, parent: editorEl });
+        document.documentElement.dataset.editorMode = "codemirror";
+        window.cmView = cmView;
+        updateFmtbar();
+      }
+
+      async function initEditor() {
+        try {
+          const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("load timeout")), 8000));
+          const mods = await Promise.race([
+            Promise.all([
+              import("@codemirror/state"),
+              import("@codemirror/view"),
+              import("@codemirror/commands"),
+              import("@codemirror/language"),
+              import("@codemirror/lang-markdown"),
+            ]),
+            timeout,
+          ]);
+          cm = { state: mods[0], view: mods[1], cmd: mods[2], lang: mods[3], md: mods[4] };
+          mountCodeMirror();
+          return "codemirror";
+        } catch (err) {
+          editorFallback(err);
+          return "fallback";
+        }
+      }
+
       /* ================= 選択範囲の装飾（note式バー＋Scrapbox式キー） ================= */
       const fmtbar = $("fmtbar");
       const linkInput = $("link-url");
       let linkMode = false;
       let savedSel = null; // {a, b} リンク入力中に選択範囲を保持
+      let linkAnchorRect = null;
 
       function selOffsets() {
-        if (!currentLine) return null;
-        const sel = window.getSelection();
-        if (!sel.rangeCount) return null;
-        const r = sel.getRangeAt(0);
-        if (!currentLine.contains(r.startContainer) || !currentLine.contains(r.endContainer)) return null;
-        const a = Math.min(r.startOffset, r.endOffset);
-        const b = Math.max(r.startOffset, r.endOffset);
-        return { a, b, collapsed: r.collapsed };
+        if (!cmView) return null;
+        const r = cmView.state.selection.main;
+        return { a: Math.min(r.from, r.to), b: Math.max(r.from, r.to), collapsed: r.empty };
       }
       function selectRange(a, b) {
-        if (!currentLine || !currentLine.firstChild) return;
-        const sel = window.getSelection();
-        const range = document.createRange();
-        const node = currentLine.firstChild;
-        range.setStart(node, Math.min(a, node.textContent.length));
-        range.setEnd(node, Math.min(b, node.textContent.length));
-        sel.removeAllRanges();
-        sel.addRange(range);
-      }
-      function syncRaw() {
-        if (!currentLine) return;
-        currentLine.dataset.raw = currentLine.textContent.replace(/​/g, "");
-        refreshKinds();
-        saveDraft();
+        if (!cmView) return;
+        cmView.dispatch({ selection: { anchor: a, head: b } });
       }
       function wrapSelection(open, close) {
         const s = selOffsets();
-        if (!s || s.collapsed || !currentLine) return;
-        const raw = currentLine.textContent.replace(/​/g, "");
-        const inner = raw.slice(s.a, s.b);
-        currentLine.textContent = raw.slice(0, s.a) + open + inner + close + raw.slice(s.b);
-        syncRaw();
-        selectRange(s.a + open.length, s.a + open.length + inner.length);
+        if (!s || s.collapsed || !cmView) return;
+        cmView.dispatch({
+          changes: [{ from: s.a, insert: open }, { from: s.b, insert: close }],
+          selection: { anchor: s.a + open.length, head: s.b + open.length },
+          annotations: cm.cmd.isolateHistory.of("full"),
+        });
+        saveDraft();
         updateFmtbar();
       }
-      function setLinePrefix(kind) {
-        if (!currentLine) return;
-        const off = caretOffset();
-        let raw = currentLine.textContent.replace(/​/g, "");
-        const m = raw.match(/^(#{1,4}\s|>\s?|\s*-\s+)/);
-        const cur = m ? m[1] : "";
-        const want = kind === "h2" ? "## " : kind === "h3" ? "### " : kind === "quote" ? "> " : kind === "list" ? "- " : "";
-        const next = (cur === want) ? "" : want;
-        raw = next + raw.slice(cur.length);
-        currentLine.textContent = raw;
-        syncRaw();
-        placeCaret(currentLine, Math.max(0, off + (next.length - cur.length)));
+      function selectionRect() {
+        if (!cmView) return null;
+        const s = selOffsets();
+        if (!s) return null;
+        const a = cmView.coordsAtPos(s.a);
+        const b = cmView.coordsAtPos(s.b);
+        if (!a || !b) return null;
+        return {
+          left: Math.min(a.left, b.left),
+          right: Math.max(a.right, b.right),
+          top: Math.min(a.top, b.top),
+          bottom: Math.max(a.bottom, b.bottom),
+        };
       }
       function startLink() {
         const s = selOffsets();
-        if (!s || s.collapsed) return;
-        savedSel = s;
+        if (!s || s.collapsed || !cmView) return;
+        savedSel = { a: s.a, b: s.b };
+        linkAnchorRect = selectionRect();
         linkMode = true;
         fmtbar.querySelectorAll("button[data-act]:not([data-act='link-ok'])").forEach((b) => { b.hidden = true; });
         fmtbar.querySelectorAll(".sep").forEach((x) => { x.hidden = true; });
         linkInput.hidden = false;
         fmtbar.querySelector("[data-act='link-ok']").hidden = false;
         linkInput.value = "";
-        showFmtbar();
+        showFmtbar(linkAnchorRect);
         linkInput.focus();
       }
       function endLink() {
         linkMode = false;
         savedSel = null;
+        linkAnchorRect = null;
         linkInput.hidden = true;
         fmtbar.querySelector("[data-act='link-ok']").hidden = true;
         fmtbar.querySelectorAll("button[data-act]").forEach((b) => { if (b.dataset.act !== "link-ok") b.hidden = false; });
@@ -658,24 +906,23 @@
       }
       function applyLink() {
         const url = linkInput.value.trim();
-        if (!url || !savedSel || !currentLine) { endLink(); updateFmtbar(); return; }
-        const raw = currentLine.textContent.replace(/​/g, "");
-        const inner = raw.slice(savedSel.a, savedSel.b);
-        currentLine.textContent = raw.slice(0, savedSel.a) + `[${inner}](${url})` + raw.slice(savedSel.b);
-        syncRaw();
-        const pos = savedSel.a + inner.length + url.length + 4;
+        if (!url || !savedSel || !cmView) { endLink(); updateFmtbar(); return; }
+        const a = savedSel.a, b = savedSel.b;
+        const inner = cmView.state.sliceDoc(a, b);
+        const text = `[${inner}](${url})`;
         endLink();
-        if (currentLine) { currentLine.focus(); placeCaret(currentLine, pos); }
+        cmView.dispatch({ changes: { from: a, to: b, insert: text }, selection: { anchor: a + text.length }, annotations: cm.cmd.isolateHistory.of("full") });
+        saveDraft();
+        cmView.focus();
         hideFmtbar();
       }
-      function showFmtbar() {
-        if (!currentLine) return;
-        const sel = window.getSelection();
-        if (!sel.rangeCount) return;
-        const rect = sel.getRangeAt(0).getBoundingClientRect();
+      function showFmtbar(rectArg) {
+        if (!cmView) return;
+        const rect = rectArg || selectionRect();
+        if (!rect) return;
         fmtbar.classList.add("show");
         const w = fmtbar.offsetWidth, h = fmtbar.offsetHeight;
-        let left = rect.left + rect.width / 2 - w / 2;
+        let left = rect.left + (rect.right - rect.left) / 2 - w / 2;
         left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
         let top = rect.top - h - 8;
         if (top < 64) top = rect.bottom + 8;
@@ -685,8 +932,9 @@
       function hideFmtbar() { fmtbar.classList.remove("show"); }
       function updateFmtbar() {
         if (linkMode) return;
+        if (!cmView) { hideFmtbar(); return; }
         const s = selOffsets();
-        if (s && !s.collapsed) showFmtbar();
+        if (s && !s.collapsed && (cmView.hasFocus || fmtbar.contains(document.activeElement))) showFmtbar();
         else hideFmtbar();
       }
       document.addEventListener("selectionchange", () => { if (!linkMode) updateFmtbar(); });
@@ -704,16 +952,7 @@
       });
       linkInput.addEventListener("keydown", (e) => {
         if (e.key === "Enter") { e.preventDefault(); applyLink(); }
-        if (e.key === "Escape") { endLink(); if (currentLine) currentLine.focus(); hideFmtbar(); }
-      });
-
-      document.addEventListener("mousedown", (e) => {
-        if (currentLine && !editor.contains(e.target) && !fmtbar.contains(e.target)) {
-          currentLine.dataset.raw = currentLine.textContent.replace(/​/g, "");
-          renderLine(currentLine);
-          currentLine = null;
-          refreshKinds();
-        }
+        if (e.key === "Escape") { endLink(); if (cmView) cmView.focus(); hideFmtbar(); }
       });
 
       // --- draft autosave ---
@@ -980,6 +1219,7 @@
       });
 
       loadDraft();
+      window.__editorReady = initEditor();
     </script>
   </body>
 </html>
