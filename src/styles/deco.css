@@ -1,0 +1,51 @@
+/* 記事本文の文字の装飾（.body の中だけに効かせる） */
+.body .d-mark {
+  background: linear-gradient(transparent 55%, #f8c8d3 55%);
+  color: inherit;
+  padding: 0;
+}
+.body .d-pink {
+  color: #c4506e;
+  font-weight: 700;
+}
+.body .d-blue {
+  color: #0d4f8c;
+  font-weight: 700;
+}
+.body .d-gray {
+  color: #6f7d92;
+}
+.body .d-small {
+  font-size: 0.85em;
+  color: #526a82;
+}
+.body .d-ruby rt {
+  font-size: 0.6em;
+}
+.body .d-keys {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-family: ui-monospace, "SF Mono", Consolas, "Courier New", monospace;
+  font-size: 0.86em;
+  line-height: 1.5;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+.body .d-keys kbd {
+  display: inline-block;
+  font-family: inherit;
+  font-size: 1em;
+  line-height: 1.45;
+  color: #08355e;
+  background: #eef3f8;
+  border: 1px solid #c9d7e6;
+  border-bottom: 2px solid #9fb6cd;
+  border-radius: 4px;
+  padding: 0 6px;
+}
+.body .d-keys i {
+  font-style: normal;
+  color: #526a82;
+  padding: 0 1px;
+}
