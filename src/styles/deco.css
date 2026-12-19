@@ -130,3 +130,338 @@
   font-size: 13.5px;
   line-height: 1.6;
 }
+
+/* 囲み（メモ・注意・警告） */
+.body .d-box {
+  position: relative;
+  margin: 0 0 1.4em;
+  padding: 14px 16px 14px 54px;
+  border: 1px solid #b9d2ea;
+  border-radius: 6px;
+  background: #eaf2fb;
+  color: #102438;
+}
+.body .d-box::before {
+  content: "i";
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #0d4f8c;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+}
+.body .d-box-title {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #0d4f8c;
+}
+.body .d-box-body > :first-child { margin-top: 0; }
+.body .d-box-body > :last-child { margin-bottom: 0; }
+.body .d-box-body p { margin: 0 0 0.7em; }
+.body .d-box-body p:last-child { margin-bottom: 0; }
+.body .d-warn {
+  background: #fdeef1;
+  border-color: #f0b7c4;
+}
+.body .d-warn::before {
+  content: "!";
+  background: #e58aa0;
+}
+.body .d-warn .d-box-title { color: #b04a63; }
+.body .d-danger {
+  background: #14233F;
+  border-color: #14233F;
+  color: #fff;
+}
+.body .d-danger::before {
+  content: "×";
+  background: #f08aa2;
+  color: #14233F;
+}
+.body .d-danger .d-box-title { color: #f6b9c6; }
+.body .d-danger a { color: #cfe2f6; }
+
+/* 手順 */
+.body .d-steps { margin: 0 0 1.4em; }
+.body .d-steps ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: d-step;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.body .d-steps ol > li {
+  counter-increment: d-step;
+  position: relative;
+  margin: 0;
+  padding-left: 42px;
+}
+.body .d-steps ol > li::before {
+  content: counter(d-step);
+  position: absolute;
+  left: 0;
+  top: 0.2em;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #0d4f8c;
+  color: #fff;
+  font-family: ui-monospace, "SF Mono", Consolas, "Courier New", monospace;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 30px;
+  text-align: center;
+}
+.body .d-steps ol > li > p { margin: 0 0 0.4em; }
+.body .d-steps ol > li > p:last-child { margin-bottom: 0; }
+
+/* 折りたたみ */
+.body .d-fold {
+  margin: 0 0 1.4em;
+  border: 1px solid #c9d7e6;
+  border-radius: 6px;
+  background: #fff;
+}
+.body .d-fold > summary {
+  position: relative;
+  padding: 10px 14px 10px 32px;
+  list-style: none;
+  font-weight: 700;
+  line-height: 1.6;
+  color: #14233f;
+  cursor: pointer;
+}
+.body .d-fold > summary::-webkit-details-marker { display: none; }
+.body .d-fold > summary::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  margin-top: -4px;
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 6px solid #0d4f8c;
+  transform-origin: 2px 50%;
+  transition: transform 0.15s;
+}
+.body .d-fold[open] > summary::before { transform: rotate(90deg); }
+.body .d-fold-body { padding: 0 14px 12px 32px; }
+.body .d-fold-body > :first-child { margin-top: 0; }
+.body .d-fold-body > :last-child { margin-bottom: 0; }
+.body .d-fold-body p { margin: 0 0 0.7em; }
+.body .d-fold-body p:last-child { margin-bottom: 0; }
+
+/* 前後の比較 */
+.body .d-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+  margin: 0 0 1.4em;
+}
+.body .d-before,
+.body .d-after {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #d0e0ee;
+  border-radius: 6px;
+  background: #fff;
+}
+.body .d-tag {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 1px 8px;
+  border-radius: 3px;
+  background: #14233f;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.body .d-after .d-tag { background: #c4506e; }
+.body .d-before p,
+.body .d-after p { margin: 0 0 0.7em; }
+.body .d-before > :last-child,
+.body .d-after > :last-child { margin-bottom: 0; }
+
+/* 画像の横並び */
+.body .d-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(25% - 10px), 1fr));
+  gap: 12px;
+  align-items: start;
+  margin: 0 0 1.4em;
+}
+.body .d-row figure {
+  margin: 0;
+  min-width: 0;
+}
+.body .d-row figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border-radius: 5px;
+  object-fit: cover;
+}
+.body .d-row figcaption {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #526a82;
+  text-align: center;
+}
+
+/* 出典つき引用 */
+.body blockquote .d-cite {
+  display: block;
+  margin: 8px 0 0;
+  text-align: right;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #6f7d92;
+  font-style: normal;
+}
+
+/* 動画 */
+.body .d-video {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 0 0 1.4em;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #14233f;
+}
+.body .d-video iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* ダウンロード */
+.body a.d-download {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0 0 1.4em;
+  padding: 10px 12px 10px 14px;
+  border: 1px solid #14233f;
+  border-radius: 6px;
+  background: #f4f3fb;
+  color: #14233f;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.body a.d-download:hover { text-decoration: none; }
+.body .d-dl-name {
+  min-width: 0;
+  font-weight: 700;
+  color: #14233f;
+  overflow-wrap: anywhere;
+}
+.body .d-dl-meta {
+  font-size: 12px;
+  color: #526a82;
+  white-space: nowrap;
+}
+.body .d-dl-btn {
+  flex: none;
+  display: inline-block;
+  margin-left: auto;
+  padding: 5px 12px;
+  border-radius: 4px;
+  background: #0d4f8c;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  box-shadow: 3px 3px 0 #14233F;
+}
+
+/* リンクカード */
+.body a.d-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 0 1.4em;
+  padding: 12px 40px 12px 14px;
+  border: 1px solid #c9d7e6;
+  border-radius: 6px;
+  background: #fff;
+  color: #102438;
+  line-height: 1.55;
+  text-decoration: none;
+}
+.body a.d-card:hover { border-color: #0d4f8c; }
+.body .d-card-title {
+  font-weight: 700;
+  color: #14233f;
+  overflow-wrap: anywhere;
+}
+.body .d-card-url {
+  font-size: 12px;
+  color: #6f7d92;
+  overflow-wrap: anywhere;
+}
+.body a.d-card::after {
+  content: "→";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #0d4f8c;
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* チェックリスト（GFM の標準の入力欄を表示だけの箱にする） */
+.body ul.contains-task-list {
+  padding-left: 4px;
+  list-style: none;
+}
+.body ul.contains-task-list li.task-list-item {
+  position: relative;
+  padding-left: 28px;
+  list-style: none;
+}
+.body ul.contains-task-list li.task-list-item > input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: absolute;
+  left: 0;
+  top: 0.48em;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1.5px solid #0d4f8c;
+  border-radius: 3px;
+  background: #fff;
+  pointer-events: none;
+}
+.body ul.contains-task-list li.task-list-item > input[type="checkbox"]:checked {
+  border-color: #0d4f8c;
+  background: #0d4f8c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M1 5l3.5 3.5L11 1.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 10px 8px no-repeat;
+}
+
+@media (max-width: 640px) {
+  .body .d-compare { grid-template-columns: 1fr; }
+  .body .d-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
