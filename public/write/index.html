@@ -190,6 +190,68 @@
       .draft-snippet { font-size: 12.5px; color: var(--sub); line-height: 1.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .draft-actions { display: flex; gap: 6px; flex-shrink: 0; }
       .draft-actions button { font-size: 12px; padding: 4px 12px; border-radius: 999px; }
+      #publish-dialog { z-index: 110; }
+      .publish-dialog { width: min(520px, 100%); max-height: 84vh; overflow-y: auto; }
+      .publish-dialog h2 { font-size: 18px; margin: 0 0 14px; color: var(--blue); }
+      .publish-dialog .publish-summary {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fff;
+        font-size: 13.5px;
+        line-height: 1.8;
+      }
+      .publish-dialog .publish-row { display: flex; gap: 8px; align-items: baseline; }
+      .publish-dialog .publish-label { flex: 0 0 4.5em; color: var(--sub); font-size: 12px; }
+      .publish-dialog .publish-value { flex: 1 1 auto; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
+      .publish-dialog .publish-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+      .publish-dialog .publish-tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--blue);
+        background: var(--pale);
+        padding: 2px 10px;
+        border-radius: 3px;
+        line-height: 1.6;
+      }
+      .publish-dialog .publish-counts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 20px;
+        margin: 0 0 12px;
+        font-size: 13.5px;
+        color: var(--ink);
+      }
+      .publish-dialog .publish-blockers {
+        margin: 0 0 10px;
+        padding: 8px 12px 8px 28px;
+        border: 1px solid #e2b4b4;
+        border-radius: 6px;
+        background: #fdecec;
+        color: #9b2c2c;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.7;
+      }
+      .publish-dialog .publish-blockers li { margin: 0; }
+      .publish-dialog .publish-notices {
+        margin: 0 0 14px;
+        padding: 8px 12px 8px 28px;
+        border: 1px solid var(--blue);
+        border-left: 4px solid var(--blue);
+        border-radius: 4px;
+        background: var(--pale);
+        color: var(--blue);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.7;
+      }
+      .publish-dialog .publish-notices li { margin: 0; }
+      .publish-dialog .publish-blockers { list-style: disc; }
+      .publish-dialog .publish-notices { list-style: disc; }
+      .publish-dialog .tag-dialog-actions button { font-size: 13px; padding: 6px 18px; }
       #title {
         width: 100%;
         border: none;
@@ -696,6 +758,17 @@
         <div id="drafts-list" class="drafts-list"></div>
         <div class="tag-dialog-actions">
           <button type="button" id="drafts-close">閉じる</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="publish-dialog" class="tag-dialog-backdrop" hidden>
+      <div class="tag-dialog publish-dialog" role="dialog" aria-modal="true" aria-labelledby="publish-dialog-title">
+        <h2 id="publish-dialog-title"></h2>
+        <div id="publish-dialog-body"></div>
+        <div class="tag-dialog-actions">
+          <button type="button" id="publish-dialog-cancel">戻る</button>
+          <button type="button" id="publish-dialog-ok" class="primary">公開する</button>
         </div>
       </div>
     </div>
@@ -2766,16 +2839,182 @@
         currentId = blank.id;
         persistDrafts();
       }
+      function collectImageDetails(body) {
+        const out = [];
+        const re = /!\[([^\]]*)\]\(([^)]*)\)/g;
+        let m;
+        while ((m = re.exec(String(body || "")))) {
+          out.push({ alt: m[1], src: m[2], raw: m[0] });
+        }
+        return out;
+      }
+      function countBodyChars(body) {
+        return [...String(body || "").replace(/\s+/g, "")].length;
+      }
+      function buildPublishDialogContent() {
+        const title = titleEl.value.trim();
+        const date = dateEl.value;
+        const tags = orderedSelectedTags();
+        const body = getEditorText();
+        const images = collectImageDetails(body);
+        const blockers = [];
+        if (!title) blockers.push("タイトルが空です");
+        if (!body.trim()) blockers.push("本文が空です");
+        if (/\]\(pending:[^)]*\)/.test(body)) blockers.push("アップロード中の仮の行（pending:）があります");
+        const notices = [];
+        if (!tags.length) notices.push("タグが1つもありません");
+        if (!descEl.value.trim()) notices.push("説明が空です");
+        const noAltCount = images.filter((img) => !img.alt.trim() || img.alt.trim() === "画像").length;
+        if (noAltCount > 0) notices.push(`画像に説明（alt）がないものが${noAltCount}件あります`);
+        if (date && date > todayStr()) notices.push("日付が今日より先です");
+        return {
+          isUpdate: !!editingPath,
+          title,
+          date,
+          tags,
+          charCount: countBodyChars(body),
+          imageCount: images.length,
+          blockers,
+          notices,
+        };
+      }
+      function openPublishDialog() {
+        return new Promise((resolve) => {
+          const overlay = $("publish-dialog");
+          const heading = $("publish-dialog-title");
+          const bodyEl = $("publish-dialog-body");
+          const ok = $("publish-dialog-ok");
+          const cancel = $("publish-dialog-cancel");
+          const data = buildPublishDialogContent();
+          heading.textContent = data.isUpdate ? "この内容で更新しますか?" : "この内容で公開しますか?";
+          bodyEl.innerHTML = "";
+          const summary = document.createElement("div");
+          summary.className = "publish-summary";
+          const addRow = (label, valueNode) => {
+            const row = document.createElement("div");
+            row.className = "publish-row";
+            const l = document.createElement("span");
+            l.className = "publish-label";
+            l.textContent = label;
+            const v = document.createElement("span");
+            v.className = "publish-value";
+            if (typeof valueNode === "string") v.textContent = valueNode;
+            else v.appendChild(valueNode);
+            row.appendChild(l);
+            row.appendChild(v);
+            summary.appendChild(row);
+          };
+          addRow("タイトル", data.title || "なし");
+          addRow("日付", data.date || "なし");
+          if (data.tags.length) {
+            const tagsWrap = document.createElement("span");
+            tagsWrap.className = "publish-tags";
+            for (const tag of data.tags) {
+              const chip = document.createElement("span");
+              chip.className = "publish-tag";
+              chip.textContent = tag;
+              tagsWrap.appendChild(chip);
+            }
+            addRow("タグ", tagsWrap);
+          } else {
+            addRow("タグ", "なし");
+          }
+          bodyEl.appendChild(summary);
+          const counts = document.createElement("div");
+          counts.className = "publish-counts";
+          const charEl = document.createElement("span");
+          charEl.id = "publish-char-count";
+          charEl.textContent = `文字数: ${data.charCount}`;
+          const imgEl = document.createElement("span");
+          imgEl.id = "publish-image-count";
+          imgEl.textContent = `画像: ${data.imageCount}`;
+          counts.appendChild(charEl);
+          counts.appendChild(imgEl);
+          bodyEl.appendChild(counts);
+          if (data.blockers.length) {
+            const ul = document.createElement("ul");
+            ul.className = "publish-blockers";
+            ul.id = "publish-blockers";
+            for (const reason of data.blockers) {
+              const li = document.createElement("li");
+              li.textContent = reason;
+              ul.appendChild(li);
+            }
+            bodyEl.appendChild(ul);
+          }
+          if (data.notices.length) {
+            const ul = document.createElement("ul");
+            ul.className = "publish-notices";
+            ul.id = "publish-notices";
+            for (const notice of data.notices) {
+              const li = document.createElement("li");
+              li.textContent = notice;
+              ul.appendChild(li);
+            }
+            bodyEl.appendChild(ul);
+          }
+          ok.textContent = data.isUpdate ? "更新する" : "公開する";
+          ok.className = "primary";
+          ok.disabled = data.blockers.length > 0;
+          cancel.textContent = "戻る";
+          cancel.disabled = false;
+          overlay.hidden = false;
+          let sending = false;
+          const cleanup = () => {
+            overlay.hidden = true;
+            ok.onclick = null;
+            cancel.onclick = null;
+            overlay.onclick = null;
+            document.removeEventListener("keydown", onKey);
+          };
+          const finishCancel = () => {
+            if (sending) return;
+            cleanup();
+            resolve(null);
+          };
+          const onKey = (e) => {
+            if (e.key !== "Escape" || sending) return;
+            e.preventDefault();
+            finishCancel();
+          };
+          ok.onclick = () => {
+            if (sending || ok.disabled) return;
+            sending = true;
+            ok.disabled = true;
+            cancel.disabled = true;
+            ok.textContent = "公開しています…";
+            resolve({
+              ok,
+              cancel,
+              close() { cleanup(); },
+            });
+          };
+          cancel.onclick = finishCancel;
+          overlay.onclick = (e) => { if (e.target === overlay) finishCancel(); };
+          document.addEventListener("keydown", onKey);
+          if (data.blockers.length) cancel.focus();
+          else ok.focus();
+        });
+      }
+      let publishing = false;
+      let publishDialogOpen = false;
       $("publish").addEventListener("click", async () => {
-        const btn = $("publish");
-        if (/\]\(pending:[^)]+\)/.test(getEditorText())) { setStatus("アップロードが終わるまでお待ちください"); return; }
+        if (publishing || publishDialogOpen) return;
         if (!getToken()) { showTokenPanel(true); setStatus("先に接続設定でトークンを保存してください"); return; }
-        if (!titleEl.value.trim()) { setStatus("タイトルを入れてください"); titleEl.focus(); return; }
-        if (!getEditorText().trim()) { setStatus("本文を書いてください"); return; }
-        if (!dateEl.value) { setStatus("日付を選んでください"); return; }
-        btn.disabled = true;
-        setStatus("送信しています…");
+        publishDialogOpen = true;
+        let dlg = null;
         try {
+          dlg = await openPublishDialog();
+        } finally {
+          publishDialogOpen = false;
+        }
+        if (!dlg) return;
+        publishing = true;
+        const btn = $("publish");
+        btn.disabled = true;
+        try {
+          if (!dateEl.value) { setStatus("日付を選んでください"); return; }
+          setStatus("送信しています…");
           if (editingPath) {
             // 既存記事の更新（ファイル名はそのまま、中身だけ差し替える）
             const cur = await fetch(`https://api.github.com/repos/${REPO}/contents/${encodeURIComponent(editingPath)}?ref=${BRANCH}`, { headers: ghHeaders() });
@@ -2788,13 +3027,11 @@
             });
             if (!res.ok) {
               setStatus(`更新できませんでした（${res.status}）。トークンの期限切れの場合は、接続設定で貼り直してください。`);
-              btn.disabled = false;
               return;
             }
             removePublishedDraft();
             const url = `${SITE}/posts/${editingPath.split("/").pop().replace(/\.md$/, "")}/`;
             setStatusHtml(`更新しました。数分でサイトに反映されます。<br><a href="${url}" target="_blank" rel="noopener">記事ページ（反映後に開けます）</a>`);
-            btn.disabled = false;
             return;
           }
           const name = `${dateEl.value}-${slugify(titleEl.value)}.md`;
@@ -2802,7 +3039,6 @@
           const head = await fetch(`https://api.github.com/repos/${REPO}/contents/${encodeURIComponent(path)}?ref=${BRANCH}`, { headers: ghHeaders() });
           if (head.ok) {
             setStatus("同じ名前の記事がすでにあります。タイトルを少し変えてください。");
-            btn.disabled = false;
             return;
           }
           const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${encodeURIComponent(path)}`, {
@@ -2812,7 +3048,6 @@
           });
           if (!res.ok) {
             setStatus(`送信できませんでした（${res.status}）。トークンの期限切れの場合は、接続設定で貼り直してください。`);
-            btn.disabled = false;
             return;
           }
           removePublishedDraft();
@@ -2820,8 +3055,11 @@
           setStatusHtml(`公開しました。数分でサイトに反映されます。<br><a href="${url}" target="_blank" rel="noopener">記事ページ（反映後に開けます）</a>`);
         } catch {
           setStatus("送信に失敗しました。接続を確認してください。");
+        } finally {
+          btn.disabled = false;
+          publishing = false;
+          dlg.close();
         }
-        btn.disabled = false;
       });
 
       attachUploadButtons();
