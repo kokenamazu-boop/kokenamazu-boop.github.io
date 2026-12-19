@@ -1,0 +1,542 @@
+{
+  "date": "2026-12-20",
+  "branch": "z-prod",
+  "commits": {
+    "fix1": "4b41043",
+    "fix2": "ebb68e2",
+    "fix3": "bde9040",
+    "fix4": "2fceb44"
+  },
+  "testEnvironment": {
+    "server": "http://127.0.0.1:4472 (static dist server)",
+    "browser": "Microsoft Edge headless via playwright-core",
+    "token": "test-token (dummy, localStorage mcw-token)",
+    "githubApi": "all requests to https://api.github.com mocked by page.route; unknown requests aborted/failed"
+  },
+  "meta": {
+    "resize": {
+      "before": {
+        "width": 4000,
+        "height": 3000,
+        "bytesPng": 9419731
+      },
+      "after": {
+        "width": 1600,
+        "height": 1200,
+        "bytesWebp": 12186
+      }
+    },
+    "small": {
+      "before": {
+        "width": 200,
+        "height": 100,
+        "bytesPng": 19327
+      },
+      "after": {
+        "width": 200,
+        "height": 100,
+        "bytes": 1228,
+        "ext": "webp"
+      }
+    },
+    "dialog5mb": "5MB を超えています(5.7 MB)。このまま置きますか?",
+    "dialogDup": {
+      "msg": "同じ名前のファイルがあります。上書きしますか?",
+      "labels": [
+        "やめる",
+        "名前に番号を付ける",
+        "上書きする"
+      ]
+    },
+    "date": "2026-12-20",
+    "commits": {}
+  },
+  "gyazoCurl": [
+    "curl -sI https://gyazo.com/d2057bd876aaffbbed387d91003ee4f4/raw",
+    "HTTP/1.1 301 Moved Permanently -> location: https://i.gyazo.com/d2057bd876aaffbbed387d91003ee4f4.png",
+    "curl -sI https://i.gyazo.com/d2057bd876aaffbbed387d91003ee4f4.png",
+    "HTTP/1.1 200 OK, Content-Type: image/png, Content-Length: 204062"
+  ],
+  "summary": {
+    "total": 56,
+    "passed": 56,
+    "failed": 0
+  },
+  "results": [
+    {
+      "name": "fix1: 4000x3000 paste -> PUT once to date-1.webp",
+      "pass": true,
+      "detail": {
+        "name": "2026-12-20-1.webp",
+        "message": "画像を追加: 2026-12-20-1.webp"
+      }
+    },
+    {
+      "name": "fix1: uploaded WebP dimensions <=1600 (1600x1200)",
+      "pass": true,
+      "detail": {
+        "w": 1600,
+        "h": 1200,
+        "originalPngBytes": 9419731,
+        "webpBytes": 12186
+      }
+    },
+    {
+      "name": "fix1: body line inserted",
+      "pass": true,
+      "detail": "![画像](/images/posts/2026-12-20-1.webp)"
+    },
+    {
+      "name": "fix1: alt \"画像\" selected after upload",
+      "pass": true,
+      "detail": "画像"
+    },
+    {
+      "name": "fix1: image shown on screen via blob URL",
+      "pass": true,
+      "detail": [
+        {
+          "src": "blob:http://127.0.0.1:4472/b2556872-6790-4f29-93ec-503c24541e9a",
+          "nw": 1600,
+          "nh": 1200,
+          "complete": true
+        }
+      ]
+    },
+    {
+      "name": "fix1: no pageerror (paste)",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "fix1: 200x100 png not upscaled",
+      "pass": true,
+      "detail": {
+        "before": {
+          "width": 200,
+          "height": 100,
+          "bytesPng": 19327
+        },
+        "after": {
+          "width": 200,
+          "height": 100,
+          "bytes": 1228,
+          "ext": "webp"
+        }
+      }
+    },
+    {
+      "name": "fix1: animated GIF (10 frames) unchanged bytes and .gif",
+      "pass": true,
+      "detail": {
+        "name": "2026-12-20-1.gif",
+        "origBytes": 1063,
+        "sentBytes": 1063,
+        "doc": "![画像](/images/posts/2026-12-20-1.gif)"
+      }
+    },
+    {
+      "name": "fix1: 3 pending rows with spinner during delayed upload",
+      "pass": true,
+      "detail": {
+        "doc": "一枚\n![アップロード中…](pending:pmxula4lr-1)\n![アップロード中…](pending:pmxula4lr-2)\n![アップロード中…](pending:pmxula4lr-3)\n目",
+        "pending": 3,
+        "spinners": 3,
+        "labels": [
+          "アップロード中…",
+          "アップロード中…",
+          "アップロード中…"
+        ]
+      }
+    },
+    {
+      "name": "fix1: publish blocked while pending",
+      "pass": true,
+      "detail": "アップロードが終わるまでお待ちください"
+    },
+    {
+      "name": "fix1: 3 dropped images numbered 1,2,3 in order",
+      "pass": true,
+      "detail": [
+        "2026-12-20-1.webp",
+        "2026-12-20-2.webp",
+        "2026-12-20-3.webp"
+      ]
+    },
+    {
+      "name": "fix1: 3 separate image lines in order",
+      "pass": true,
+      "detail": "一枚\n![画像](/images/posts/2026-12-20-1.webp)\n![画像](/images/posts/2026-12-20-2.webp)\n![画像](/images/posts/2026-12-20-3.webp)\n目"
+    },
+    {
+      "name": "fix1: alt selected after 3 uploads",
+      "pass": true,
+      "detail": "画像"
+    },
+    {
+      "name": "fix1: existing files use next free number",
+      "pass": true,
+      "detail": [
+        "2026-12-20-2.webp"
+      ]
+    },
+    {
+      "name": "fix1: 422 retries with next number",
+      "pass": true,
+      "detail": [
+        [
+          "2026-12-20-1.webp",
+          422
+        ],
+        [
+          "2026-12-20-2.webp",
+          201
+        ]
+      ]
+    },
+    {
+      "name": "fix1: 422 retry final doc has -2 image",
+      "pass": true,
+      "detail": "![画像](/images/posts/2026-12-20-2.webp)"
+    },
+    {
+      "name": "fix1: repeated 422 -> message same-name",
+      "pass": true,
+      "detail": {
+        "st": "同じ名前のファイルがあります",
+        "doc": "",
+        "attempts": 20
+      }
+    },
+    {
+      "name": "fix1: 500 removes pending line and shows reason",
+      "pass": true,
+      "detail": {
+        "st": "アップロードできませんでした（HTTP 500）",
+        "doc": "前の行"
+      }
+    },
+    {
+      "name": "fix1: 403 removes pending line and shows reason",
+      "pass": true,
+      "detail": {
+        "st": "トークンの権限が足りません(リポジトリの書き込み権限が必要です)",
+        "doc": "前の行"
+      }
+    },
+    {
+      "name": "fix1: network removes pending line and shows reason",
+      "pass": true,
+      "detail": {
+        "st": "通信できませんでした",
+        "doc": "前の行"
+      }
+    },
+    {
+      "name": "fix1: unreadable image -> message",
+      "pass": true,
+      "detail": "画像として読めませんでした"
+    },
+    {
+      "name": "fix1: no token -> no API request, no pending, panel opens",
+      "pass": true,
+      "detail": {
+        "st": "接続設定でトークンを保存してください",
+        "doc": "",
+        "apiReqs": 0,
+        "panelHidden": false
+      }
+    },
+    {
+      "name": "fix1: 5MB dialog appears with size and choices",
+      "pass": true,
+      "detail": {
+        "msg": "5MB を超えています(5.7 MB)。このまま置きますか?",
+        "labels": [
+          "やめる",
+          "置く"
+        ]
+      }
+    },
+    {
+      "name": "fix1: 5MB dialog cancel places nothing",
+      "pass": true,
+      "detail": {
+        "doc": "",
+        "puts": 0
+      }
+    },
+    {
+      "name": "fix1: Ctrl+Z undoes previous input, pending does not return, image remains",
+      "pass": true,
+      "detail": "\n![画像](/images/posts/2026-12-20-1.webp)"
+    },
+    {
+      "name": "fix1: published file body contains image line as in buildFile",
+      "pass": true,
+      "detail": "---\ntitle: \"画像テスト\"\ndate: 2026-12-20\ntags: []\n---\n![画像](/images/posts/2026-12-20-1.webp)\n"
+    },
+    {
+      "name": "fix2: 1MB zip PUT to public/downloads and link inserted",
+      "pass": true,
+      "detail": {
+        "name": "my-extension-v1.2.0.zip",
+        "bytes": 1048576,
+        "doc": "[my-extension-v1.2.0.zip](/downloads/my-extension-v1.2.0.zip)"
+      }
+    },
+    {
+      "name": "fix2: file warning note text present",
+      "pass": true,
+      "detail": "置いたファイルは公開リポジトリに残り、誰でも落とせます。秘密のもの、他人のソフトの再配布は置かないでください"
+    },
+    {
+      "name": "fix2: toolbar has image/file buttons and hidden inputs",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "fix2: no pageerror (zip)",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "fix2: 26MB not uploaded with message",
+      "pass": true,
+      "detail": {
+        "st": "25MB を超えています。大きいファイルは GitHub のリリースに置いて、URL を貼ってください",
+        "doc": ""
+      }
+    },
+    {
+      "name": "fix2: html/htm/js/svg blocked with message",
+      "pass": true,
+      "detail": {
+        "a.html": "この形式はここには置けません",
+        "a.htm": "この形式はここには置けません",
+        "a.js": "この形式はここには置けません",
+        "a.svg": "この形式はここには置けません"
+      }
+    },
+    {
+      "name": "fix2: Japanese filename -> file-date-1.ext",
+      "pass": true,
+      "detail": {
+        "name": "file-2026-12-20-1.zip",
+        "doc": "[file-2026-12-20-1.zip](/downloads/file-2026-12-20-1.zip)"
+      }
+    },
+    {
+      "name": "fix2: spaces and unsafe chars -> -",
+      "pass": true,
+      "detail": "my-file--1--.zip"
+    },
+    {
+      "name": "fix2: duplicate dialog content (overwrite)",
+      "pass": true,
+      "detail": {
+        "msg": "同じ名前のファイルがあります。上書きしますか?",
+        "labels": [
+          "やめる",
+          "名前に番号を付ける",
+          "上書きする"
+        ]
+      }
+    },
+    {
+      "name": "fix2: overwrite GET sha then PUT with sha",
+      "pass": true,
+      "detail": {
+        "name": "tool-v1.zip",
+        "sha": "old-sha-123"
+      }
+    },
+    {
+      "name": "fix2: duplicate dialog content (number)",
+      "pass": true,
+      "detail": {
+        "msg": "同じ名前のファイルがあります。上書きしますか?",
+        "labels": [
+          "やめる",
+          "名前に番号を付ける",
+          "上書きする"
+        ]
+      }
+    },
+    {
+      "name": "fix2: number -> tool-v1-3.zip",
+      "pass": true,
+      "detail": [
+        "tool-v1-3.zip"
+      ]
+    },
+    {
+      "name": "fix2: duplicate dialog content (cancel)",
+      "pass": true,
+      "detail": {
+        "msg": "同じ名前のファイルがあります。上書きしますか?",
+        "labels": [
+          "やめる",
+          "名前に番号を付ける",
+          "上書きする"
+        ]
+      }
+    },
+    {
+      "name": "fix2: cancel sends nothing",
+      "pass": true,
+      "detail": {
+        "puts": 0
+      }
+    },
+    {
+      "name": "fix2: file pending line shown with pending widget",
+      "pass": true,
+      "detail": {
+        "doc": "前の行\n[アップロード中…](pending:pmxulal2o-1)",
+        "pending": 1
+      }
+    },
+    {
+      "name": "fix2: publish blocked during file upload too",
+      "pass": true,
+      "detail": "アップロードが終わるまでお待ちください"
+    },
+    {
+      "name": "fix2: file pending replaced with link",
+      "pass": true,
+      "detail": "前の行\n[tool.zip](/downloads/tool.zip)"
+    },
+    {
+      "name": "fix3: gyazo page URL -> ![画像](https://gyazo.com/abc123/raw)",
+      "pass": true,
+      "detail": "![画像](https://gyazo.com/abc123/raw)"
+    },
+    {
+      "name": "fix3: gyazo image shown via mocked image response",
+      "pass": true,
+      "detail": [
+        {
+          "src": "https://gyazo.com/abc123/raw",
+          "nw": 1,
+          "complete": true
+        }
+      ]
+    },
+    {
+      "name": "fix3: i.gyazo URL kept as-is",
+      "pass": true,
+      "detail": "![画像](https://i.gyazo.com/abc123.png)"
+    },
+    {
+      "name": "fix3: normal URL unchanged",
+      "pass": true,
+      "detail": "https://example.com/abc123"
+    },
+    {
+      "name": "fix3: selected text + URL still becomes link",
+      "pass": true,
+      "detail": "[選択](https://gyazo.com/abc123)"
+    },
+    {
+      "name": "fix3: no unmocked external request",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "fix3: no pageerror",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "fix4: 1440 no horizontal scroll",
+      "pass": true,
+      "detail": {
+        "doc": [
+          1440,
+          1440
+        ],
+        "scrollX": 0,
+        "body": [
+          1456,
+          1440
+        ]
+      }
+    },
+    {
+      "name": "fix4: 1440 img fits and keeps ratio",
+      "pass": true,
+      "detail": {
+        "img": {
+          "left": 364,
+          "right": 1076,
+          "width": 712,
+          "height": 356
+        },
+        "body": {
+          "left": 364,
+          "right": 1076,
+          "width": 712
+        },
+        "natural": {
+          "w": 2000,
+          "h": 1000
+        }
+      }
+    },
+    {
+      "name": "fix4: 1440 css applied",
+      "pass": true,
+      "detail": {
+        "maxWidth": "100%",
+        "height": "356px",
+        "borderRadius": "5px"
+      }
+    },
+    {
+      "name": "fix4: 390 no horizontal scroll",
+      "pass": true,
+      "detail": {
+        "doc": [
+          390,
+          390
+        ],
+        "scrollX": 0,
+        "body": [
+          413,
+          390
+        ]
+      }
+    },
+    {
+      "name": "fix4: 390 img fits and keeps ratio",
+      "pass": true,
+      "detail": {
+        "img": {
+          "left": 24,
+          "right": 366,
+          "width": 342,
+          "height": 171
+        },
+        "body": {
+          "left": 24,
+          "right": 366,
+          "width": 342
+        },
+        "natural": {
+          "w": 2000,
+          "h": 1000
+        }
+      }
+    },
+    {
+      "name": "fix4: 390 css applied",
+      "pass": true,
+      "detail": {
+        "maxWidth": "100%",
+        "height": "171px",
+        "borderRadius": "5px"
+      }
+    }
+  ]
+}
