@@ -1,0 +1,139 @@
+{
+  "total": 25,
+  "failed": [],
+  "apiLog": [
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/images/posts?ref=main"
+    },
+    {
+      "method": "PUT",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/images/posts/2026-12-20-1.png"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src%2Fcontent%2Fposts%2F2026-12-20-%E7%A2%BA%E8%AA%8D%E3%81%A8%E5%85%AC%E9%96%8B%E3%81%AE%E3%83%86%E3%82%B9%E3%83%88.md?ref=main"
+    },
+    {
+      "method": "PUT",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src%2Fcontent%2Fposts%2F2026-12-20-%E7%A2%BA%E8%AA%8D%E3%81%A8%E5%85%AC%E9%96%8B%E3%81%AE%E3%83%86%E3%82%B9%E3%83%88.md"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src%2Fcontent%2Fposts%2F2026-12-20-%E7%94%BB%E5%83%8F%E3%81%AA%E3%81%97%E5%85%AC%E9%96%8B%E3%83%86%E3%82%B9%E3%83%88.md?ref=main"
+    },
+    {
+      "method": "PUT",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src%2Fcontent%2Fposts%2F2026-12-20-%E7%94%BB%E5%83%8F%E3%81%AA%E3%81%97%E5%85%AC%E9%96%8B%E3%83%86%E3%82%B9%E3%83%88.md"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src/content/posts?ref=main"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src/content/posts/2026-12-19-existing.md"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src/content/posts/2026-12-19-existing.md"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "path": "/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    }
+  ],
+  "imagePuts": [
+    {
+      "path": "public/images/posts/2026-12-20-1.png",
+      "message": "画像を追加: 2026-12-20-1.png"
+    }
+  ],
+  "articlePuts": [
+    {
+      "path": "src/content/posts/2026-12-20-確認と公開のテスト.md",
+      "message": "記事を追加: 2026-12-20-確認と公開のテスト.md"
+    },
+    {
+      "path": "src/content/posts/2026-12-20-画像なし公開テスト.md",
+      "message": "記事を追加: 2026-12-20-画像なし公開テスト.md"
+    }
+  ],
+  "gyazoRequests": [
+    "https://gyazo.com/abc123/raw",
+    "https://i.gyazo.com/direct.png",
+    "https://i.gyazo.com/direct.png"
+  ]
+}
