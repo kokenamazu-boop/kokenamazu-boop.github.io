@@ -1,11 +1,16 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { tagLabels } from '../../lib/postTags';
+import { tagLabels, cleanPostTags, collectPostTagCounts } from '../../lib/postTags';
 import { postThumb, MIMI_THUMB } from '../../lib/postThumb';
+import tagsJson from '../../../public/write/tags.json';
 
 const posts = (await getCollection('posts')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const filterTags = collectPostTagCounts(
+  posts.map((post) => post.data.tags),
+  tagsJson.tags,
 );
 
 const formatDate = (d: Date) => {
@@ -32,15 +37,25 @@ const isNew = (d: Date) => d.getTime() > Date.now() - 7 * 24 * 3600 * 1000;
       </div>
       {
         posts.length > 0 ? (
-          <div class="grid">
-            {posts.map((post) => {
-              const thumb = postThumb(post);
-              return (
-                <article class="card">
-                  <a
-                    class="thumb"
-                    href={`/posts/${post.id}/`}
-                  >
+          <>
+            <div class="tag-filter" id="tag-filter" role="group" aria-label="タグで絞り込む">
+              <button type="button" class="tag-chip" data-tag="" aria-pressed="true">すべて</button>
+              {filterTags.map((tag) => (
+                <button type="button" class="tag-chip" data-tag={tag.name} aria-pressed="false">
+                  {tag.name}<span class="tcount">({tag.count})</span>
+                </button>
+              ))}
+            </div>
+            <p class="tag-no-match" id="tag-no-match" hidden>このタグの記事はまだありません</p>
+            <div class="grid">
+              {posts.map((post) => {
+                const thumb = postThumb(post);
+                return (
+                  <article class="card" data-tags={JSON.stringify(cleanPostTags(post.data.tags))}>
+                    <a
+                      class="thumb"
+                      href={`/posts/${post.id}/`}
+                    >
                     {tagLabels(post.data.tags).length > 0 && (
                       <span class="tags">
                         {tagLabels(post.data.tags).map((label) => (
@@ -63,13 +78,59 @@ const isNew = (d: Date) => d.getTime() > Date.now() - 7 * 24 * 3600 * 1000;
                 </article>
               );
             })}
-          </div>
+            </div>
+          </>
         ) : (
           <p class="empty">まだ記事がありません。</p>
         )
       }
     </div>
   </section>
+
+  <script>
+    (() => {
+      const filter = document.getElementById('tag-filter');
+      const grid = document.querySelector<HTMLElement>('.grid');
+      const noMatch = document.getElementById('tag-no-match');
+      if (!filter || !grid) return;
+      const chips = Array.from(filter.querySelectorAll<HTMLButtonElement>('.tag-chip'));
+      const cards = Array.from(grid.querySelectorAll<HTMLElement>('.card'));
+      const cardTags = cards.map((card) => {
+        try {
+          const parsed = JSON.parse(card.dataset.tags || '[]');
+          return Array.isArray(parsed) ? parsed.map((t) => String(t)) : [];
+        } catch {
+          return [];
+        }
+      });
+      const apply = (tag: string, updateUrl: boolean) => {
+        const selected = tag.trim();
+        let shown = 0;
+        chips.forEach((chip) => {
+          const chipTag = chip.dataset.tag || '';
+          const on = selected === '' ? chipTag === '' : chipTag === selected;
+          chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        cards.forEach((card, i) => {
+          const match = selected === '' || cardTags[i].includes(selected);
+          card.classList.toggle('is-hidden', !match);
+          if (match) shown++;
+        });
+        if (noMatch) noMatch.hidden = !(selected !== '' && shown === 0);
+        if (updateUrl) {
+          const url = new URL(window.location.href);
+          if (selected) url.searchParams.set('tag', selected);
+          else url.searchParams.delete('tag');
+          history.replaceState(null, '', url.pathname + url.search + url.hash);
+        }
+      };
+      chips.forEach((chip) => {
+        chip.addEventListener('click', () => apply(chip.dataset.tag || '', true));
+      });
+      const initial = new URLSearchParams(window.location.search).get('tag') || '';
+      apply(initial, false);
+    })();
+  </script>
 
   <style>
     .section {
@@ -97,6 +158,58 @@ const isNew = (d: Date) => d.getTime() > Date.now() - 7 * 24 * 3600 * 1000;
       height: 44px;
       width: auto;
       margin: 12px auto 0;
+    }
+    .tag-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0 0 22px;
+      max-width: 100%;
+    }
+    .tag-chip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 1px;
+      max-width: 100%;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.6;
+      color: var(--blue);
+      background: var(--pale);
+      border: 1px solid transparent;
+      border-radius: 3px;
+      padding: 3px 11px;
+      cursor: pointer;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: left;
+    }
+    .tag-chip:hover {
+      border-color: var(--blue);
+    }
+    .tag-chip[aria-pressed='true'] {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    .tag-chip:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+    .tag-chip .tcount {
+      font-size: 11px;
+      font-weight: 400;
+      opacity: 0.85;
+    }
+    .tag-no-match {
+      text-align: center;
+      color: var(--sub);
+      font-size: 14px;
+      margin: 20px 0;
+    }
+    .card.is-hidden {
+      display: none;
     }
     .grid {
       display: grid;

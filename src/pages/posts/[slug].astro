@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { tagLabels } from '../../lib/postTags';
+import { tagLabels, postTagHref } from '../../lib/postTags';
 import { postThumb, MIMI_THUMB } from '../../lib/postThumb';
 
 export async function getStaticPaths() {
@@ -32,9 +32,13 @@ const eyecatch = typeof post.data.image === 'string' ? post.data.image.trim() : 
   <div class="wrap article-wrap">
     <article>
       <p class="meta">
-        {tagLabels(post.data.tags).map((label) => (
-          <span class="chip">{label.text}</span>
-        ))}
+        {tagLabels(post.data.tags).map((label) =>
+          label.overflow ? (
+            <span class="chip">{label.text}</span>
+          ) : (
+            <a class="chip" href={postTagHref(label.text)}>{label.text}</a>
+          ),
+        )}
         <span class="date">{formatDate(post.data.date)}</span>
       </p>
       <h1>{post.data.title}</h1>
@@ -100,6 +104,14 @@ const eyecatch = typeof post.data.image === 'string' ? post.data.image.trim() : 
       padding: 3px 12px;
       border-radius: 3px;
       background: var(--pale);
+      text-decoration: none;
+    }
+    a.chip:hover {
+      text-decoration: underline;
+    }
+    a.chip:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
     }
     h1 {
       font-size: 34px;
