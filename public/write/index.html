@@ -1028,14 +1028,25 @@
         position: fixed;
         z-index: 50;
         display: none;
-        align-items: center;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 3px;
+        max-width: calc(100vw - 16px);
+        box-sizing: border-box;
         background: var(--blue);
         border-radius: 8px;
         padding: 4px;
-        gap: 2px;
         box-shadow: 0 4px 14px rgba(16, 36, 56, 0.28);
       }
       #fmtbar.show { display: flex; }
+      #fmtbar .fmt-row {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        flex-wrap: wrap;
+        min-width: 0;
+      }
+      #fmtbar .fmt-row[hidden] { display: none; }
       #fmtbar button {
         border: none;
         background: transparent;
@@ -1044,9 +1055,31 @@
         font-weight: 700;
         padding: 5px 9px;
         border-radius: 5px;
+        white-space: nowrap;
+        cursor: pointer;
       }
       #fmtbar button:hover { background: rgba(255, 255, 255, 0.18); }
       #fmtbar .sep { width: 1px; align-self: stretch; background: rgba(255, 255, 255, 0.3); margin: 4px 2px; }
+      #fmtbar .fmt-color { position: relative; display: inline-flex; }
+      #fmtbar .color-pop {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        z-index: 60;
+        display: flex;
+        gap: 2px;
+        padding: 3px;
+        background: #14233f;
+        border-radius: 6px;
+        box-shadow: 0 4px 10px rgba(16, 36, 56, 0.3);
+      }
+      #fmtbar .color-pop[hidden] { display: none; }
+      #fmtbar .color-pop button {
+        background: rgba(255, 255, 255, 0.12);
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+      #fmtbar .color-pop button:hover { background: rgba(255, 255, 255, 0.25); }
       #fmtbar input {
         font: inherit;
         font-size: 13px;
@@ -1054,6 +1087,7 @@
         border-radius: 5px;
         padding: 5px 8px;
         width: 230px;
+        max-width: calc(100vw - 80px);
         color: var(--ink);
         outline: none;
       }
@@ -1137,17 +1171,44 @@
         <p id="preview-error" role="alert" hidden>プレビューを読み込めませんでした</p>
         <div id="preview" hidden aria-label="プレビュー"></div>
         <div id="fmtbar" role="toolbar">
-          <button type="button" data-act="bold">太字</button>
-          <button type="button" data-act="strike">取消線</button>
-          <button type="button" data-act="code">コード</button>
-          <button type="button" data-act="link">リンク</button>
-          <span class="sep"></span>
-          <button type="button" data-act="h2">大見出し</button>
-          <button type="button" data-act="h3">小見出し</button>
-          <button type="button" data-act="quote">引用</button>
-          <button type="button" data-act="list">箇条書き</button>
-          <input id="link-url" type="url" placeholder="https://..." hidden>
-          <button type="button" data-act="link-ok" hidden>付ける</button>
+          <div class="fmt-row" data-row="text">
+            <button type="button" data-act="bold">太字</button>
+            <button type="button" data-act="strike">取消線</button>
+            <button type="button" data-act="code">コード</button>
+            <button type="button" data-act="link">リンク</button>
+            <span class="sep"></span>
+            <button type="button" data-act="mark">蛍光ペン</button>
+            <span class="fmt-color">
+              <button type="button" data-act="color" aria-haspopup="true" aria-expanded="false">色</button>
+              <span id="color-pop" class="color-pop" hidden>
+                <button type="button" data-color="pink">ピンク</button>
+                <button type="button" data-color="blue">青</button>
+                <button type="button" data-color="gray">グレー</button>
+              </span>
+            </span>
+            <button type="button" data-act="small">小さい文字</button>
+            <button type="button" data-act="ruby">ふりがな</button>
+            <button type="button" data-act="keys">キー</button>
+          </div>
+          <div class="fmt-row" data-row="block">
+            <button type="button" data-act="h2">大見出し</button>
+            <button type="button" data-act="h3">小見出し</button>
+            <button type="button" data-act="quote">引用</button>
+            <button type="button" data-act="list">箇条書き</button>
+            <button type="button" data-act="fence">コードブロック</button>
+          </div>
+          <div class="fmt-row fmt-input-row" data-input="link" hidden>
+            <input id="link-url" type="url" placeholder="https://...">
+            <button type="button" data-act="link-ok">付ける</button>
+          </div>
+          <div class="fmt-row fmt-input-row" data-input="ruby" hidden>
+            <input id="ruby-reading" type="text" placeholder="読み（かんじ）" autocomplete="off">
+            <button type="button" data-act="ruby-ok">付ける</button>
+          </div>
+          <div class="fmt-row fmt-input-row" data-input="fence" hidden>
+            <input id="fence-info" type="text" placeholder="言語 ファイル名" autocomplete="off">
+            <button type="button" data-act="fence-ok">囲む</button>
+          </div>
         </div>
         <div class="toolbar">
           <button class="ghost" id="clear-btn" type="button">下書きを消す</button>
@@ -3042,9 +3103,12 @@
       /* ================= 選択範囲の装飾（note式バー＋Scrapbox式キー） ================= */
       const fmtbar = $("fmtbar");
       const linkInput = $("link-url");
-      let linkMode = false;
-      let savedSel = null; // {a, b} リンク入力中に選択範囲を保持
-      let linkAnchorRect = null;
+      const rubyInput = $("ruby-reading");
+      const fenceInput = $("fence-info");
+      const colorPop = $("color-pop");
+      let fmtInputMode = null; // "link" | "ruby" | "fence" | null
+      let savedSel = null; // {a, b} 入力中に選択範囲を保持
+      let inputAnchorRect = null;
 
       function selOffsets() {
         if (!cmView) return null;
@@ -3080,28 +3144,48 @@
           bottom: Math.max(a.bottom, b.bottom),
         };
       }
+      function showFmtRows() {
+        fmtbar.querySelectorAll(".fmt-row[data-row]").forEach((r) => { r.hidden = false; });
+        fmtbar.querySelectorAll(".fmt-input-row").forEach((r) => { r.hidden = true; });
+      }
+      function showFmtInputRow(mode) {
+        fmtbar.querySelectorAll(".fmt-row[data-row]").forEach((r) => { r.hidden = true; });
+        fmtbar.querySelectorAll(".fmt-input-row").forEach((r) => { r.hidden = r.dataset.input !== mode; });
+      }
+      function hideColorPop() {
+        colorPop.hidden = true;
+        const b = fmtbar.querySelector("[data-act='color']");
+        if (b) b.setAttribute("aria-expanded", "false");
+      }
+      function toggleColorPop() {
+        const open = colorPop.hidden;
+        colorPop.hidden = !open;
+        const b = fmtbar.querySelector("[data-act='color']");
+        if (b) b.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      function startInputMode(mode) {
+        fmtInputMode = mode;
+        hideColorPop();
+        showFmtInputRow(mode);
+        const input = mode === "link" ? linkInput : mode === "ruby" ? rubyInput : fenceInput;
+        input.value = "";
+        showFmtbar(inputAnchorRect);
+        input.focus();
+      }
+      function endFmtInput() {
+        fmtInputMode = null;
+        savedSel = null;
+        inputAnchorRect = null;
+        hideColorPop();
+        showFmtRows();
+      }
+      function endLink() { endFmtInput(); }
       function startLink() {
         const s = selOffsets();
         if (!s || s.collapsed || !cmView) return;
         savedSel = { a: s.a, b: s.b };
-        linkAnchorRect = selectionRect();
-        linkMode = true;
-        fmtbar.querySelectorAll("button[data-act]:not([data-act='link-ok'])").forEach((b) => { b.hidden = true; });
-        fmtbar.querySelectorAll(".sep").forEach((x) => { x.hidden = true; });
-        linkInput.hidden = false;
-        fmtbar.querySelector("[data-act='link-ok']").hidden = false;
-        linkInput.value = "";
-        showFmtbar(linkAnchorRect);
-        linkInput.focus();
-      }
-      function endLink() {
-        linkMode = false;
-        savedSel = null;
-        linkAnchorRect = null;
-        linkInput.hidden = true;
-        fmtbar.querySelector("[data-act='link-ok']").hidden = true;
-        fmtbar.querySelectorAll("button[data-act]").forEach((b) => { if (b.dataset.act !== "link-ok") b.hidden = false; });
-        fmtbar.querySelectorAll(".sep").forEach((x) => { x.hidden = false; });
+        inputAnchorRect = selectionRect();
+        startInputMode("link");
       }
       function applyLink() {
         const url = linkInput.value.trim();
@@ -3115,6 +3199,228 @@
         cmView.focus();
         hideFmtbar();
       }
+
+      function segmentsForRange(state, a, b) {
+        const doc = state.doc;
+        const first = doc.lineAt(a).number;
+        let last = doc.lineAt(b).number;
+        if (b > a && b === doc.lineAt(b).from) last--;
+        if (last < first) last = first;
+        const out = [];
+        for (let n = first; n <= last; n++) {
+          const line = doc.line(n);
+          const from = Math.max(a, line.from);
+          const to = Math.min(b, line.to);
+          if (to > from) out.push({ line, from, to });
+        }
+        return out;
+      }
+      function findFixedWrapper(doc, from, to, candidates) {
+        const seg = doc.sliceString(from, to);
+        for (const c of candidates) {
+          if (seg.length >= c.open.length + c.close.length && seg.startsWith(c.open) && seg.endsWith(c.close)) {
+            return { c, kind: "inside", openFrom: from, openTo: from + c.open.length, closeFrom: to - c.close.length, closeTo: to };
+          }
+        }
+        for (const c of candidates) {
+          if (from >= c.open.length && to + c.close.length <= doc.length &&
+              doc.sliceString(from - c.open.length, from) === c.open &&
+              doc.sliceString(to, to + c.close.length) === c.close) {
+            return { c, kind: "around", openFrom: from - c.open.length, openTo: from, closeFrom: to, closeTo: to + c.close.length };
+          }
+        }
+        return null;
+      }
+      function findRubyWrapper(doc, from, to) {
+        const seg = doc.sliceString(from, to);
+        const m = seg.match(/^\{([^{}|\n]+)\|([^{}|\n]+)\}$/);
+        if (m) {
+          return { kind: "inside", openFrom: from, openTo: from + 1, closeFrom: from + 1 + m[1].length, closeTo: to, reading: m[2] };
+        }
+        if (from >= 1 && doc.sliceString(from - 1, from) === "{") {
+          const line = doc.lineAt(to);
+          const after = doc.sliceString(to, line.to);
+          const mm = after.match(/^\|([^{}|\n]+)\}/);
+          if (mm) {
+            return { kind: "around", openFrom: from - 1, openTo: from, closeFrom: to, closeTo: to + mm[0].length, reading: mm[1] };
+          }
+        }
+        return null;
+      }
+      function applyDeco(kind, arg, explicitRange) {
+        if (!cmView) return;
+        const range = explicitRange || selOffsets();
+        if (!range || range.a >= range.b) return;
+        const state = cmView.state;
+        const doc = state.doc;
+        const segs = segmentsForRange(state, range.a, range.b);
+        if (!segs.length) return;
+        if (kind === "keys" && segs.length !== 1) return;
+        const changes = [];
+        const add = (from, to, insert) => { changes.push({ from, to, insert }); };
+        let targetFrom = null;
+        let targetTo = null;
+        const noteTarget = (from, to) => {
+          if (targetFrom === null) targetFrom = from;
+          targetTo = to;
+        };
+        if (kind === "ruby") {
+          const reading = String(arg || "").trim();
+          for (const seg of segs) {
+            const wrapped = findRubyWrapper(doc, seg.from, seg.to);
+            if (reading) {
+              if (wrapped) {
+                add(wrapped.closeFrom, wrapped.closeTo, `|${reading}}`);
+                noteTarget(wrapped.kind === "inside" ? seg.from + 1 : seg.from, wrapped.closeFrom);
+              } else {
+                add(seg.from, seg.from, "{");
+                add(seg.to, seg.to, `|${reading}}`);
+                noteTarget(seg.from, seg.to);
+              }
+            } else if (wrapped) {
+              add(wrapped.openFrom, wrapped.openTo, "");
+              add(wrapped.closeFrom, wrapped.closeTo, "");
+              noteTarget(wrapped.kind === "inside" ? wrapped.openTo : seg.from,
+                wrapped.kind === "inside" ? wrapped.closeFrom : seg.to);
+            }
+          }
+        } else if (kind === "keys") {
+          const seg = segs[0];
+          const found = findFixedWrapper(doc, seg.from, seg.to, [{ open: "[[", close: "]]" }]);
+          if (found) {
+            add(found.openFrom, found.openTo, "");
+            add(found.closeFrom, found.closeTo, "");
+            noteTarget(found.kind === "inside" ? found.openTo : seg.from,
+              found.kind === "inside" ? found.closeFrom : seg.to);
+          } else {
+            const text = doc.sliceString(seg.from, seg.to);
+            if (!/^[^\s+]+(?:\+[^\s+]+)+$/.test(text)) return;
+            add(seg.from, seg.from, "[[");
+            add(seg.to, seg.to, "]]");
+            noteTarget(seg.from, seg.to);
+          }
+        } else {
+          for (const seg of segs) {
+            let candidates;
+            let targetOpen = null;
+            if (kind === "mark") candidates = [{ open: "==", close: "==", name: "==" }];
+            else if (kind === "small") candidates = [{ open: ":small[", close: "]", name: "small" }];
+            else if (kind === "color") {
+              candidates = [
+                { open: ":pink[", close: "]", name: "pink" },
+                { open: ":blue[", close: "]", name: "blue" },
+                { open: ":gray[", close: "]", name: "gray" },
+              ];
+              targetOpen = `:${arg}[`;
+            } else return;
+            const found = findFixedWrapper(doc, seg.from, seg.to, candidates);
+            if (kind === "color") {
+              if (found) {
+                if (found.c.name === arg) {
+                  add(found.openFrom, found.openTo, "");
+                  add(found.closeFrom, found.closeTo, "");
+                  noteTarget(found.kind === "inside" ? found.openTo : seg.from,
+                    found.kind === "inside" ? found.closeFrom : seg.to);
+                } else {
+                  add(found.openFrom, found.openTo, targetOpen);
+                  noteTarget(found.kind === "inside" ? found.openTo : seg.from,
+                    found.kind === "inside" ? found.closeFrom : seg.to);
+                }
+              } else {
+                add(seg.from, seg.from, targetOpen);
+                add(seg.to, seg.to, "]");
+                noteTarget(seg.from, seg.to);
+              }
+            } else {
+              const c = candidates[0];
+              if (found) {
+                add(found.openFrom, found.openTo, "");
+                add(found.closeFrom, found.closeTo, "");
+                noteTarget(found.kind === "inside" ? found.openTo : seg.from,
+                  found.kind === "inside" ? found.closeFrom : seg.to);
+              } else {
+                add(seg.from, seg.from, c.open);
+                add(seg.to, seg.to, c.close);
+                noteTarget(seg.from, seg.to);
+              }
+            }
+          }
+        }
+        if (!changes.length || targetFrom === null) return;
+        changes.sort((x, y) => x.from - y.from || x.to - y.to);
+        const cs = cm.state.ChangeSet.of(changes, state.doc.length);
+        const anchor = cs.mapPos(targetFrom, 1);
+        const head = cs.mapPos(targetTo, -1);
+        cmView.dispatch({
+          changes,
+          selection: anchor === head ? { anchor } : { anchor, head },
+          annotations: cm.cmd.isolateHistory.of("full"),
+        });
+        saveDraft();
+        updateFmtbar();
+      }
+      function startRuby() {
+        const s = selOffsets();
+        if (!s || s.collapsed || !cmView) return;
+        const segs = segmentsForRange(cmView.state, s.a, s.b);
+        if (segs.length && segs.every((seg) => findRubyWrapper(cmView.state.doc, seg.from, seg.to))) {
+          applyDeco("ruby", "", { a: s.a, b: s.b });
+          cmView.focus();
+          updateFmtbar();
+          return;
+        }
+        savedSel = { a: s.a, b: s.b };
+        inputAnchorRect = selectionRect();
+        startInputMode("ruby");
+      }
+      function applyRuby() {
+        const reading = rubyInput.value.trim();
+        if (!reading || !savedSel || !cmView) {
+          if (!savedSel) { endFmtInput(); updateFmtbar(); }
+          return;
+        }
+        const sel = savedSel;
+        endFmtInput();
+        applyDeco("ruby", reading, sel);
+        cmView.focus();
+      }
+      function startFence() {
+        const s = selOffsets();
+        if (!s || s.collapsed || !cmView) return;
+        savedSel = { a: s.a, b: s.b };
+        inputAnchorRect = selectionRect();
+        startInputMode("fence");
+      }
+      function applyFence() {
+        if (!savedSel || !cmView) { endFmtInput(); updateFmtbar(); return; }
+        const info = fenceInput.value.trim();
+        const sel = savedSel;
+        const state = cmView.state;
+        const first = state.doc.lineAt(sel.a).number;
+        let last = state.doc.lineAt(sel.b).number;
+        if (sel.b > sel.a && sel.b === state.doc.lineAt(sel.b).from) last--;
+        if (last < first) last = first;
+        const firstLine = state.doc.line(first);
+        const lastLine = state.doc.line(last);
+        const open = "```" + info;
+        const changes = [
+          { from: firstLine.from, to: firstLine.from, insert: open + "\n" },
+          { from: lastLine.to, to: lastLine.to, insert: "\n```" },
+        ];
+        const cs = cm.state.ChangeSet.of(changes, state.doc.length);
+        const anchor = cs.mapPos(sel.a, 1);
+        const head = cs.mapPos(sel.b, -1);
+        endFmtInput();
+        cmView.dispatch({
+          changes,
+          selection: anchor === head ? { anchor } : { anchor, head },
+          annotations: cm.cmd.isolateHistory.of("full"),
+        });
+        saveDraft();
+        cmView.focus();
+        updateFmtbar();
+      }
+
       function showFmtbar(rectArg) {
         if (previewActive || !cmView) return;
         const rect = rectArg || selectionRect();
@@ -3130,13 +3436,16 @@
       }
       function hideFmtbar() { fmtbar.classList.remove("show"); }
       function updateFmtbar() {
-        if (linkMode) return;
+        if (fmtInputMode) return;
         if (previewActive || !cmView) { hideFmtbar(); return; }
         const s = selOffsets();
         if (s && !s.collapsed && (cmView.hasFocus || fmtbar.contains(document.activeElement))) showFmtbar();
         else hideFmtbar();
       }
-      document.addEventListener("selectionchange", () => { if (!previewActive && !linkMode) updateFmtbar(); });
+      document.addEventListener("selectionchange", () => { if (!previewActive && !fmtInputMode) updateFmtbar(); });
+      document.addEventListener("click", (e) => {
+        if (!colorPop.hidden && !fmtbar.contains(e.target)) hideColorPop();
+      });
       fmtbar.addEventListener("mousedown", (e) => { e.preventDefault(); e.stopPropagation(); });
       fmtbar.querySelectorAll("button[data-act]").forEach((b) => {
         b.addEventListener("click", () => {
@@ -3146,13 +3455,39 @@
           else if (act === "code") wrapSelection("`", "`");
           else if (act === "link") startLink();
           else if (act === "link-ok") applyLink();
+          else if (act === "mark") applyDeco("mark");
+          else if (act === "color") toggleColorPop();
+          else if (act === "small") applyDeco("small");
+          else if (act === "ruby") startRuby();
+          else if (act === "ruby-ok") applyRuby();
+          else if (act === "keys") applyDeco("keys");
+          else if (act === "fence") startFence();
+          else if (act === "fence-ok") applyFence();
           else if (act === "h2" || act === "h3" || act === "quote" || act === "list") { setLinePrefix(act); updateFmtbar(); }
+          if (act !== "color") hideColorPop();
         });
       });
-      linkInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") { e.preventDefault(); applyLink(); }
-        if (e.key === "Escape") { endLink(); if (cmView) cmView.focus(); hideFmtbar(); }
+      fmtbar.querySelectorAll("[data-color]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const color = b.dataset.color;
+          hideColorPop();
+          applyDeco("color", color);
+        });
       });
+      function bindFmtInput(input, onEnter) {
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); onEnter(); }
+          if (e.key === "Escape") {
+            e.preventDefault();
+            endFmtInput();
+            if (cmView) cmView.focus();
+            hideFmtbar();
+          }
+        });
+      }
+      bindFmtInput(linkInput, applyLink);
+      bindFmtInput(rubyInput, applyRuby);
+      bindFmtInput(fenceInput, applyFence);
 
       // --- drafts (multiple, autosave) ---
       let drafts = [];
