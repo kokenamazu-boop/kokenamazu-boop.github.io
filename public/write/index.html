@@ -203,9 +203,11 @@
         line-height: 1.8;
       }
       .publish-dialog .publish-row { display: flex; gap: 8px; align-items: baseline; }
-      .publish-dialog .publish-label { flex: 0 0 4.5em; color: var(--sub); font-size: 12px; }
+      .publish-dialog .publish-label { flex: 0 0 5.5em; color: var(--sub); font-size: 12px; }
       .publish-dialog .publish-value { flex: 1 1 auto; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
       .publish-dialog .publish-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+      .publish-dialog .publish-thumb { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+      .publish-dialog .publish-thumb img { height: 40px; width: auto; max-width: 140px; object-fit: contain; border: 1px solid var(--line); border-radius: 4px; background: var(--pale); display: block; }
       .publish-dialog .publish-tag {
         display: inline-block;
         font-size: 12px;
@@ -277,6 +279,107 @@
         outline: none;
       }
       #desc::placeholder { color: var(--mk); }
+      /* --- サムネイル画像の欄と選ぶダイアログ --- */
+      .thumb-field {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 10px;
+        margin: 0 0 10px;
+        padding: 7px 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--card);
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: var(--sub);
+      }
+      .thumb-field-label {
+        flex: none;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--blue);
+        background: var(--pale);
+        padding: 1px 8px;
+        border-radius: 3px;
+      }
+      .thumb-empty { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; flex: 1 1 auto; min-width: 0; }
+      .thumb-field[hidden] { display: none; }
+      #thumb-selected { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; flex: 1 1 auto; min-width: 0; }
+      #thumb-selected[hidden] { display: none; }
+      #thumb-empty[hidden] { display: none; }
+      .thumb-field button {
+        font-size: 12px;
+        font-weight: 400;
+        padding: 3px 12px;
+        border-radius: 999px;
+        border-width: 1px;
+        border-color: var(--line);
+        color: var(--blue);
+        background: var(--card);
+        flex: none;
+      }
+      #thumb-preview {
+        display: block;
+        height: 60px;
+        width: auto;
+        max-width: 220px;
+        object-fit: contain;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--pale);
+      }
+      .thumb-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+      #thumb-dialog { z-index: 95; }
+      .thumb-dialog { width: min(560px, 100%); max-height: 84vh; overflow-y: auto; }
+      .thumb-dialog h2 { font-size: 16px; margin: 0 0 10px; color: var(--blue); }
+      .thumb-dialog h3 { font-size: 13px; margin: 14px 0 6px; color: var(--ink); }
+      .thumb-body-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 4px; }
+      .thumb-choice {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        text-align: left;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px;
+        background: #fff;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.4;
+      }
+      .thumb-choice:hover { background: var(--pale); }
+      .thumb-choice img {
+        flex: none;
+        width: 64px;
+        height: 48px;
+        object-fit: cover;
+        border-radius: 4px;
+        background: var(--pale);
+        display: block;
+      }
+      .thumb-choice span { min-width: 0; overflow-wrap: anywhere; }
+      .thumb-empty-msg { color: var(--sub); font-size: 12.5px; margin: 0 0 4px; }
+      .thumb-dialog-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 6px; }
+      .thumb-dialog-row button { border-radius: 6px; font-size: 13px; padding: 5px 14px; }
+      #thumb-url {
+        flex: 1 1 200px;
+        min-width: 160px;
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fff;
+        color: var(--ink);
+      }
+      #thumb-dialog-status { font-size: 12px; color: var(--sub); margin: 4px 0 10px; min-height: 1.5em; }
+      #thumb-dialog-status.error { color: #9b2c2c; font-weight: 700; }
+      @media (max-width: 520px) {
+        .thumb-body-list { grid-template-columns: 1fr; }
+      }
       /* --- 本文エディタ（CodeMirror 6：その場で装飾が付く） --- */
       #editor {
         font-size: 16.5px;
@@ -447,6 +550,7 @@
       .sheet.preview-mode .meta,
       .sheet.preview-mode #tag-status,
       .sheet.preview-mode > #title,
+      .sheet.preview-mode .thumb-field,
       .sheet.preview-mode > #desc,
       .sheet.preview-mode #editor,
       .sheet.preview-mode #fmtbar,
@@ -478,6 +582,14 @@
         font-size: 34px;
         font-weight: 900;
         line-height: 1.4;
+        margin: 0 0 26px;
+      }
+      #preview .preview-eyecatch {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        border-radius: 5px;
         margin: 0 0 26px;
       }
       #preview .preview-desc {
@@ -700,6 +812,20 @@
         </div>
         <p id="tag-status" role="status"></p>
         <input id="title" type="text" placeholder="タイトル" autocomplete="off">
+        <div id="thumb-field" class="thumb-field" aria-label="サムネイル画像">
+          <span class="thumb-field-label">サムネイル画像</span>
+          <div id="thumb-empty" class="thumb-empty">
+            <span class="thumb-none">なし(本文の最初の画像を使います)</span>
+            <button type="button" id="thumb-pick">画像を選ぶ</button>
+          </div>
+          <div id="thumb-selected" hidden>
+            <img id="thumb-preview" alt="サムネイル画像">
+            <div class="thumb-actions">
+              <button type="button" id="thumb-change">変える</button>
+              <button type="button" id="thumb-clear">外す</button>
+            </div>
+          </div>
+        </div>
         <input id="desc" type="text" placeholder="説明（任意）" autocomplete="off">
         <div id="editor" aria-label="本文"></div>
         <p id="preview-error" role="alert" hidden>プレビューを読み込めませんでした</p>
@@ -758,6 +884,28 @@
         <div id="drafts-list" class="drafts-list"></div>
         <div class="tag-dialog-actions">
           <button type="button" id="drafts-close">閉じる</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="thumb-dialog" class="tag-dialog-backdrop" hidden>
+      <div class="tag-dialog thumb-dialog" role="dialog" aria-modal="true" aria-labelledby="thumb-dialog-title">
+        <h2 id="thumb-dialog-title">サムネイル画像を選ぶ</h2>
+        <h3>本文の画像から選ぶ</h3>
+        <div id="thumb-body-list" class="thumb-body-list"></div>
+        <h3>新しい画像を置く</h3>
+        <div class="thumb-dialog-row">
+          <button type="button" id="thumb-upload">新しい画像を置く</button>
+          <input id="thumb-upload-input" type="file" accept="image/*" hidden>
+        </div>
+        <h3>URL を貼る</h3>
+        <div class="thumb-dialog-row">
+          <input id="thumb-url" type="url" placeholder="https://..." autocomplete="off" aria-label="サムネイル画像の URL">
+          <button type="button" id="thumb-url-ok">使う</button>
+        </div>
+        <p id="thumb-dialog-status" role="status"></p>
+        <div class="tag-dialog-actions">
+          <button type="button" id="thumb-dialog-close">閉じる</button>
         </div>
       </div>
     </div>
@@ -1648,16 +1796,18 @@
             if (!ok) {
               removePendingLine(cmView, id);
               setStatus("画像を置きませんでした");
-              return;
+              return null;
             }
           }
           const publicPath = await putImageBlob(prepared.blob, prepared.ext);
           if (!imageBlobUrls.has(publicPath)) imageBlobUrls.set(publicPath, URL.createObjectURL(prepared.blob));
           replacePendingLine(cmView, id, `![画像](${publicPath})`, true);
           setStatus("画像を追加しました");
+          return publicPath;
         } catch (err) {
           removePendingLine(cmView, id);
           setStatus(uploadErrorMessage(err));
+          return null;
         }
       }
       async function handleImageFiles(fileList, pos) {
@@ -1680,6 +1830,145 @@
           await processImageTask(task);
         }
       }
+
+      /* ================= サムネイル画像（専用の欄） ================= */
+      let thumbUrl = "";
+      function normalizeThumbUrl(raw) {
+        const trimmed = String(raw || "").trim();
+        if (!trimmed) return "";
+        const page = trimmed.match(/^https:\/\/gyazo\.com\/([A-Za-z0-9]+)\/?$/);
+        if (page) return `https://gyazo.com/${page[1]}/raw`;
+        return trimmed;
+      }
+      function renderThumbField() {
+        const emptyEl = $("thumb-empty");
+        const selectedEl = $("thumb-selected");
+        const previewEl = $("thumb-preview");
+        const url = thumbUrl.trim();
+        if (!url) {
+          emptyEl.hidden = false;
+          selectedEl.hidden = true;
+          previewEl.removeAttribute("src");
+          return;
+        }
+        emptyEl.hidden = true;
+        selectedEl.hidden = false;
+        previewEl.src = imageBlobUrls.get(url) || url;
+      }
+      function setThumbUrl(url, options) {
+        thumbUrl = normalizeThumbUrl(url);
+        renderThumbField();
+        if (!options || options.save !== false) saveDraft();
+      }
+      const thumbDialog = $("thumb-dialog");
+      function setThumbDialogStatus(text, isError) {
+        const el = $("thumb-dialog-status");
+        el.textContent = text || "";
+        el.classList.toggle("error", !!isError && !!text);
+      }
+      function renderThumbBodyList() {
+        const listEl = $("thumb-body-list");
+        listEl.innerHTML = "";
+        const items = collectImageDetails(getEditorText()).filter((img) => img.src && !/^pending:/i.test(img.src));
+        if (!items.length) {
+          const p = document.createElement("p");
+          p.className = "thumb-empty-msg";
+          p.textContent = "本文に画像はありません。";
+          listEl.appendChild(p);
+          return;
+        }
+        for (const img of items) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "thumb-choice";
+          const pic = document.createElement("img");
+          pic.alt = img.alt || "";
+          pic.src = imageBlobUrls.get(img.src) || img.src;
+          pic.onerror = () => { pic.style.visibility = "hidden"; };
+          const label = document.createElement("span");
+          label.textContent = img.src;
+          btn.appendChild(pic);
+          btn.appendChild(label);
+          btn.addEventListener("click", () => {
+            setThumbUrl(img.src);
+            closeThumbDialog();
+          });
+          listEl.appendChild(btn);
+        }
+      }
+      function openThumbDialog() {
+        renderThumbBodyList();
+        setThumbDialogStatus("", false);
+        $("thumb-url").value = "";
+        $("thumb-upload").disabled = false;
+        thumbDialog.hidden = false;
+        $("thumb-dialog-close").focus();
+      }
+      function closeThumbDialog() {
+        thumbDialog.hidden = true;
+        $("thumb-upload-input").value = "";
+      }
+      async function uploadThumbImage(file) {
+        if (!isImageFile(file)) return null;
+        if (!getToken()) {
+          setStatus("接続設定でトークンを保存してください");
+          showTokenPanel(true);
+          setThumbDialogStatus("先に接続設定でトークンを保存してください", true);
+          return null;
+        }
+        if (!cmView) {
+          setThumbDialogStatus("本文エディタの準備ができていません", true);
+          return null;
+        }
+        const id = newPendingId();
+        const task = { id, file, line: `![アップロード中…](pending:${id})` };
+        insertPendingLines(cmView, [task.line], cmView.state.selection.main.from);
+        setStatus("アップロードしています…");
+        setThumbDialogStatus("アップロードしています…", false);
+        return processImageTask(task);
+      }
+      $("thumb-pick").addEventListener("click", openThumbDialog);
+      $("thumb-change").addEventListener("click", openThumbDialog);
+      $("thumb-clear").addEventListener("click", () => setThumbUrl(""));
+      $("thumb-dialog-close").addEventListener("click", closeThumbDialog);
+      thumbDialog.addEventListener("click", (e) => { if (e.target === thumbDialog) closeThumbDialog(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape" || thumbDialog.hidden) return;
+        if (!$("tag-dialog").hidden || !$("upload-dialog").hidden || !$("publish-dialog").hidden) return;
+        e.preventDefault();
+        closeThumbDialog();
+      });
+      $("thumb-upload").addEventListener("click", () => $("thumb-upload-input").click());
+      $("thumb-upload-input").addEventListener("change", async (e) => {
+        const input = e.target;
+        const file = (input.files || [])[0];
+        input.value = "";
+        if (!file) return;
+        const btn = $("thumb-upload");
+        btn.disabled = true;
+        const path = await uploadThumbImage(file);
+        btn.disabled = false;
+        if (path) {
+          setThumbUrl(path);
+          closeThumbDialog();
+        } else {
+          setThumbDialogStatus($("status").textContent || "画像を置けませんでした", true);
+        }
+      });
+      function useThumbUrlInput() {
+        const url = normalizeThumbUrl($("thumb-url").value);
+        if (!url) {
+          setThumbDialogStatus("URL を入力してください", true);
+          $("thumb-url").focus();
+          return;
+        }
+        setThumbUrl(url);
+        closeThumbDialog();
+      }
+      $("thumb-url-ok").addEventListener("click", useThumbUrlInput);
+      $("thumb-url").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); useThumbUrlInput(); }
+      });
       const BLOCKED_DOWNLOAD_EXTS = new Set([
         "html", "htm", "xhtml", "xht", "shtml", "js", "mjs", "cjs", "jsx", "ts", "tsx", "svg", "xml",
       ]);
@@ -1996,7 +2285,7 @@
       let previewSavedScroll = null;
 
       function anyDialogOpen() {
-        return ["tag-dialog", "upload-dialog", "drafts-dialog", "publish-dialog"].some((id) => {
+        return ["tag-dialog", "upload-dialog", "drafts-dialog", "thumb-dialog", "publish-dialog"].some((id) => {
           const el = $(id);
           return !!(el && !el.hidden);
         });
@@ -2095,6 +2384,15 @@
         heading.className = "preview-title";
         heading.textContent = titleEl.value.trim() || "無題";
         article.appendChild(heading);
+        const thumbSrc = thumbUrl.trim();
+        if (thumbSrc) {
+          const eyecatch = document.createElement("img");
+          eyecatch.className = "preview-eyecatch";
+          eyecatch.alt = "";
+          eyecatch.src = imageBlobUrls.get(thumbSrc) || thumbSrc;
+          eyecatch.onerror = () => { eyecatch.style.display = "none"; };
+          article.appendChild(eyecatch);
+        }
         const descText = descEl.value.trim();
         if (descText) {
           const desc = document.createElement("p");
@@ -2344,6 +2642,7 @@
           title: typeof s.title === "string" ? s.title : "",
           date: typeof s.date === "string" && s.date ? s.date : todayStr(),
           desc: typeof s.desc === "string" ? s.desc : "",
+          image: typeof s.image === "string" ? s.image : "",
           tags: normalizeDraftTags(s.tags),
           body: typeof s.body === "string" ? s.body : "",
           editingPath: typeof s.editingPath === "string" && s.editingPath
@@ -2354,7 +2653,7 @@
       }
       function draftForStorage(d) {
         return {
-          id: d.id, title: d.title, date: d.date, desc: d.desc,
+          id: d.id, title: d.title, date: d.date, desc: d.desc, image: d.image,
           tags: [...d.tags], body: d.body, editingPath: d.editingPath, updatedAt: d.updatedAt,
         };
       }
@@ -2380,6 +2679,7 @@
         cur.title = titleEl.value;
         cur.date = dateEl.value;
         cur.desc = descEl.value;
+        cur.image = thumbUrl.trim();
         cur.tags = [...selectedTags];
         cur.body = getEditorText();
         cur.editingPath = editingPath || null;
@@ -2424,6 +2724,8 @@
         titleEl.value = item.title || "";
         dateEl.value = item.date || todayStr();
         descEl.value = item.desc || "";
+        thumbUrl = typeof item.image === "string" ? item.image.trim() : "";
+        renderThumbField();
         setEditMode(item.editingPath || null);
         selectedTags.clear();
         for (const t of item.tags || []) {
@@ -2682,7 +2984,7 @@
       }
       function parsePost(text) {
         const m = text.match(/^---\n([\s\S]*?)\n---\n?/);
-        if (!m) return { title: "", date: "", desc: "", tags: [], body: text };
+        if (!m) return { title: "", date: "", desc: "", image: "", tags: [], body: text };
         const fm = m[1];
         const body = text.slice(m[0].length).replace(/^\n+/, "");
         const get = (k) => {
@@ -2702,7 +3004,7 @@
           const block = fm.match(/^tags:\s*\n((?:\s*-\s*.+(?:\n|$))+)/m);
           if (block) tags = block[1].split("\n").map((l) => l.replace(/^\s*-\s*/, "").trim().replace(/^["']|["']$/g, "")).filter(Boolean);
         }
-        return { title: unq(get("title")), date: get("date"), desc: unq(get("description")), tags, body };
+        return { title: unq(get("title")), date: get("date"), desc: unq(get("description")), image: unq(get("image")), tags, body };
       }
       function b64decode(b64) {
         const bin = atob(b64.replace(/\n/g, ""));
@@ -2734,6 +3036,7 @@
           title: item.parsed.title || "",
           date: item.parsed.date || todayStr(),
           desc: item.parsed.desc || "",
+          image: item.parsed.image || "",
           tags: item.parsed.tags || [],
           body: item.parsed.body || "",
           editingPath: item.path,
@@ -2824,6 +3127,7 @@
       function buildFile() {
         const fm = ["---", `title: ${JSON.stringify(titleEl.value.trim())}`, `date: ${dateEl.value}`];
         if (descEl.value.trim()) fm.push(`description: ${JSON.stringify(descEl.value.trim())}`);
+        if (thumbUrl.trim()) fm.push(`image: ${JSON.stringify(thumbUrl.trim())}`);
         const tags = orderedSelectedTags();
         fm.push(`tags: [${tags.map((t) => JSON.stringify(t)).join(", ")}]`);
         fm.push("---", "");
@@ -2857,6 +3161,11 @@
         const tags = orderedSelectedTags();
         const body = getEditorText();
         const images = collectImageDetails(body);
+        const thumbValue = thumbUrl.trim();
+        let thumbnail;
+        if (thumbValue) thumbnail = { kind: "selected", url: thumbValue };
+        else if (images.some((img) => img.src && !/^pending:/i.test(img.src))) thumbnail = { kind: "body" };
+        else thumbnail = { kind: "mimi" };
         const blockers = [];
         if (!title) blockers.push("タイトルが空です");
         if (!body.trim()) blockers.push("本文が空です");
@@ -2874,6 +3183,7 @@
           tags,
           charCount: countBodyChars(body),
           imageCount: images.length,
+          thumbnail,
           blockers,
           notices,
         };
@@ -2918,6 +3228,23 @@
             addRow("タグ", tagsWrap);
           } else {
             addRow("タグ", "なし");
+          }
+          if (data.thumbnail.kind === "selected") {
+            const thumbWrap = document.createElement("span");
+            thumbWrap.className = "publish-thumb";
+            const thumbImg = document.createElement("img");
+            thumbImg.alt = "";
+            thumbImg.src = imageBlobUrls.get(data.thumbnail.url) || data.thumbnail.url;
+            thumbImg.onerror = () => { thumbImg.style.display = "none"; };
+            const thumbText = document.createElement("span");
+            thumbText.textContent = data.thumbnail.url;
+            thumbWrap.appendChild(thumbImg);
+            thumbWrap.appendChild(thumbText);
+            addRow("サムネイル", thumbWrap);
+          } else if (data.thumbnail.kind === "body") {
+            addRow("サムネイル", "本文の最初の画像を使います");
+          } else {
+            addRow("サムネイル", "みみっちの絵になります");
           }
           bodyEl.appendChild(summary);
           const counts = document.createElement("div");
