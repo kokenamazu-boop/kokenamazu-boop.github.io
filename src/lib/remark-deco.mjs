@@ -214,9 +214,17 @@ export function rehypeDecoCode() {
           if (m) lang = m[1];
         }
       }
-      let filename = propString(props, 'dataCodeName');
-      if (!filename && !('dataCodeName' in props) && !('data-code-name' in props)) {
-        filename = '';
+      const filename = propString(props, 'dataCodeName');
+      delete props.dataCodeName;
+      delete props['data-code-name'];
+      delete props.dataNoLang;
+      delete props['data-no-lang'];
+      if (lang) {
+        const codeProps = code.properties || (code.properties = {});
+        const classes = propString(codeProps, 'className').split(/\s+/).filter(Boolean);
+        const langClass = `language-${lang}`;
+        if (!classes.includes(langClass)) classes.push(langClass);
+        codeProps.className = classes;
       }
 
       const captionChildren = [];

@@ -280,4 +280,52 @@ const eyecatch = typeof post.data.image === 'string' ? post.data.image.trim() : 
       }
     }
   </style>
+
+  <script>
+    (() => {
+      function codeText(btn) {
+        const figure = btn.closest('.d-code');
+        const code = figure && figure.querySelector('pre code');
+        if (!code) return '';
+        let text = code.textContent || '';
+        if (!text.endsWith('\n')) text += '\n';
+        return text;
+      }
+      async function copyText(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch {}
+        }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-1000px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          const ok = document.execCommand('copy');
+          ta.remove();
+          return ok;
+        } catch {
+          return false;
+        }
+      }
+      document.addEventListener('click', async (e) => {
+        const target = e.target;
+        const btn = target && target.closest ? target.closest('.d-code .d-copy') : null;
+        if (!btn) return;
+        e.preventDefault();
+        const text = codeText(btn);
+        const ok = await copyText(text);
+        btn.textContent = ok ? 'コピーしました' : 'コピーできませんでした';
+        clearTimeout(btn.__copyTimer);
+        btn.__copyTimer = setTimeout(() => { btn.textContent = 'コピー'; }, 1500);
+      });
+    })();
+  </script>
 </BaseLayout>

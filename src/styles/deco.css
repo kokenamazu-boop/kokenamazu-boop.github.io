@@ -49,3 +49,84 @@
   color: #526a82;
   padding: 0 1px;
 }
+
+/* コードブロック（ファイル名のバー・コピーボタン） */
+.body figure.d-code {
+  margin: 0 0 1.4em;
+  border: 1px solid #c9d7e6;
+  border-radius: 6px;
+  background: #f1f5f9;
+  overflow: hidden;
+  max-width: 100%;
+  min-width: 0;
+}
+.body figure.d-code figcaption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 5px 10px 5px 14px;
+  background: #14233f;
+  color: #fff;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.body figure.d-code .d-code-name {
+  min-width: 0;
+  margin-right: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, "SF Mono", Consolas, "Courier New", monospace;
+  font-weight: 700;
+  color: #fff;
+}
+.body figure.d-code .d-code-lang {
+  white-space: nowrap;
+  font-family: ui-monospace, "SF Mono", Consolas, "Courier New", monospace;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.62);
+}
+.body figure.d-code .d-code-lang:first-child {
+  margin-left: auto;
+}
+.body figure.d-code .d-copy {
+  flex: none;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1.5;
+  padding: 1px 9px;
+  cursor: pointer;
+}
+.body figure.d-code .d-copy:first-child {
+  margin-left: auto;
+}
+.body figure.d-code .d-copy:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.body figure.d-code .d-copy:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.body figure.d-code pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 16px 20px;
+  max-width: 100%;
+  overflow-x: auto;
+  background: #f1f5f9 !important;
+  color: #102438 !important;
+}
+.body figure.d-code pre code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
