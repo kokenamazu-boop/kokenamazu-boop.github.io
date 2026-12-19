@@ -1,0 +1,24 @@
+{
+  "branch": "z-prod",
+  "token": "test-token (dummy)",
+  "network": "https://api.github.com/** はすべて page.route でモック。モック外は abort。本物の GitHub API は呼んでいない。",
+  "servers": [4481, 4482, 4483, 4484, 4485, 4486],
+  "port_8950_used": false,
+  "push": false,
+  "fix1": { "checks": 45, "passed": 45, "failed": 0, "result": "通った" },
+  "fix2": { "checks": 34, "passed": 34, "failed": 0, "result": "通った" },
+  "fix3": { "checks": 24, "passed": 24, "failed": 0, "result": "通った" },
+  "total_checks": 103,
+  "page_errors": 0,
+  "measure40": {
+    "articles": 40,
+    "delay_per_article_ms": 100,
+    "concurrency": 5,
+    "max_concurrent_requests": 5,
+    "first_open_ms": 1035,
+    "refresh_ms": 977,
+    "search_filter_ms": 14,
+    "search_hits": 10,
+    "progress": "読み込んでいます(0/40) から (40/40) まで表示"
+  }
+}
