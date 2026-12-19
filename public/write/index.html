@@ -1578,6 +1578,21 @@
                 });
                 return true;
               }
+              if (sel.empty && trimmed && !/[\r\n]/.test(trimmed)) {
+                const page = trimmed.match(/^https:\/\/gyazo\.com\/([A-Za-z0-9]+)\/?$/);
+                const direct = trimmed.match(/^https:\/\/i\.gyazo\.com\/[A-Za-z0-9]+\.[A-Za-z0-9]+$/);
+                if (page || direct) {
+                  event.preventDefault();
+                  const url = page ? `https://gyazo.com/${page[1]}/raw` : trimmed;
+                  const repl = `![画像](${url})`;
+                  view.dispatch({
+                    changes: { from: sel.from, to: sel.to, insert: repl },
+                    selection: { anchor: sel.from + repl.length },
+                    userEvent: "input.paste",
+                  });
+                  return true;
+                }
+              }
               return false;
             },
             drop(event, view) {
