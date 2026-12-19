@@ -1,9 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import { tagLabels } from '../lib/postTags';
 
 const posts = (await getCollection('posts'))
-  .filter((p) => (p.data.tags ?? []).includes('プラグイン'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const formatDate = (d: Date) => {
   const parts = new Intl.DateTimeFormat('ja-JP', {
@@ -28,7 +28,13 @@ const isNew = (d: Date) => d.getTime() > Date.now() - 7 * 24 * 3600 * 1000;
             {posts.map((post) => (
               <article class="card">
                 <a class="thumb" href={`/posts/${post.id}/`}>
-                  <span class="tag">記事</span>
+                  {tagLabels(post.data.tags).length > 0 && (
+                    <span class="tags">
+                      {tagLabels(post.data.tags).map((label) => (
+                        <span class="tag">{label.text}</span>
+                      ))}
+                    </span>
+                  )}
                   <span class="thumb-title">{post.data.title}</span>
                 </a>
                 <h3>
@@ -92,14 +98,14 @@ const isNew = (d: Date) => d.getTime() > Date.now() - 7 * 24 * 3600 * 1000;
       align-items: center;
       justify-content: center;
       position: relative;
-      background: var(--blue-mid);
-      color: #fff;
+      background: var(--line);
+      color: var(--ink);
       padding: 14px;
       text-decoration: none;
       transition: background-color 0.18s;
     }
     .thumb:hover {
-      background: #3580c4;
+      background: #bcd6f0;
     }
     .thumb-title {
       transition: transform 0.18s;
@@ -115,15 +121,20 @@ const isNew = (d: Date) => d.getTime() > Date.now() - 7 * 24 * 3600 * 1000;
     .thumb:hover .thumb-title {
       transform: scale(1.12);
     }
-    .tag {
+    .tags {
       position: absolute;
       top: 8px;
       left: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+    .tag {
       font-size: 11px;
       font-weight: 700;
       padding: 3px 9px;
       border-radius: 999px;
-      background: #fff;
+      background: var(--pale);
       color: var(--blue);
     }
     .card h3 {

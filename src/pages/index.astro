@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ZSection from '../components/ZSection.astro';
 import { getNicoVideos, nicoUrl, type NicoVideo } from '../lib/nico';
 import { getSbPages, sbUrl } from '../lib/scrapbox';
+import { tagLabels } from '../lib/postTags';
 
 const posts = (await getCollection('posts')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
@@ -18,21 +19,6 @@ const formatDate = (d: Date) => {
   }).formatToParts(d);
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
   return `${get('year')}年${get('month')}月${get('day')}日`;
-};
-
-// タグからカテゴリを決める（色のルールは DESIGN-NOTES 参照）
-type Cat = 'mad' | 'plug' | 'diary' | 'news';
-const catOf = (tags: string[]): Cat => {
-  if (tags.includes('音MAD')) return 'mad';
-  if (tags.includes('プラグイン')) return 'plug';
-  if (tags.includes('後記')) return 'diary';
-  return 'news';
-};
-const catLabel: Record<Cat, string> = {
-  mad: '動画',
-  plug: '記事',
-  diary: '後記',
-  news: 'お知らせ',
 };
 
 // ニコニコの「作品」（works.json の show リストで選んだ動画だけ。取得は lib/nico）
@@ -66,26 +52,17 @@ type PillarItem = {
   external: boolean;
   thumb?: string;
 };
-const madPillar: PillarItem[] = [
-  ...posts
-    .filter((p) => catOf(p.data.tags) === 'mad')
-    .map((p) => ({
-      title: p.data.title,
-      date: p.data.date,
-      href: `/posts/${p.id}/`,
-      external: false,
-    })),
-  ...nicoVideos.map((v) => ({
+const madPillar: PillarItem[] = nicoVideos
+  .map((v) => ({
     title: v.title,
     date: v.date,
     href: nicoUrl(v.id),
     external: true,
     thumb: v.thumb,
-  })),
-]
+  }))
   .sort((a, b) => b.date.getTime() - a.date.getTime())
   .slice(0, 12);
-const plugPosts = posts.filter((p) => catOf(p.data.tags) === 'plug').slice(0, 6);
+const plugPosts = posts.slice(0, 6);
 
 // 浮かぶみみっち（絵）: PC は 1440px 座標、スマホは 390px 座標
 const floatsPostsPc = [
@@ -131,8 +108,14 @@ const floatsSp = (right: string, left: string) => [
               {heroItems.map((item) =>
                 item.kind === 'post' ? (
                   <article class="fcard">
-                    <a class={`fthumb ${catOf(item.post.data.tags)}`} href={`/posts/${item.post.id}/`}>
-                      <span class={`fbadge b-${catOf(item.post.data.tags)}`}>{catLabel[catOf(item.post.data.tags)]}</span>
+                    <a class="fthumb" href={`/posts/${item.post.id}/`}>
+                      {tagLabels(item.post.data.tags).length > 0 && (
+                        <span class="fbadges">
+                          {tagLabels(item.post.data.tags).map((label) => (
+                            <span class="fbadge">{label.text}</span>
+                          ))}
+                        </span>
+                      )}
                       <span>{item.post.data.title}</span>
                     </a>
                     <a class="bar" href={`/posts/${item.post.id}/`}>{item.post.data.title}</a>
@@ -140,7 +123,7 @@ const floatsSp = (right: string, left: string) => [
                 ) : (
                   <article class="fcard">
                     <a class="fthumb video" href={nicoUrl(item.video.id)} target="_blank" rel="noopener">
-                      <span class="fbadge b-mad">動画</span>
+                      <span class="fbadges"><span class="fbadge video">動画</span></span>
                       <img src={item.video.thumb} alt={item.video.title} />
                     </a>
                     <a class="bar" href={nicoUrl(item.video.id)} target="_blank" rel="noopener">{item.video.title}</a>
@@ -206,14 +189,17 @@ const floatsSp = (right: string, left: string) => [
                 <a
                   class:list={[
                     'z-thumb',
-                    catOf(post.data.tags),
                     post.data.image && 'has-img',
                   ]}
                   href={`/posts/${post.id}/`}
                 >
-                  <span class={`z-tag ${catOf(post.data.tags)}`}>
-                    {catLabel[catOf(post.data.tags)]}
-                  </span>
+                  {tagLabels(post.data.tags).length > 0 && (
+                    <span class="z-tags">
+                      {tagLabels(post.data.tags).map((label) => (
+                        <span class="z-tag">{label.text}</span>
+                      ))}
+                    </span>
+                  )}
                   {post.data.image ? (
                     <img src={post.data.image} alt="" />
                   ) : (
@@ -378,13 +364,13 @@ const floatsSp = (right: string, left: string) => [
             <div class="zcol-title" aria-hidden="true"><span>tech.md</span><span class="zpic-x">×</span></div>
             <div class="z-col-in">
           <h3 class="z-col-head">
-            {catLabel.plug}
+            記事
             <img class="z-col-mimi" src="/images/deco-block-tech.webp" alt="" width="142" height="168" loading="lazy" decoding="async" />
           </h3>
           {plugPosts.length > 0 && (
             <>
               <a class="z-feature" href={`/posts/${plugPosts[0].id}/`}>
-                <span class="z-fthumb typo plug">
+                <span class="z-fthumb typo">
                   <span>{plugPosts[0].data.title}</span>
                 </span>
                 <span class="z-metaline">
@@ -397,7 +383,7 @@ const floatsSp = (right: string, left: string) => [
               </a>
               {plugPosts.slice(1, 3).map((post) => (
                 <a class="z-row" href={`/posts/${post.id}/`}>
-                  <span class="z-row-thumb typo plug">
+                  <span class="z-row-thumb typo">
                     <span>{post.data.title}</span>
                   </span>
                   <span class="z-row-title">
@@ -1016,26 +1002,13 @@ const floatsSp = (right: string, left: string) => [
       justify-content: center;
       font-weight: 900;
       font-size: 21px;
-      color: #fff;
+      color: var(--ink);
       letter-spacing: 0.06em;
       text-align: center;
       padding: 14px;
       line-height: 1.5;
       text-decoration: none;
-    }
-    .fthumb.mad {
-      background: var(--blue);
-    }
-    .fthumb.plug {
-      background: var(--blue-mid);
-    }
-    .fthumb.diary {
-      background: var(--pale);
-      color: var(--ink);
-    }
-    .fthumb.news {
       background: var(--line);
-      color: var(--ink);
     }
     .fthumb.video {
       padding: 0;
@@ -1048,34 +1021,28 @@ const floatsSp = (right: string, left: string) => [
       display: block;
       transform: scale(1.05);
     }
-    .fbadge {
+    .fbadges {
       position: absolute;
       top: 8px;
       left: 8px;
       z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+    .fbadge {
       height: 21px;
       line-height: 21px;
       padding: 0 8px;
       border-radius: 3px;
       font-size: 11.5px;
       font-weight: 700;
-    }
-    .fbadge.b-mad {
-      background: var(--blue);
-      color: #fff;
-    }
-    .fbadge.b-plug {
-      background: var(--blue-mid);
-      color: #fff;
-    }
-    .fbadge.b-diary {
-      background: var(--card);
-      border: 1.5px solid var(--blue);
-      color: var(--blue);
-    }
-    .fbadge.b-news {
       background: #e3eef8;
       color: var(--blue);
+    }
+    .fbadge.video {
+      background: var(--blue);
+      color: #fff;
     }
     .fcard .bar {
       display: block;
@@ -1192,7 +1159,8 @@ const floatsSp = (right: string, left: string) => [
       padding: 10px;
       text-decoration: none;
       font-weight: 800;
-      color: #fff;
+      color: var(--ink);
+      background: var(--line);
       text-align: center;
     }
     .z-thumb.has-img {
@@ -1205,43 +1173,22 @@ const floatsSp = (right: string, left: string) => [
       height: 100%;
       object-fit: cover;
     }
-    .z-thumb.mad {
-      background: var(--blue);
-    }
-    .z-thumb.plug {
-      background: var(--blue-mid);
-    }
-    .z-thumb.diary {
-      background: var(--pale);
-      color: var(--ink);
-    }
-    .z-thumb.news {
-      background: var(--line);
-      color: var(--ink);
-    }
-    .z-tag {
+    .z-tags {
       position: absolute;
       top: 6px;
       left: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+    .z-tag {
       font-size: 10px;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 3px;
-      background: var(--blue);
-      color: #fff;
-      letter-spacing: 0.04em;
-    }
-    .z-tag.plug {
-      background: var(--blue-mid);
-    }
-    .z-tag.diary {
-      background: #fff;
-      border: 1px solid var(--blue);
-      color: var(--blue);
-    }
-    .z-tag.news {
       background: var(--pale);
       color: var(--blue);
+      letter-spacing: 0.04em;
     }
     .z-tt {
       overflow-wrap: anywhere;
@@ -1530,8 +1477,8 @@ const floatsSp = (right: string, left: string) => [
       align-items: center;
       justify-content: center;
       padding: 8px;
-      background: var(--blue);
-      color: #fff;
+      background: var(--line);
+      color: var(--ink);
       font-weight: 800;
       font-size: 13px;
       text-align: center;
@@ -1542,9 +1489,6 @@ const floatsSp = (right: string, left: string) => [
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
-    }
-    .z-fthumb.typo.plug {
-      background: var(--blue-mid);
     }
     .z-fthumb.sb-empty {
       display: flex;
@@ -1605,15 +1549,12 @@ const floatsSp = (right: string, left: string) => [
       align-items: center;
       justify-content: center;
       padding: 4px;
-      background: var(--blue);
-      color: #fff;
+      background: var(--line);
+      color: var(--ink);
       font-size: 9px;
       font-weight: 700;
       line-height: 1.3;
       text-align: center;
-    }
-    .z-row-thumb.typo.plug {
-      background: var(--blue-mid);
     }
     .z-row-title {
       overflow-wrap: anywhere;

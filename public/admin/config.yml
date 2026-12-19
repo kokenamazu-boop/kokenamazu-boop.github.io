@@ -46,8 +46,10 @@ collections:
         multiple: true
         required: false
         options:
-          - { label: "動画", value: "音MAD" }
-          - { label: "記事", value: "プラグイン" }
-          - { label: "後記", value: "後記" }
-          - { label: "お知らせ", value: "お知らせ" }
+          - { label: "音声", value: "音声" }
+          - { label: "映像", value: "映像" }
+          - { label: "ソフト紹介", value: "ソフト紹介" }
+          - { label: "ブラウザ拡張", value: "ブラウザ拡張" }
+          - { label: "VST", value: "VST" }
+          - { label: "作り方", value: "作り方" }
       - { name: body, label: 本文, widget: markdown }
