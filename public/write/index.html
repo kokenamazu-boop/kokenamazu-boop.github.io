@@ -145,6 +145,7 @@
         background: rgba(16, 36, 56, 0.4);
       }
       .tag-dialog-backdrop[hidden] { display: none; }
+      #drafts-dialog { z-index: 90; }
       .tag-dialog {
         width: min(440px, 100%);
         background: var(--card);
@@ -159,6 +160,36 @@
       .tag-dialog p { margin: 0 0 16px; white-space: pre-wrap; }
       .tag-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
       .tag-dialog-actions button { font-size: 13px; padding: 6px 16px; }
+      .draft-dialog { width: min(640px, 100%); max-height: 84vh; overflow-y: auto; }
+      .draft-dialog h2 { font-size: 16px; margin: 0 0 12px; color: var(--blue); }
+      .drafts-list { margin: 0 0 14px; }
+      .drafts-empty { color: var(--sub); margin: 8px 0 16px; }
+      .draft-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 2px;
+        border-top: 1px solid var(--line);
+      }
+      .draft-row:first-child { border-top: none; }
+      .draft-info { flex: 1 1 auto; min-width: 0; }
+      .draft-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+      .draft-title { font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+      .draft-badge {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.5;
+        padding: 1px 7px;
+        border-radius: 3px;
+        background: var(--pale);
+        color: var(--blue);
+      }
+      .draft-badge.current { background: var(--blue); color: #fff; }
+      .draft-meta { font-size: 12px; color: var(--sub); line-height: 1.6; }
+      .draft-snippet { font-size: 12.5px; color: var(--sub); line-height: 1.6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .draft-actions { display: flex; gap: 6px; flex-shrink: 0; }
+      .draft-actions button { font-size: 12px; padding: 4px 12px; border-radius: 999px; }
       #title {
         width: 100%;
         border: none;
@@ -337,6 +368,7 @@
       }
       .toolbar button { white-space: nowrap; flex-shrink: 0; }
       #status { font-size: 13px; color: var(--sub); margin-left: auto; text-align: right; flex: 1 1 auto; min-width: 0; }
+      #status.error { color: #9b2c2c; font-weight: 700; background: #fdecec; border: 1px solid #e2b4b4; border-radius: 4px; padding: 2px 8px; }
       .toolbar-note { font-size: 11.5px; line-height: 1.6; color: var(--sub); margin: 6px 0 0; }
       #status a { color: var(--blue); }
       .note { font-size: 12.5px; color: var(--sub); line-height: 1.8; margin-top: 30px; border-top: 1px solid var(--line); padding-top: 14px; }
@@ -408,7 +440,8 @@
     <header class="bar">
       <div class="bar-in">
         <span class="bar-title">記事を書く</span>
-        <button class="ghost" id="new-btn" type="button" hidden>新規に書く</button>
+        <button class="ghost" id="new-btn" type="button">新規に書く</button>
+        <button class="ghost" id="drafts-open" type="button">下書き</button>
         <button class="ghost" id="list-open" type="button">過去の記事</button>
         <button class="ghost" id="token-open" type="button">接続設定</button>
         <button class="primary" id="publish" type="button">公開する</button>
@@ -492,6 +525,16 @@
       </div>
     </div>
 
+    <div id="drafts-dialog" class="tag-dialog-backdrop" hidden>
+      <div class="tag-dialog draft-dialog" role="dialog" aria-modal="true" aria-labelledby="drafts-dialog-title">
+        <h2 id="drafts-dialog-title">下書き</h2>
+        <div id="drafts-list" class="drafts-list"></div>
+        <div class="tag-dialog-actions">
+          <button type="button" id="drafts-close">閉じる</button>
+        </div>
+      </div>
+    </div>
+
     <script type="importmap">
       {
         "imports": {
@@ -522,12 +565,22 @@
       const TAG_FALLBACK = ["音声", "映像", "ソフト紹介", "ブラウザ拡張", "VST", "作り方"];
       const TAGS_PATH = "public/write/tags.json";
       const TOKEN_KEY = "mcw-token";
-      const DRAFT_KEY = "mcw-draft";
+      const DRAFTS_KEY = "mcw-drafts";
+      const LEGACY_DRAFT_KEY = "mcw-draft";
 
       const $ = (id) => document.getElementById(id);
       const titleEl = $("title"), dateEl = $("date"), descEl = $("desc");
       const statusEl = $("status");
       const selectedTags = new Set();
+
+      function setStatus(text, isError) {
+        statusEl.classList.toggle("error", !!isError);
+        statusEl.textContent = text;
+      }
+      function setStatusHtml(html) {
+        statusEl.classList.remove("error");
+        statusEl.innerHTML = html;
+      }
 
       // --- 記事の子タグ ---
       const chipsEl = $("chips");
@@ -699,11 +752,12 @@
         }
       }
 
-      function confirmTagDialog(message, okLabel) {
+      function confirmTagDialog(message, okLabel, cancelLabel) {
         return new Promise((resolve) => {
           const overlay = $("tag-dialog"), msg = $("tag-dialog-msg"), ok = $("tag-dialog-ok"), cancel = $("tag-dialog-cancel");
           msg.textContent = message;
           ok.textContent = okLabel;
+          cancel.textContent = cancelLabel || "キャンセル";
           overlay.hidden = false;
           const finish = (value) => {
             overlay.hidden = true;
@@ -895,13 +949,20 @@
         const t = text == null ? "" : String(text);
         if (!cmView) {
           pendingText = t;
-          if (fallbackTa) fallbackTa.value = t;
+          if (fallbackTa) {
+            fallbackTa.value = t;
+            try { fallbackTa.setSelectionRange(t.length, t.length); } catch {}
+          }
           return;
         }
         endLink();
         hideFmtbar();
         // 新しい状態に差し替えて、元に戻す履歴を空にする
-        cmView.setState(cm.state.EditorState.create({ doc: t, extensions: buildExtensions() }));
+        cmView.setState(cm.state.EditorState.create({
+          doc: t,
+          selection: cm.state.EditorSelection.single(t.length),
+          extensions: buildExtensions(),
+        }));
       }
 
       const INLINE_MD_RE = /!\[([^\]]*)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|~~([^~]+)~~|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
@@ -1347,17 +1408,17 @@
             ]);
             if (!ok) {
               removePendingLine(cmView, id);
-              statusEl.textContent = "画像を置きませんでした";
+              setStatus("画像を置きませんでした");
               return;
             }
           }
           const publicPath = await putImageBlob(prepared.blob, prepared.ext);
           if (!imageBlobUrls.has(publicPath)) imageBlobUrls.set(publicPath, URL.createObjectURL(prepared.blob));
           replacePendingLine(cmView, id, `![画像](${publicPath})`, true);
-          statusEl.textContent = "画像を追加しました";
+          setStatus("画像を追加しました");
         } catch (err) {
           removePendingLine(cmView, id);
-          statusEl.textContent = uploadErrorMessage(err);
+          setStatus(uploadErrorMessage(err));
         }
       }
       async function handleImageFiles(fileList, pos) {
@@ -1365,7 +1426,7 @@
         const files = Array.from(fileList || []).filter(isImageFile);
         if (!files.length) return;
         if (!getToken()) {
-          statusEl.textContent = "接続設定でトークンを保存してください";
+          setStatus("接続設定でトークンを保存してください");
           showTokenPanel(true);
           return;
         }
@@ -1375,7 +1436,7 @@
           return { id, file, line: `![アップロード中…](pending:${id})` };
         });
         insertPendingLines(cmView, tasks.map((t) => t.line), at);
-        statusEl.textContent = "アップロードしています…";
+        setStatus("アップロードしています…");
         for (const task of tasks) {
           await processImageTask(task);
         }
@@ -1454,7 +1515,7 @@
                 finalName = numberedDownloadName(baseName, n);
               } else {
                 removePendingLine(cmView, id);
-                statusEl.textContent = "ファイルを置きませんでした";
+                setStatus("ファイルを置きませんでした");
                 return;
               }
             } else {
@@ -1478,10 +1539,10 @@
             throw userError(`アップロードできませんでした（HTTP ${res.status}）`);
           }
           replacePendingLine(cmView, id, `[${finalName}](/downloads/${finalName})`, false);
-          statusEl.textContent = "ファイルを追加しました";
+          setStatus("ファイルを追加しました");
         } catch (err) {
           removePendingLine(cmView, id);
-          statusEl.textContent = uploadErrorMessage(err);
+          setStatus(uploadErrorMessage(err));
         }
       }
       async function handleDownloadFiles(fileList, pos) {
@@ -1489,7 +1550,7 @@
         const files = Array.from(fileList || []);
         if (!files.length) return;
         if (!getToken()) {
-          statusEl.textContent = "接続設定でトークンを保存してください";
+          setStatus("接続設定でトークンを保存してください");
           showTokenPanel(true);
           return;
         }
@@ -1497,11 +1558,11 @@
         for (const file of files) {
           const ext = downloadExtension(file.name);
           if (BLOCKED_DOWNLOAD_EXTS.has(ext)) {
-            statusEl.textContent = "この形式はここには置けません";
+            setStatus("この形式はここには置けません");
             continue;
           }
           if (file.size > 25 * 1024 * 1024) {
-            statusEl.textContent = "25MB を超えています。大きいファイルは GitHub のリリースに置いて、URL を貼ってください";
+            setStatus("25MB を超えています。大きいファイルは GitHub のリリースに置いて、URL を貼ってください");
             continue;
           }
           const id = newPendingId();
@@ -1510,7 +1571,7 @@
         if (!tasks.length) return;
         const at = pos == null ? cmView.state.selection.main.from : pos;
         insertPendingLines(cmView, tasks.map((t) => t.line), at);
-        statusEl.textContent = "アップロードしています…";
+        setStatus("アップロードしています…");
         for (const task of tasks) {
           await processDownloadTask(task);
         }
@@ -1657,7 +1718,11 @@
           }, { decorations: (v) => v.decorations });
         }
         editorEl.innerHTML = "";
-        const state = cm.state.EditorState.create({ doc: pendingText, extensions: buildExtensions() });
+        const state = cm.state.EditorState.create({
+          doc: pendingText,
+          selection: cm.state.EditorSelection.single(pendingText.length),
+          extensions: buildExtensions(),
+        });
         cmView = new cm.view.EditorView({ state, parent: editorEl });
         document.documentElement.dataset.editorMode = "codemirror";
         window.cmView = cmView;
@@ -1801,41 +1866,331 @@
         if (e.key === "Escape") { endLink(); if (cmView) cmView.focus(); hideFmtbar(); }
       });
 
-      // --- draft autosave ---
+      // --- drafts (multiple, autosave) ---
+      let drafts = [];
+      let currentId = null;
       let saveTimer = null;
-      function saveDraft() {
+      let draftDirty = false;
+
+      function makeDraftId() {
+        return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+      }
+      function normalizeDraftTags(arr) {
+        const out = [];
+        if (!Array.isArray(arr)) return out;
+        for (const v of arr) {
+          if (typeof v !== "string") continue;
+          const t = v.trim();
+          if (t && !out.includes(t)) out.push(t);
+        }
+        return out;
+      }
+      function makeDraft(src) {
+        const s = src && typeof src === "object" ? src : {};
+        return {
+          id: typeof s.id === "string" && s.id ? s.id : makeDraftId(),
+          title: typeof s.title === "string" ? s.title : "",
+          date: typeof s.date === "string" && s.date ? s.date : todayStr(),
+          desc: typeof s.desc === "string" ? s.desc : "",
+          tags: normalizeDraftTags(s.tags),
+          body: typeof s.body === "string" ? s.body : "",
+          editingPath: typeof s.editingPath === "string" && s.editingPath
+            ? s.editingPath
+            : (typeof s.path === "string" && s.path ? s.path : null),
+          updatedAt: typeof s.updatedAt === "number" && isFinite(s.updatedAt) ? s.updatedAt : Date.now(),
+        };
+      }
+      function draftForStorage(d) {
+        return {
+          id: d.id, title: d.title, date: d.date, desc: d.desc,
+          tags: [...d.tags], body: d.body, editingPath: d.editingPath, updatedAt: d.updatedAt,
+        };
+      }
+      function isDraftEmpty(d) {
+        return !String(d.title || "").trim() && !String(d.body || "").trim();
+      }
+      function getCurrentDraft() {
+        return drafts.find((d) => d.id === currentId) || null;
+      }
+      function persistDrafts() {
+        const items = drafts.filter((d) => !isDraftEmpty(d)).map(draftForStorage);
+        const store = { v: 1, current: currentId, items };
+        try {
+          localStorage.setItem(DRAFTS_KEY, JSON.stringify(store));
+          return items.length;
+        } catch {
+          return -1;
+        }
+      }
+      function syncCurrentFromForm() {
+        const cur = getCurrentDraft();
+        if (!cur) return null;
+        cur.title = titleEl.value;
+        cur.date = dateEl.value;
+        cur.desc = descEl.value;
+        cur.tags = [...selectedTags];
+        cur.body = getEditorText();
+        cur.editingPath = editingPath || null;
+        return cur;
+      }
+      function pad2(n) { return String(n).padStart(2, "0"); }
+      function formatClock(d) { return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
+      function formatDraftTime(ts) {
+        const d = new Date(ts);
+        return `${d.getFullYear()}/${pad2(d.getMonth() + 1)}/${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      }
+      function commitDraft(showStatus) {
         clearTimeout(saveTimer);
-        saveTimer = setTimeout(() => {
-          const draft = { title: titleEl.value, date: dateEl.value, desc: descEl.value, body: getEditorText(), tags: [...selectedTags], path: editingPath };
-          localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-          statusEl.textContent = "下書きを保存しました";
-        }, 500);
+        saveTimer = null;
+        draftDirty = false;
+        const cur = syncCurrentFromForm();
+        if (!cur) return;
+        cur.updatedAt = Date.now();
+        const count = persistDrafts();
+        if (showStatus !== false) {
+          if (count < 0) {
+            setStatus("保存できませんでした(容量がいっぱいです)", true);
+          } else {
+            let msg = `下書きを保存しました ${formatClock(new Date())}`;
+            if (count > 50) msg += "　下書きが多くなっています。古いものを整理してください";
+            setStatus(msg, false);
+          }
+        }
+      }
+      function saveDraft() {
+        draftDirty = true;
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => commitDraft(true), 500);
+      }
+      function flushDraft() {
+        if (!draftDirty && !saveTimer) return;
+        commitDraft(true);
+      }
+      function applyDraft(d) {
+        const item = d || makeDraft();
+        titleEl.value = item.title || "";
+        dateEl.value = item.date || todayStr();
+        descEl.value = item.desc || "";
+        setEditMode(item.editingPath || null);
+        selectedTags.clear();
+        for (const t of item.tags || []) {
+          if (typeof t === "string" && t.trim()) selectedTags.add(t.trim());
+        }
+        renderChips();
+        setEditorText(item.body || "");
       }
       function loadDraft() {
-        let body = "";
-        try {
-          const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
-          if (d) {
-            titleEl.value = d.title || "";
-            if (d.date) dateEl.value = d.date;
-            descEl.value = d.desc || "";
-            body = d.body || "";
-            (d.tags || []).forEach((t) => {
-              if (typeof t === "string" && t.trim()) selectedTags.add(t.trim());
-            });
-            if (d.path) setEditMode(d.path);
+        drafts = [];
+        currentId = null;
+        let raw = null;
+        try { raw = localStorage.getItem(DRAFTS_KEY); } catch { raw = null; }
+        if (raw !== null) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.v === 1 && Array.isArray(parsed.items)) {
+              drafts = parsed.items
+                .filter((x) => x && typeof x === "object")
+                .map((x) => makeDraft(x))
+                .filter((d) => !isDraftEmpty(d));
+              const seen = new Set();
+              for (const d of drafts) {
+                if (seen.has(d.id)) d.id = makeDraftId();
+                seen.add(d.id);
+              }
+              currentId = typeof parsed.current === "string" && drafts.some((d) => d.id === parsed.current)
+                ? parsed.current
+                : null;
+            }
+          } catch {}
+        } else {
+          // 古い 1 件だけの下書き (mcw-draft) を引き継ぐ
+          let legacyRaw = null;
+          try { legacyRaw = localStorage.getItem(LEGACY_DRAFT_KEY); } catch {}
+          if (legacyRaw != null) {
+            try {
+              const old = JSON.parse(legacyRaw);
+              if (old && typeof old === "object") {
+                const d = makeDraft({
+                  title: old.title, date: old.date, desc: old.desc, tags: old.tags,
+                  body: old.body, editingPath: old.path || null, updatedAt: Date.now(),
+                });
+                drafts = [d];
+                currentId = d.id;
+                const count = persistDrafts();
+                if (count >= 0) {
+                  try { localStorage.removeItem(LEGACY_DRAFT_KEY); } catch {}
+                }
+              }
+            } catch {}
           }
-        } catch {}
-        renderChips();
-        setEditorText(body);
+        }
+        if (!drafts.length) {
+          drafts = [makeDraft()];
+          currentId = drafts[0].id;
+        } else if (!currentId) {
+          const latest = drafts.slice().sort((a, b) => b.updatedAt - a.updatedAt)[0];
+          const d = latest || makeDraft();
+          if (!latest) drafts.push(d);
+          currentId = d.id;
+        }
+        applyDraft(getCurrentDraft());
       }
-      [titleEl, dateEl, descEl].forEach((el) => el.addEventListener("input", saveDraft));
+      function openLatestAfterRemoval() {
+        const cur = getCurrentDraft();
+        if (cur && isDraftEmpty(cur)) drafts = drafts.filter((d) => d.id !== cur.id);
+        const latest = drafts
+          .filter((d) => !isDraftEmpty(d))
+          .sort((a, b) => b.updatedAt - a.updatedAt)[0];
+        if (latest) {
+          currentId = latest.id;
+          applyDraft(latest);
+        } else {
+          const d = makeDraft();
+          drafts.push(d);
+          currentId = d.id;
+          applyDraft(d);
+        }
+        persistDrafts();
+      }
+      const draftsOverlay = $("drafts-dialog");
+      const draftsListEl = $("drafts-list");
+      function closeDraftsDialog() { draftsOverlay.hidden = true; }
+      function renderDraftsDialog() {
+        draftsListEl.innerHTML = "";
+        const items = drafts
+          .filter((d) => !isDraftEmpty(d))
+          .sort((a, b) => b.updatedAt - a.updatedAt);
+        if (!items.length) {
+          const p = document.createElement("p");
+          p.className = "drafts-empty";
+          p.textContent = "下書きはありません。";
+          draftsListEl.appendChild(p);
+          return;
+        }
+        for (const d of items) {
+          const row = document.createElement("div");
+          row.className = "draft-row";
+          const info = document.createElement("div");
+          info.className = "draft-info";
+          const head = document.createElement("div");
+          head.className = "draft-head";
+          const title = document.createElement("span");
+          title.className = "draft-title";
+          title.textContent = d.title.trim() || "無題";
+          head.appendChild(title);
+          if (d.editingPath) {
+            const badge = document.createElement("span");
+            badge.className = "draft-badge";
+            badge.textContent = "過去の記事の編集";
+            head.appendChild(badge);
+          }
+          if (d.id === currentId) {
+            const badge = document.createElement("span");
+            badge.className = "draft-badge current";
+            badge.textContent = "編集中";
+            head.appendChild(badge);
+          }
+          info.appendChild(head);
+          const meta = document.createElement("div");
+          meta.className = "draft-meta";
+          meta.textContent = formatDraftTime(d.updatedAt);
+          info.appendChild(meta);
+          const snippet = d.body.replace(/\s+/g, " ").trim();
+          if (snippet) {
+            const chars = [...snippet];
+            const snip = document.createElement("div");
+            snip.className = "draft-snippet";
+            snip.textContent = chars.length > 40 ? chars.slice(0, 40).join("") + "…" : snippet;
+            info.appendChild(snip);
+          }
+          row.appendChild(info);
+          const actions = document.createElement("div");
+          actions.className = "draft-actions";
+          const openBtn = document.createElement("button");
+          openBtn.type = "button";
+          openBtn.textContent = "開く";
+          openBtn.addEventListener("click", () => openDraftFromList(d.id));
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "ghost";
+          delBtn.textContent = "削除";
+          delBtn.addEventListener("click", () => deleteDraftById(d.id));
+          actions.appendChild(openBtn);
+          actions.appendChild(delBtn);
+          row.appendChild(actions);
+          draftsListEl.appendChild(row);
+        }
+      }
+      function showDraftsDialog() {
+        renderDraftsDialog();
+        draftsOverlay.hidden = false;
+        const close = $("drafts-close");
+        if (close) close.focus();
+      }
+      function openDraftFromList(id) {
+        if (id === currentId) { closeDraftsDialog(); return; }
+        flushDraft();
+        const cur = getCurrentDraft();
+        if (cur && isDraftEmpty(cur)) drafts = drafts.filter((d) => d.id !== cur.id);
+        const target = drafts.find((d) => d.id === id);
+        if (!target) return;
+        currentId = target.id;
+        persistDrafts();
+        applyDraft(target);
+        closeDraftsDialog();
+        setStatus(`「${target.title.trim() || "無題"}」の下書きを開きました`, false);
+      }
+      async function deleteDraftById(id) {
+        flushDraft();
+        const target = drafts.find((d) => d.id === id);
+        if (!target) return;
+        const ok = await confirmTagDialog("この下書きを消します。元に戻せません", "消す", "やめる");
+        if (!ok) return;
+        clearTimeout(saveTimer);
+        saveTimer = null;
+        draftDirty = false;
+        drafts = drafts.filter((d) => d.id !== id);
+        if (id === currentId) {
+          openLatestAfterRemoval();
+        } else {
+          persistDrafts();
+        }
+        if (!draftsOverlay.hidden) renderDraftsDialog();
+        setStatus("下書きを消しました", false);
+      }
+      $("drafts-open").addEventListener("click", () => {
+        if (draftsOverlay.hidden) showDraftsDialog();
+        else closeDraftsDialog();
+      });
+      $("drafts-close").addEventListener("click", closeDraftsDialog);
+      draftsOverlay.addEventListener("click", (e) => { if (e.target === draftsOverlay) closeDraftsDialog(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape" || draftsOverlay.hidden) return;
+        if (!$("tag-dialog").hidden || !$("upload-dialog").hidden) return;
+        e.preventDefault();
+        closeDraftsDialog();
+      });
+      [titleEl, dateEl, descEl].forEach((el) => {
+        el.addEventListener("input", saveDraft);
+        el.addEventListener("change", saveDraft);
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) flushDraft();
+      });
+      window.addEventListener("pagehide", () => flushDraft());
 
-      $("clear-btn").addEventListener("click", () => {
-        if (!confirm("下書きを消して、まっさらにしますか？")) return;
-        localStorage.removeItem(DRAFT_KEY);
-        resetToNew();
-        statusEl.textContent = "下書きを消しました";
+      $("clear-btn").addEventListener("click", async () => {
+        flushDraft();
+        const cur = getCurrentDraft();
+        if (!cur) return;
+        const ok = await confirmTagDialog("この下書きを消します。元に戻せません", "消す", "やめる");
+        if (!ok) return;
+        clearTimeout(saveTimer);
+        saveTimer = null;
+        draftDirty = false;
+        drafts = drafts.filter((d) => d.id !== cur.id);
+        openLatestAfterRemoval();
+        setStatus("下書きを消しました", false);
       });
 
       // --- token ---
@@ -1849,7 +2204,7 @@
         localStorage.setItem(TOKEN_KEY, v);
         $("token-status").textContent = "保存しました。";
         const ok = await checkToken();
-        if (ok) { showTokenPanel(false); statusEl.textContent = "接続できています"; }
+        if (ok) { showTokenPanel(false); setStatus("接続できています"); }
       });
       async function checkToken() {
         try {
@@ -1869,9 +2224,8 @@
       // --- past articles (re-edit) ---
       let editingPath = null; // 編集中の既存記事のパス（新規の時は null）
       function setEditMode(path) {
-        editingPath = path;
+        editingPath = path || null;
         $("publish").textContent = path ? "更新する" : "公開する";
-        $("new-btn").hidden = !path;
       }
       function parsePost(text) {
         const m = text.match(/^---\n([\s\S]*?)\n---\n?/);
@@ -1903,18 +2257,41 @@
         return new TextDecoder().decode(bytes);
       }
       function openPost(item) {
-        titleEl.value = item.parsed.title || "";
-        if (item.parsed.date) dateEl.value = item.parsed.date;
-        descEl.value = item.parsed.desc || "";
-        selectedTags.clear();
-        (item.parsed.tags || []).forEach((t) => {
-          if (typeof t === "string" && t.trim()) selectedTags.add(t.trim());
+        if (draftDirty || saveTimer) commitDraft(false);
+        else syncCurrentFromForm();
+        const existing = drafts.find(
+          (d) => d.editingPath === item.path && (d.id === currentId || !isDraftEmpty(d))
+        );
+        if (existing) {
+          if (existing.id !== currentId) {
+            const cur = getCurrentDraft();
+            if (cur && isDraftEmpty(cur)) drafts = drafts.filter((d) => d.id !== cur.id);
+            currentId = existing.id;
+            persistDrafts();
+            applyDraft(existing);
+          }
+          $("list-panel").hidden = true;
+          setStatus("この記事の編集中の下書きがあります。下書きを開きます", false);
+          window.scrollTo({ top: 0 });
+          return;
+        }
+        const cur = getCurrentDraft();
+        if (cur && isDraftEmpty(cur)) drafts = drafts.filter((d) => d.id !== cur.id);
+        const d = makeDraft({
+          title: item.parsed.title || "",
+          date: item.parsed.date || todayStr(),
+          desc: item.parsed.desc || "",
+          tags: item.parsed.tags || [],
+          body: item.parsed.body || "",
+          editingPath: item.path,
+          updatedAt: Date.now(),
         });
-        renderChips();
-        setEditorText(item.parsed.body || "");
-        setEditMode(item.path);
+        drafts.push(d);
+        currentId = d.id;
+        persistDrafts();
+        applyDraft(d);
         $("list-panel").hidden = true;
-        statusEl.textContent = `「${item.parsed.title || item.name}」を開きました`;
+        setStatus(`「${item.parsed.title || item.name}」を開きました`, false);
         window.scrollTo({ top: 0 });
       }
       $("list-open").addEventListener("click", async () => {
@@ -1965,18 +2342,17 @@
           st.textContent = "一覧を読み込めませんでした。接続設定のトークンを確認してください。";
         }
       });
-      function resetToNew() {
-        setEditMode(null);
-        titleEl.value = ""; descEl.value = "";
-        dateEl.value = todayStr();
-        selectedTags.clear();
-        renderChips();
-        setEditorText("");
-      }
       $("new-btn").addEventListener("click", () => {
-        resetToNew();
-        localStorage.removeItem(DRAFT_KEY);
-        statusEl.textContent = "新規の記事を書けます";
+        if (draftDirty || saveTimer) commitDraft(true);
+        else syncCurrentFromForm();
+        const cur = getCurrentDraft();
+        if (cur && isDraftEmpty(cur)) drafts = drafts.filter((d) => d.id !== cur.id);
+        const d = makeDraft();
+        drafts.push(d);
+        currentId = d.id;
+        applyDraft(d);
+        persistDrafts();
+        setStatus("新規の記事を書けます", false);
       });
 
       // --- publish ---
@@ -2000,15 +2376,25 @@
         fm.push("---", "");
         return fm.join("\n") + getEditorText().trim() + "\n";
       }
+      function removePublishedDraft() {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+        draftDirty = false;
+        drafts = drafts.filter((d) => d.id !== currentId);
+        const blank = makeDraft();
+        drafts.push(blank);
+        currentId = blank.id;
+        persistDrafts();
+      }
       $("publish").addEventListener("click", async () => {
         const btn = $("publish");
-        if (/\]\(pending:[^)]+\)/.test(getEditorText())) { statusEl.textContent = "アップロードが終わるまでお待ちください"; return; }
-        if (!getToken()) { showTokenPanel(true); statusEl.textContent = "先に接続設定でトークンを保存してください"; return; }
-        if (!titleEl.value.trim()) { statusEl.textContent = "タイトルを入れてください"; titleEl.focus(); return; }
-        if (!getEditorText().trim()) { statusEl.textContent = "本文を書いてください"; return; }
-        if (!dateEl.value) { statusEl.textContent = "日付を選んでください"; return; }
+        if (/\]\(pending:[^)]+\)/.test(getEditorText())) { setStatus("アップロードが終わるまでお待ちください"); return; }
+        if (!getToken()) { showTokenPanel(true); setStatus("先に接続設定でトークンを保存してください"); return; }
+        if (!titleEl.value.trim()) { setStatus("タイトルを入れてください"); titleEl.focus(); return; }
+        if (!getEditorText().trim()) { setStatus("本文を書いてください"); return; }
+        if (!dateEl.value) { setStatus("日付を選んでください"); return; }
         btn.disabled = true;
-        statusEl.textContent = "送信しています…";
+        setStatus("送信しています…");
         try {
           if (editingPath) {
             // 既存記事の更新（ファイル名はそのまま、中身だけ差し替える）
@@ -2021,13 +2407,13 @@
               body: JSON.stringify({ message: `記事を更新: ${editingPath.split("/").pop()}`, content: b64encode(buildFile()), branch: BRANCH, sha: cj.sha }),
             });
             if (!res.ok) {
-              statusEl.textContent = `更新できませんでした（${res.status}）。トークンの期限切れの場合は、接続設定で貼り直してください。`;
+              setStatus(`更新できませんでした（${res.status}）。トークンの期限切れの場合は、接続設定で貼り直してください。`);
               btn.disabled = false;
               return;
             }
-            localStorage.removeItem(DRAFT_KEY);
+            removePublishedDraft();
             const url = `${SITE}/posts/${editingPath.split("/").pop().replace(/\.md$/, "")}/`;
-            statusEl.innerHTML = `更新しました。数分でサイトに反映されます。<br><a href="${url}" target="_blank" rel="noopener">記事ページ（反映後に開けます）</a>`;
+            setStatusHtml(`更新しました。数分でサイトに反映されます。<br><a href="${url}" target="_blank" rel="noopener">記事ページ（反映後に開けます）</a>`);
             btn.disabled = false;
             return;
           }
@@ -2035,7 +2421,7 @@
           const path = `${POSTS_DIR}/${name}`;
           const head = await fetch(`https://api.github.com/repos/${REPO}/contents/${encodeURIComponent(path)}?ref=${BRANCH}`, { headers: ghHeaders() });
           if (head.ok) {
-            statusEl.textContent = "同じ名前の記事がすでにあります。タイトルを少し変えてください。";
+            setStatus("同じ名前の記事がすでにあります。タイトルを少し変えてください。");
             btn.disabled = false;
             return;
           }
@@ -2045,15 +2431,15 @@
             body: JSON.stringify({ message: `記事を追加: ${name}`, content: b64encode(buildFile()), branch: BRANCH }),
           });
           if (!res.ok) {
-            statusEl.textContent = `送信できませんでした（${res.status}）。トークンの期限切れの場合は、接続設定で貼り直してください。`;
+            setStatus(`送信できませんでした（${res.status}）。トークンの期限切れの場合は、接続設定で貼り直してください。`);
             btn.disabled = false;
             return;
           }
-          localStorage.removeItem(DRAFT_KEY);
+          removePublishedDraft();
           const url = `${SITE}/posts/${name.replace(/\.md$/, "")}/`;
-          statusEl.innerHTML = `公開しました。数分でサイトに反映されます。<br><a href="${url}" target="_blank" rel="noopener">記事ページ（反映後に開けます）</a>`;
+          setStatusHtml(`公開しました。数分でサイトに反映されます。<br><a href="${url}" target="_blank" rel="noopener">記事ページ（反映後に開けます）</a>`);
         } catch {
-          statusEl.textContent = "送信に失敗しました。接続を確認してください。";
+          setStatus("送信に失敗しました。接続を確認してください。");
         }
         btn.disabled = false;
       });
