@@ -161,15 +161,21 @@
       .tag-dialog-extra {
         margin: -6px 0 16px;
         padding: 8px 12px;
-        border: 1px solid #e2b4b4;
-        border-left: 4px solid #9b2c2c;
+        border: 1px solid var(--blue);
+        border-left: 4px solid var(--blue);
         border-radius: 4px;
-        background: #fdecec;
-        color: #9b2c2c;
+        background: var(--pale);
+        color: var(--blue);
         font-size: 13px;
         font-weight: 700;
         line-height: 1.7;
         white-space: pre-wrap;
+      }
+      .tag-dialog-extra.warning {
+        border-color: #e2b4b4;
+        border-left-color: #9b2c2c;
+        background: #fdecec;
+        color: #9b2c2c;
       }
       .tag-dialog-extra[hidden] { display: none; }
       .tag-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
@@ -797,6 +803,67 @@
       .list-empty { color: var(--sub); font-size: 13px; padding: 14px 2px; margin: 0; }
       #list-status { color: var(--sub); font-size: 13px; margin: 8px 0 0; min-height: 1.5em; }
       #list-status.error { color: #9b2c2c; font-weight: 700; }
+      /* --- 画像・ファイルの一覧 --- */
+      #media-dialog { z-index: 96; }
+      .media-dialog {
+        width: min(720px, 100%);
+        max-height: 86vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .media-dialog h2 { font-size: 16px; margin: 0 0 10px; color: var(--blue); }
+      .media-tabs { display: flex; gap: 6px; margin: 0 0 10px; border-bottom: 1px solid var(--line); }
+      .media-tab {
+        border: 1px solid var(--line);
+        border-bottom: none;
+        border-radius: 6px 6px 0 0;
+        background: var(--card);
+        color: var(--sub);
+        font-size: 13px;
+        font-weight: 400;
+        padding: 6px 16px;
+        margin-bottom: -1px;
+      }
+      .media-tab.on { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 700; }
+      .media-tab .mcount { font-size: 11.5px; margin-left: 4px; opacity: 0.85; }
+      .media-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; margin: 0 0 8px; }
+      .media-filter { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--sub); cursor: pointer; }
+      .media-progress { font-size: 12.5px; color: var(--sub); min-height: 1.5em; margin: 0; }
+      .media-progress.error { color: #9b2c2c; font-weight: 700; }
+      .media-scroll { flex: 1 1 auto; min-height: 90px; overflow-y: auto; padding: 2px 2px 6px; margin: 0 0 12px; }
+      .media-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+      .media-card {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fff;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .media-card-pic {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        background: var(--pale);
+        border-bottom: 1px solid var(--line);
+      }
+      .media-card-body { padding: 7px 8px 8px; font-size: 12px; line-height: 1.5; display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+      .media-name { font-weight: 700; color: var(--ink); overflow-wrap: anywhere; word-break: break-all; }
+      .media-usage { color: var(--sub); font-size: 11.5px; margin: 3px 0 7px; overflow-wrap: anywhere; flex: 1 1 auto; }
+      .media-usage.used { color: var(--blue); font-weight: 700; }
+      .media-card button, .media-file-row button { font-size: 11.5px; padding: 3px 11px; }
+      .media-file-row { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--line); }
+      .media-file-info { flex: 1 1 auto; min-width: 0; }
+      .media-file-name { font-size: 13px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; word-break: break-all; }
+      .media-file-size { font-size: 11.5px; color: var(--sub); }
+      .media-file-usage { font-size: 11.5px; color: var(--sub); overflow-wrap: anywhere; }
+      .media-file-usage.used { color: var(--blue); font-weight: 700; }
+      .media-empty { color: var(--sub); font-size: 13px; padding: 18px 4px; margin: 0; }
+      @media (max-width: 560px) {
+        .media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
       /* --- 選択時に出る装飾バー（note式） --- */
       #fmtbar {
         position: fixed;
@@ -843,6 +910,7 @@
         <button class="ghost" id="new-btn" type="button">新規に書く</button>
         <button class="ghost" id="drafts-open" type="button">下書き</button>
         <button class="ghost" id="list-open" type="button">過去の記事</button>
+        <button class="ghost" id="media-open" type="button">画像・ファイル</button>
         <button class="ghost" id="preview-btn" type="button" disabled>プレビュー</button>
         <button class="ghost" id="token-open" type="button">接続設定</button>
         <button class="primary" id="publish" type="button">公開する</button>
@@ -986,6 +1054,24 @@
         <p id="thumb-dialog-status" role="status"></p>
         <div class="tag-dialog-actions">
           <button type="button" id="thumb-dialog-close">閉じる</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="media-dialog" class="tag-dialog-backdrop" hidden>
+      <div class="tag-dialog media-dialog" role="dialog" aria-modal="true" aria-labelledby="media-dialog-title">
+        <h2 id="media-dialog-title">画像・ファイル</h2>
+        <div class="media-tabs" role="tablist" aria-label="画像とファイル">
+          <button type="button" id="media-tab-images" class="media-tab on" role="tab" aria-selected="true">画像<span class="mcount" id="media-count-images"></span></button>
+          <button type="button" id="media-tab-files" class="media-tab" role="tab" aria-selected="false">ファイル<span class="mcount" id="media-count-files"></span></button>
+        </div>
+        <div class="media-toolbar">
+          <label class="media-filter"><input type="checkbox" id="media-unused-only"> 使われていないものだけ</label>
+          <p id="media-progress" class="media-progress" role="status"></p>
+        </div>
+        <div id="media-list" class="media-scroll"></div>
+        <div class="tag-dialog-actions">
+          <button type="button" id="media-close">閉じる</button>
         </div>
       </div>
     </div>
@@ -1224,9 +1310,9 @@
         return new Promise((resolve) => {
           const overlay = $("tag-dialog"), msg = $("tag-dialog-msg"), extra = $("tag-dialog-extra"), ok = $("tag-dialog-ok"), cancel = $("tag-dialog-cancel");
           msg.textContent = opts.message || "";
+          extra.className = "tag-dialog-extra" + (opts.warning ? " warning" : "");
           if (opts.extra) {
             extra.textContent = opts.extra;
-            extra.className = "tag-dialog-extra" + (opts.warning ? " warning" : "");
             extra.hidden = false;
           } else {
             extra.textContent = "";
@@ -2027,7 +2113,7 @@
       thumbDialog.addEventListener("click", (e) => { if (e.target === thumbDialog) closeThumbDialog(); });
       document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape" || thumbDialog.hidden) return;
-        if (!$("tag-dialog").hidden || !$("upload-dialog").hidden || !$("publish-dialog").hidden) return;
+        if (!$("tag-dialog").hidden || !$("upload-dialog").hidden || !$("publish-dialog").hidden || !$("media-dialog").hidden) return;
         e.preventDefault();
         closeThumbDialog();
       });
@@ -2378,7 +2464,7 @@
       let previewSavedScroll = null;
 
       function anyDialogOpen() {
-        return ["tag-dialog", "upload-dialog", "drafts-dialog", "thumb-dialog", "publish-dialog"].some((id) => {
+        return ["tag-dialog", "upload-dialog", "drafts-dialog", "thumb-dialog", "media-dialog", "publish-dialog"].some((id) => {
           const el = $(id);
           return !!(el && !el.hidden);
         });
@@ -3434,10 +3520,11 @@
           refreshBtn.disabled = false;
         }
       }
-      function deleteFailureReason(err) {
+      function deleteFailureReason(err, noun) {
+        const label = noun || "記事";
         const status = err && err.status;
         if (status === 401 || status === 403) return `削除できませんでした（HTTP ${status}）。トークンの権限が足りません(リポジトリの書き込み権限が必要です)`;
-        if (status === 404) return "削除できませんでした（HTTP 404）。記事が見つかりませんでした";
+        if (status === 404) return `削除できませんでした（HTTP 404）。${label}が見つかりませんでした`;
         if (status) return `削除できませんでした（HTTP ${status}）`;
         if (err && err.message === "sha") return "削除できませんでした。sha を取得できませんでした";
         return "削除できませんでした。通信できませんでした";
@@ -3530,6 +3617,271 @@
         const v = e.target.value;
         listSortMode = v === "old" || v === "title" ? v : "new";
         renderPostList();
+      });
+
+      // --- 画像・ファイルの一覧と削除 ---
+      const mediaDialog = $("media-dialog");
+      let mediaTab = "images";
+      let mediaItems = { images: [], files: [] };
+      let mediaDeleting = new Set();
+      let mediaLoading = false;
+
+      function setMediaProgress(text, isError) {
+        const el = $("media-progress");
+        el.textContent = text || "";
+        el.classList.toggle("error", !!isError && !!text);
+      }
+      function mediaPublicPath(kind, name) {
+        return kind === "images" ? `/images/posts/${name}` : `/downloads/${name}`;
+      }
+      function sortMediaByNameNewest(list) {
+        return list.slice().sort((a, b) => String(b.name || "").localeCompare(String(a.name || "")));
+      }
+      function findMediaUsage(kind, name) {
+        const needle = mediaPublicPath(kind, name);
+        const users = [];
+        for (const p of postsCache || []) {
+          const image = String(p.image || "").trim();
+          const body = String(p.body || "");
+          if (image === needle || image.includes(needle) || body.includes(needle)) users.push(p);
+        }
+        return users;
+      }
+      function renderMediaUsageText(kind, name) {
+        if (!postsCache) return "使っている記事: 確認できませんでした";
+        const users = findMediaUsage(kind, name);
+        if (!users.length) return "使われていません";
+        const titles = users.map((p) => p.title || p.name);
+        return `使っている記事: ${titles.join("、")}(${users.length}件)`;
+      }
+      function formatFileSize(size) {
+        const n = Number(size);
+        if (!isFinite(n) || n < 0) return "";
+        if (n < 1024) return `${n} B`;
+        if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+        return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+      }
+      function mediaItemUrl(item, kind) {
+        const dir = kind === "images" ? IMAGES_DIR : DOWNLOADS_DIR;
+        const path = `${dir}/${item.name}`;
+        const baseUrl = item.url
+          ? String(item.url).split("?")[0]
+          : `https://api.github.com/repos/${REPO}/contents/${path}`;
+        const getUrl = item.url && String(item.url).includes("?")
+          ? item.url
+          : `${baseUrl}?ref=${BRANCH}`;
+        return { baseUrl, getUrl };
+      }
+      function updateMediaTabs() {
+        const imgTab = $("media-tab-images");
+        const fileTab = $("media-tab-files");
+        imgTab.classList.toggle("on", mediaTab === "images");
+        fileTab.classList.toggle("on", mediaTab === "files");
+        imgTab.setAttribute("aria-selected", mediaTab === "images" ? "true" : "false");
+        fileTab.setAttribute("aria-selected", mediaTab === "files" ? "true" : "false");
+        $("media-count-images").textContent = ` (${mediaItems.images.length})`;
+        $("media-count-files").textContent = ` (${mediaItems.files.length})`;
+      }
+      function renderMediaList() {
+        updateMediaTabs();
+        const listEl = $("media-list");
+        listEl.innerHTML = "";
+        const unusedOnly = $("media-unused-only").checked;
+        const all = mediaItems[mediaTab] || [];
+        const items = all.filter((item) => {
+          if (!unusedOnly) return true;
+          if (!postsCache) return true;
+          return findMediaUsage(mediaTab, item.name).length === 0;
+        });
+        if (!items.length) {
+          const p = document.createElement("p");
+          p.className = "media-empty";
+          p.textContent = all.length ? "該当するものはありません。" : "まだありません";
+          listEl.appendChild(p);
+          return;
+        }
+        if (mediaTab === "images") {
+          const grid = document.createElement("div");
+          grid.className = "media-grid";
+          for (const item of items) {
+            const key = `images:${item.name}`;
+            const card = document.createElement("div");
+            card.className = "media-card";
+            card.dataset.name = item.name;
+            const pic = document.createElement("img");
+            pic.className = "media-card-pic";
+            pic.alt = item.name;
+            pic.loading = "lazy";
+            pic.src = item.download_url || `https://raw.githubusercontent.com/${REPO}/${BRANCH}/${item.path || `${IMAGES_DIR}/${item.name}`}`;
+            pic.onerror = () => { pic.style.visibility = "hidden"; };
+            card.appendChild(pic);
+            const body = document.createElement("div");
+            body.className = "media-card-body";
+            const nameEl = document.createElement("div");
+            nameEl.className = "media-name";
+            nameEl.textContent = item.name;
+            body.appendChild(nameEl);
+            const usage = document.createElement("div");
+            const used = !!postsCache && findMediaUsage("images", item.name).length > 0;
+            usage.className = "media-usage" + (used ? " used" : "");
+            usage.textContent = renderMediaUsageText("images", item.name);
+            body.appendChild(usage);
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "ghost media-delete";
+            del.textContent = "削除";
+            del.disabled = mediaDeleting.has(key);
+            del.addEventListener("click", () => deleteMediaItem("images", item, del));
+            body.appendChild(del);
+            card.appendChild(body);
+            grid.appendChild(card);
+          }
+          listEl.appendChild(grid);
+        } else {
+          for (const item of items) {
+            const key = `files:${item.name}`;
+            const row = document.createElement("div");
+            row.className = "media-file-row";
+            row.dataset.name = item.name;
+            const info = document.createElement("div");
+            info.className = "media-file-info";
+            const nameEl = document.createElement("div");
+            nameEl.className = "media-file-name";
+            nameEl.textContent = item.name;
+            info.appendChild(nameEl);
+            const sizeText = formatFileSize(item.size);
+            if (sizeText) {
+              const sizeEl = document.createElement("div");
+              sizeEl.className = "media-file-size";
+              sizeEl.textContent = sizeText;
+              info.appendChild(sizeEl);
+            }
+            const usage = document.createElement("div");
+            const used = !!postsCache && findMediaUsage("files", item.name).length > 0;
+            usage.className = "media-file-usage" + (used ? " used" : "");
+            usage.textContent = renderMediaUsageText("files", item.name);
+            info.appendChild(usage);
+            row.appendChild(info);
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "ghost media-delete";
+            del.textContent = "削除";
+            del.disabled = mediaDeleting.has(key);
+            del.addEventListener("click", () => deleteMediaItem("files", item, del));
+            row.appendChild(del);
+            listEl.appendChild(row);
+          }
+        }
+      }
+      async function deleteMediaItem(kind, item, btn) {
+        const key = `${kind}:${item.name}`;
+        if (mediaDeleting.has(key)) return;
+        if (!getToken()) {
+          showTokenPanel(true);
+          setMediaProgress("先に接続設定でトークンを保存してください", true);
+          return;
+        }
+        const users = postsCache ? findMediaUsage(kind, item.name) : [];
+        let extra = "";
+        if (users.length) {
+          const names = users.map((p) => p.title || p.name);
+          extra = `使っている記事: ${names.join("、")}(${users.length}件)\n消すと、これらの記事で画像が表示されなくなります`;
+        }
+        const ok = await openConfirmDialog({
+          message: "このファイルを削除します。元に戻せません(履歴には残ります)",
+          extra,
+          warning: users.length > 0,
+          okLabel: "削除する",
+          cancelLabel: "やめる",
+        });
+        if (!ok) return;
+        mediaDeleting.add(key);
+        btn.disabled = true;
+        try {
+          const { baseUrl, getUrl } = mediaItemUrl(item, kind);
+          const gr = await fetch(getUrl, { headers: ghHeaders() });
+          if (!gr.ok) { const err = new Error("GET"); err.status = gr.status; throw err; }
+          const gj = await gr.json();
+          if (!gj || typeof gj.sha !== "string" || !gj.sha) throw new Error("sha");
+          const noun = kind === "images" ? "画像" : "ファイル";
+          const dr = await fetch(baseUrl, {
+            method: "DELETE",
+            headers: { ...ghHeaders(), "Content-Type": "application/json" },
+            body: JSON.stringify({ message: `${noun}を削除: ${item.name}`, sha: gj.sha, branch: BRANCH }),
+          });
+          if (!dr.ok) { const err = new Error("DELETE"); err.status = dr.status; throw err; }
+          mediaItems[kind] = mediaItems[kind].filter((x) => x.name !== item.name);
+          renderMediaList();
+          setMediaProgress(`『${item.name}』を削除しました`);
+        } catch (err) {
+          setMediaProgress(deleteFailureReason(err, "ファイル"), true);
+        } finally {
+          mediaDeleting.delete(key);
+          if (btn && btn.isConnected) btn.disabled = false;
+        }
+      }
+      async function openMediaDialog() {
+        if (!mediaDialog.hidden) return;
+        mediaTab = "images";
+        mediaItems = { images: [], files: [] };
+        $("media-unused-only").checked = false;
+        setMediaProgress("読み込んでいます…", false);
+        renderMediaList();
+        mediaDialog.hidden = false;
+        if (mediaLoading) return;
+        mediaLoading = true;
+        const unsub = subscribePostProgress((text) => {
+          if (mediaDialog.hidden) return;
+          if (text) setMediaProgress(text, false);
+        });
+        let foldersLoaded = false;
+        try {
+          const [images, files] = await Promise.all([
+            fetchDirListing(IMAGES_DIR),
+            fetchDirListing(DOWNLOADS_DIR),
+          ]);
+          mediaItems.images = sortMediaByNameNewest(images.filter((x) => x && x.type !== "dir" && typeof x.name === "string"));
+          mediaItems.files = sortMediaByNameNewest(files.filter((x) => x && x.type !== "dir" && typeof x.name === "string"));
+          foldersLoaded = true;
+          renderMediaList();
+          setMediaProgress("読み込んでいます…", false);
+          await loadPosts(false);
+          setMediaProgress("", false);
+          renderMediaList();
+        } catch (err) {
+          if (foldersLoaded) {
+            setMediaProgress("記事を読み込めませんでした。接続設定のトークンを確認してください。", true);
+            renderMediaList();
+          } else {
+            const status = err && err.status;
+            const reason = status ? `（HTTP ${status}）` : "";
+            setMediaProgress(`一覧を読み込めませんでした${reason}。接続設定のトークンを確認してください。`, true);
+            renderMediaList();
+          }
+        } finally {
+          unsub();
+          mediaLoading = false;
+          $("media-close").focus();
+        }
+      }
+      function closeMediaDialog() {
+        mediaDialog.hidden = true;
+        setMediaProgress("", false);
+      }
+      $("media-open").addEventListener("click", () => {
+        if (mediaDialog.hidden) openMediaDialog();
+        else closeMediaDialog();
+      });
+      $("media-tab-images").addEventListener("click", () => { mediaTab = "images"; renderMediaList(); });
+      $("media-tab-files").addEventListener("click", () => { mediaTab = "files"; renderMediaList(); });
+      $("media-unused-only").addEventListener("change", () => { renderMediaList(); });
+      $("media-close").addEventListener("click", closeMediaDialog);
+      mediaDialog.addEventListener("click", (e) => { if (e.target === mediaDialog) closeMediaDialog(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape" || mediaDialog.hidden) return;
+        if (!$("tag-dialog").hidden || !$("upload-dialog").hidden) return;
+        e.preventDefault();
+        closeMediaDialog();
       });
       $("new-btn").addEventListener("click", () => {
         if (draftDirty || saveTimer) commitDraft(true);
