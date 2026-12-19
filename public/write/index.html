@@ -528,6 +528,41 @@
         padding: 1px 8px;
         opacity: 0.78;
       }
+      #editor .cm-block-memo { background: #eaf2fb; }
+      #editor .cm-block-warn { background: #fdeef1; }
+      #editor .cm-block-danger { background: #dfe5f0; }
+      #editor .cm-block-plain { background: #eef1f5; }
+      #editor .cm-block-download { background: #f4f3fb; }
+      #editor .cm-block-card { background: #f1f5f9; }
+      #editor .cm-block-close {
+        color: #94a3b5;
+        background: #f4f6f9;
+      }
+      #editor .cm-md-video-tag {
+        display: inline-block;
+        margin-left: 8px;
+        padding: 1px 7px;
+        border-radius: 3px;
+        background: #0d4f8c;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.5;
+        vertical-align: middle;
+      }
+      #editor .cm-md-task-box {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        margin-right: 4px;
+        border: 1.5px solid #0d4f8c;
+        border-radius: 3px;
+        background: #fff;
+        vertical-align: -2px;
+      }
+      #editor .cm-md-task-box.checked {
+        background: #0d4f8c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M1 5l3.5 3.5L11 1.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 10px 8px no-repeat;
+      }
       #editor .cm-md-img { display: inline-block; max-width: 100%; vertical-align: bottom; }
       #editor .cm-md-img img { max-width: 100%; border-radius: 5px; display: block; }
       #editor .cm-md-pending {
@@ -865,6 +900,320 @@
         min-width: 100%;
         font-size: 13.5px;
         line-height: 1.6;
+      }
+      #preview .preview-body .d-box {
+        position: relative;
+        margin: 0 0 1.4em;
+        padding: 14px 16px 14px 54px;
+        border: 1px solid #b9d2ea;
+        border-radius: 6px;
+        background: #eaf2fb;
+        color: #102438;
+      }
+      #preview .preview-body .d-box::before {
+        content: "i";
+        position: absolute;
+        left: 16px;
+        top: 14px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #0d4f8c;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 24px;
+        text-align: center;
+      }
+      #preview .preview-body .d-box-title {
+        margin: 0 0 4px;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.5;
+        color: #0d4f8c;
+      }
+      #preview .preview-body .d-box-body > :first-child { margin-top: 0; }
+      #preview .preview-body .d-box-body > :last-child { margin-bottom: 0; }
+      #preview .preview-body .d-box-body p { margin: 0 0 0.7em; }
+      #preview .preview-body .d-box-body p:last-child { margin-bottom: 0; }
+      #preview .preview-body .d-warn {
+        background: #fdeef1;
+        border-color: #f0b7c4;
+      }
+      #preview .preview-body .d-warn::before {
+        content: "!";
+        background: #e58aa0;
+      }
+      #preview .preview-body .d-warn .d-box-title { color: #b04a63; }
+      #preview .preview-body .d-danger {
+        background: #14233F;
+        border-color: #14233F;
+        color: #fff;
+      }
+      #preview .preview-body .d-danger::before {
+        content: "×";
+        background: #f08aa2;
+        color: #14233F;
+      }
+      #preview .preview-body .d-danger .d-box-title { color: #f6b9c6; }
+      #preview .preview-body .d-danger a { color: #cfe2f6; }
+      #preview .preview-body .d-steps { margin: 0 0 1.4em; }
+      #preview .preview-body .d-steps ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        counter-reset: d-step;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      #preview .preview-body .d-steps ol > li {
+        counter-increment: d-step;
+        position: relative;
+        margin: 0;
+        padding-left: 42px;
+      }
+      #preview .preview-body .d-steps ol > li::before {
+        content: counter(d-step);
+        position: absolute;
+        left: 0;
+        top: 0.2em;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #0d4f8c;
+        color: #fff;
+        font-family: ui-monospace, "SF Mono", Consolas, "Courier New", monospace;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 30px;
+        text-align: center;
+      }
+      #preview .preview-body .d-steps ol > li > p { margin: 0 0 0.4em; }
+      #preview .preview-body .d-steps ol > li > p:last-child { margin-bottom: 0; }
+      #preview .preview-body .d-fold {
+        margin: 0 0 1.4em;
+        border: 1px solid #c9d7e6;
+        border-radius: 6px;
+        background: #fff;
+      }
+      #preview .preview-body .d-fold > summary {
+        position: relative;
+        padding: 10px 14px 10px 32px;
+        list-style: none;
+        font-weight: 700;
+        line-height: 1.6;
+        color: #14233f;
+        cursor: pointer;
+      }
+      #preview .preview-body .d-fold > summary::-webkit-details-marker { display: none; }
+      #preview .preview-body .d-fold > summary::before {
+        content: "";
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        margin-top: -4px;
+        width: 0;
+        height: 0;
+        border-top: 4px solid transparent;
+        border-bottom: 4px solid transparent;
+        border-left: 6px solid #0d4f8c;
+        transform-origin: 2px 50%;
+        transition: transform 0.15s;
+      }
+      #preview .preview-body .d-fold[open] > summary::before { transform: rotate(90deg); }
+      #preview .preview-body .d-fold-body { padding: 0 14px 12px 32px; }
+      #preview .preview-body .d-fold-body > :first-child { margin-top: 0; }
+      #preview .preview-body .d-fold-body > :last-child { margin-bottom: 0; }
+      #preview .preview-body .d-fold-body p { margin: 0 0 0.7em; }
+      #preview .preview-body .d-fold-body p:last-child { margin-bottom: 0; }
+      #preview .preview-body .d-compare {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        align-items: start;
+        margin: 0 0 1.4em;
+      }
+      #preview .preview-body .d-before,
+      #preview .preview-body .d-after {
+        min-width: 0;
+        padding: 12px 14px;
+        border: 1px solid #d0e0ee;
+        border-radius: 6px;
+        background: #fff;
+      }
+      #preview .preview-body .d-tag {
+        display: inline-block;
+        margin: 0 0 8px;
+        padding: 1px 8px;
+        border-radius: 3px;
+        background: #14233f;
+        color: #fff;
+        font-size: 11.5px;
+        font-weight: 700;
+        line-height: 1.6;
+      }
+      #preview .preview-body .d-after .d-tag { background: #c4506e; }
+      #preview .preview-body .d-before p,
+      #preview .preview-body .d-after p { margin: 0 0 0.7em; }
+      #preview .preview-body .d-before > :last-child,
+      #preview .preview-body .d-after > :last-child { margin-bottom: 0; }
+      #preview .preview-body .d-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(calc(25% - 10px), 1fr));
+        gap: 12px;
+        align-items: start;
+        margin: 0 0 1.4em;
+      }
+      #preview .preview-body .d-row figure {
+        margin: 0;
+        min-width: 0;
+      }
+      #preview .preview-body .d-row figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: 0;
+        border-radius: 5px;
+        object-fit: cover;
+      }
+      #preview .preview-body .d-row figcaption {
+        margin-top: 4px;
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: #526a82;
+        text-align: center;
+      }
+      #preview .preview-body blockquote .d-cite {
+        display: block;
+        margin: 8px 0 0;
+        text-align: right;
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: #6f7d92;
+        font-style: normal;
+      }
+      #preview .preview-body .d-video {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        margin: 0 0 1.4em;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #14233f;
+      }
+      #preview .preview-body .d-video iframe {
+        position: absolute;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+      #preview .preview-body a.d-download {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        margin: 0 0 1.4em;
+        padding: 10px 12px 10px 14px;
+        border: 1px solid #14233f;
+        border-radius: 6px;
+        background: #f4f3fb;
+        color: #14233f;
+        line-height: 1.5;
+        text-decoration: none;
+      }
+      #preview .preview-body a.d-download:hover { text-decoration: none; }
+      #preview .preview-body .d-dl-name {
+        min-width: 0;
+        font-weight: 700;
+        color: #14233f;
+        overflow-wrap: anywhere;
+      }
+      #preview .preview-body .d-dl-meta {
+        font-size: 12px;
+        color: #526a82;
+        white-space: nowrap;
+      }
+      #preview .preview-body .d-dl-btn {
+        flex: none;
+        display: inline-block;
+        margin-left: auto;
+        padding: 5px 12px;
+        border-radius: 4px;
+        background: #0d4f8c;
+        color: #fff;
+        font-size: 12.5px;
+        font-weight: 700;
+        line-height: 1.5;
+        box-shadow: 3px 3px 0 #14233F;
+      }
+      #preview .preview-body a.d-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin: 0 0 1.4em;
+        padding: 12px 40px 12px 14px;
+        border: 1px solid #c9d7e6;
+        border-radius: 6px;
+        background: #fff;
+        color: #102438;
+        line-height: 1.55;
+        text-decoration: none;
+      }
+      #preview .preview-body a.d-card:hover { border-color: #0d4f8c; }
+      #preview .preview-body .d-card-title {
+        font-weight: 700;
+        color: #14233f;
+        overflow-wrap: anywhere;
+      }
+      #preview .preview-body .d-card-url {
+        font-size: 12px;
+        color: #6f7d92;
+        overflow-wrap: anywhere;
+      }
+      #preview .preview-body a.d-card::after {
+        content: "→";
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #0d4f8c;
+        font-size: 16px;
+        line-height: 1;
+      }
+      #preview .preview-body ul.contains-task-list {
+        padding-left: 4px;
+        list-style: none;
+      }
+      #preview .preview-body ul.contains-task-list li.task-list-item {
+        position: relative;
+        padding-left: 28px;
+        list-style: none;
+      }
+      #preview .preview-body ul.contains-task-list li.task-list-item > input[type="checkbox"] {
+        appearance: none;
+        -webkit-appearance: none;
+        position: absolute;
+        left: 0;
+        top: 0.48em;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        border: 1.5px solid #0d4f8c;
+        border-radius: 3px;
+        background: #fff;
+        pointer-events: none;
+      }
+      #preview .preview-body ul.contains-task-list li.task-list-item > input[type="checkbox"]:checked {
+        border-color: #0d4f8c;
+        background: #0d4f8c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M1 5l3.5 3.5L11 1.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 10px 8px no-repeat;
+      }
+      @media (max-width: 640px) {
+        #preview .preview-body .d-compare { grid-template-columns: 1fr; }
+        #preview .preview-body .d-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
       #preview .preview-pending {
         display: inline-flex;
@@ -1793,6 +2142,27 @@
           }
           ignoreEvent() { return false; }
         }
+        class TaskWidget extends WidgetType {
+          constructor(checked) { super(); this.checked = checked; }
+          eq(other) { return other.checked === this.checked; }
+          toDOM() {
+            const box = document.createElement("span");
+            box.className = "cm-md-task-box" + (this.checked ? " checked" : "");
+            box.setAttribute("aria-hidden", "true");
+            return box;
+          }
+          ignoreEvent() { return false; }
+        }
+        class VideoTagWidget extends WidgetType {
+          eq() { return true; }
+          toDOM() {
+            const tag = document.createElement("span");
+            tag.className = "cm-md-video-tag";
+            tag.textContent = "動画";
+            return tag;
+          }
+          ignoreEvent() { return true; }
+        }
         const mk = (from, to) => deco.push(Decoration.mark({ class: "mk" }).range(from, to));
         let inCode = false;
         for (let n = 1; n <= lastLineNeeded; n++) {
@@ -1801,16 +2171,46 @@
           let kind;
           if (/^```/.test(raw)) { kind = "fence"; inCode = !inCode; }
           else if (inCode) kind = "code";
+          else if (/^:{3,}\s*$/.test(raw)) kind = "cm-block-close";
+          else if (/^:{3,}memo(?:\[[^\]]*\])?\s*$/.test(raw)) kind = "cm-block-memo";
+          else if (/^:{3,}warn(?:\[[^\]]*\])?\s*$/.test(raw)) kind = "cm-block-warn";
+          else if (/^:{3,}danger(?:\[[^\]]*\])?\s*$/.test(raw)) kind = "cm-block-danger";
+          else if (/^:{3,}(steps|fold|compare|row)(?:\[[^\]]*\])?\s*$/.test(raw)) kind = "cm-block-plain";
+          else if (/^::download\[[^\]]*\]\([^)\s]+\)\s*$/.test(raw)) kind = "cm-block-download";
+          else if (/^::card\[[^\]]*\]\([^)\s]+\)\s*$/.test(raw)) kind = "cm-block-card";
+          else if (/^\s*-\s+\[[ xX]\]\s+/.test(raw)) kind = "task";
           else if (/^#{1,2}\s/.test(raw)) kind = "h2";
           else if (/^#{3}\s/.test(raw)) kind = "h3";
           else if (/^#{4}\s/.test(raw)) kind = "h4";
           else if (/^>\s?/.test(raw)) kind = "quote";
           else if (/^\s*-\s+/.test(raw)) kind = "list";
           else kind = "";
+          const standaloneVideo = !kind && (() => {
+            if (!parseVideoUrl(raw.trim())) return false;
+            const prevBlank = n === 1 || !doc.line(n - 1).text.trim() || /^:{3,}/.test(doc.line(n - 1).text);
+            const nextBlank = n === doc.lines || !doc.line(n + 1).text.trim() || /^:{3,}/.test(doc.line(n + 1).text);
+            return prevBlank && nextBlank;
+          })();
           if (!visibleLines.has(n)) continue;
           const active = selRanges.some((r) => r.from <= line.to && r.to >= line.from);
-          const cls = kind === "fence" ? "code" : kind;
+          const cls = kind === "fence" ? "code" : kind === "task" ? "" : kind;
           if (cls) deco.push(Decoration.line({ class: cls }).range(line.from));
+          if (kind === "task") {
+            const m = raw.match(/^(\s*)-\s+\[([ xX])\]\s+/);
+            if (m) {
+              const start = line.from + m[1].length;
+              const end = line.from + m[0].length;
+              if (!active) {
+                deco.push(Decoration.replace({ widget: new TaskWidget(m[2].toLowerCase() === "x") }).range(start, end));
+              } else {
+                mk(start, end);
+              }
+            }
+          }
+          if (standaloneVideo) {
+            deco.push(Decoration.widget({ widget: new VideoTagWidget(), side: 1 }).range(line.to));
+          }
+          if (kind.startsWith("cm-block-")) continue;
           if (kind === "h2" || kind === "h3" || kind === "h4") {
             const m = raw.match(/^(#{1,4}\s)/);
             if (m) mk(line.from, line.from + m[1].length);
@@ -1828,7 +2228,7 @@
               deco.push(Decoration.mark({ class: "cm-md-fence-info" }).range(line.from + 3 + lead, line.to));
             }
           }
-          if (kind === "code" || kind === "fence") continue;
+          if (kind === "code" || kind === "fence" || standaloneVideo) continue;
           const re = new RegExp(INLINE_MD_RE.source, "g");
           let m;
           while ((m = re.exec(raw))) {
@@ -2505,6 +2905,7 @@
             if (res.status === 422) throw userError("同じ名前のファイルがあります");
             throw userError(`アップロードできませんでした（HTTP ${res.status}）`);
           }
+          rememberDownloadSize(finalName, file.size);
           replacePendingLine(cmView, id, `[${finalName}](/downloads/${finalName})`, false);
           setStatus("ファイルを追加しました");
         } catch (err) {
@@ -2758,6 +3159,345 @@
         return doc.body.innerHTML;
       }
 
+      const DOWNLOAD_SIZES_KEY = "mcw-download-sizes";
+      let downloadSizeCache = null;
+      function getDownloadSizes() {
+        if (downloadSizeCache) return downloadSizeCache;
+        try {
+          const parsed = JSON.parse(localStorage.getItem(DOWNLOAD_SIZES_KEY) || "{}");
+          downloadSizeCache = parsed && typeof parsed === "object" ? parsed : {};
+        } catch {
+          downloadSizeCache = {};
+        }
+        return downloadSizeCache;
+      }
+      function rememberDownloadSize(name, size) {
+        if (!name || typeof size !== "number" || !isFinite(size) || size < 0) return;
+        try {
+          const map = getDownloadSizes();
+          map[`/downloads/${name}`] = size;
+          localStorage.setItem(DOWNLOAD_SIZES_KEY, JSON.stringify(map));
+        } catch {}
+      }
+      function formatDownloadSize(bytes) {
+        const n = Number(bytes);
+        if (!isFinite(n) || n < 0) return "";
+        if (n < 1024) return `${n} B`;
+        if (n < 1024 * 1024) return `${(n / 1024).toFixed(1).replace(/\.0$/, "")} KB`;
+        return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+      }
+      function previewDownloadMeta(url) {
+        const raw = String(url || "").trim();
+        let pathname = raw;
+        try {
+          if (/^https?:\/\//i.test(raw)) pathname = new URL(raw).pathname;
+          else pathname = new URL(raw, SITE).pathname;
+        } catch {}
+        pathname = pathname.split(/[?#]/)[0];
+        let filename = pathname.slice(pathname.lastIndexOf("/") + 1);
+        try { filename = decodeURIComponent(filename); } catch {}
+        const dot = filename.lastIndexOf(".");
+        const ext = dot > 0 ? filename.slice(dot + 1).toUpperCase() : "";
+        const parts = [];
+        if (ext) parts.push(ext);
+        if (pathname.startsWith("/downloads/")) {
+          const size = getDownloadSizes()[`/downloads/${filename}`];
+          if (typeof size === "number" && isFinite(size) && size >= 0) {
+            const sizeText = formatDownloadSize(size);
+            if (sizeText) parts.push(sizeText);
+          }
+        }
+        return parts.join(" · ");
+      }
+      function parseYouTubeStart(searchParams) {
+        const raw = searchParams.get("start") || searchParams.get("t");
+        if (!raw) return "";
+        const value = String(raw).trim();
+        if (/^\d+$/.test(value)) {
+          const n = Number(value);
+          return n > 0 ? String(n) : "";
+        }
+        const m = value.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/i);
+        if (!m || (!m[1] && !m[2] && !m[3])) return "";
+        const total = Number(m[1] || 0) * 3600 + Number(m[2] || 0) * 60 + Number(m[3] || 0);
+        return total > 0 ? String(total) : "";
+      }
+      function parseVideoUrl(raw) {
+        const text = String(raw || "").trim();
+        if (!text || /\s/.test(text)) return null;
+        let u;
+        try { u = new URL(text); } catch { return null; }
+        if (u.protocol !== "https:") return null;
+        const host = u.hostname.toLowerCase();
+        if (host === "youtu.be") {
+          const m = u.pathname.match(/^\/([A-Za-z0-9_-]{11})$/);
+          if (!m) return null;
+          const start = parseYouTubeStart(u.searchParams);
+          return { provider: "youtube", src: `https://www.youtube-nocookie.com/embed/${m[1]}${start ? `?start=${start}` : ""}` };
+        }
+        if (host === "www.youtube.com" || host === "youtube.com") {
+          if (u.pathname === "/watch") {
+            const id = u.searchParams.get("v") || "";
+            if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return null;
+            const start = parseYouTubeStart(u.searchParams);
+            return { provider: "youtube", src: `https://www.youtube-nocookie.com/embed/${id}${start ? `?start=${start}` : ""}` };
+          }
+          const shorts = u.pathname.match(/^\/shorts\/([A-Za-z0-9_-]{11})$/);
+          if (shorts) {
+            const start = parseYouTubeStart(u.searchParams);
+            return { provider: "youtube", src: `https://www.youtube-nocookie.com/embed/${shorts[1]}${start ? `?start=${start}` : ""}` };
+          }
+          return null;
+        }
+        if (host === "www.nicovideo.jp") {
+          const m = u.pathname.match(/^\/watch\/((?:sm|nm|so)\d+)$/);
+          if (!m) return null;
+          return { provider: "nicovideo", src: `https://embed.nicovideo.jp/watch/${m[1]}` };
+        }
+        if (host === "nico.ms") {
+          const m = u.pathname.match(/^\/((?:sm|nm|so)\d+)$/);
+          if (!m) return null;
+          return { provider: "nicovideo", src: `https://embed.nicovideo.jp/watch/${m[1]}` };
+        }
+        return null;
+      }
+      function previewCardDomain(url) {
+        const raw = String(url || "").trim();
+        if (raw.startsWith("/")) {
+          try { return new URL(raw, SITE).hostname; } catch { return ""; }
+        }
+        try { return new URL(raw).hostname; } catch { return ""; }
+      }
+      function renderDecoPreviewMarkdown(src, lib) {
+        const lines = String(src || "").replace(/\r\n?/g, "\n").split("\n");
+        const knownContainers = new Set(["memo", "warn", "danger", "steps", "fold", "compare", "row"]);
+        const boxTitles = { memo: "メモ", warn: "注意", danger: "警告" };
+        const parsePlain = (text) => {
+          try { return lib.parse(text, { gfm: true }); } catch { return escapePreviewHtml(text); }
+        };
+        const parseInline = (text) => {
+          try {
+            if (lib && typeof lib.parseInline === "function") {
+              return lib.parseInline(text, { gfm: true });
+            }
+          } catch {}
+          return escapePreviewHtml(text);
+        };
+        const rawBlock = (text) => `<p>${escapePreviewHtml(text)}</p>`;
+        const fenceOpening = (line) => {
+          const m = line.match(/^ {0,3}(`{3,}|~{3,})/);
+          return m ? { char: m[1][0], len: m[1].length } : null;
+        };
+        const isFenceClose = (line, fence) => {
+          const re = fence.char === "`" ? /^ {0,3}`+\s*$/ : /^ {0,3}~+\s*$/;
+          if (!re.test(line)) return false;
+          const m = line.match(fence.char === "`" ? /^ {0,3}(`+)/ : /^ {0,3}(~+)/);
+          return !!m && m[1].length >= fence.len;
+        };
+        const findContainerClose = (arr, start, openLen) => {
+          let fence = null;
+          for (let k = start + 1; k < arr.length; k++) {
+            const line = arr[k];
+            if (fence) {
+              if (isFenceClose(line, fence)) fence = null;
+              continue;
+            }
+            const fo = fenceOpening(line);
+            if (fo) { fence = fo; continue; }
+            if (new RegExp(`^:{${openLen},}\\s*$`).test(line)) return k;
+          }
+          return -1;
+        };
+        const previewDownloadHtml = (name, url) => {
+          const meta = previewDownloadMeta(url);
+          return '<a class="d-download" href="' + escapePreviewHtml(url) + '" download>' +
+            '<span class="d-dl-name">' + escapePreviewHtml(name) + '</span>' +
+            (meta ? '<span class="d-dl-meta">' + escapePreviewHtml(meta) + '</span>' : '') +
+            '<span class="d-dl-btn">ダウンロード</span></a>';
+        };
+        const previewCardHtml = (title, url) => {
+          const internal = String(url || "").trim().startsWith("/");
+          const domain = previewCardDomain(url);
+          return '<a class="d-card" href="' + escapePreviewHtml(url) + '"' +
+            (internal ? '' : ' target="_blank" rel="noopener"') + '>' +
+            '<span class="d-card-title">' + escapePreviewHtml(title) + '</span>' +
+            (domain ? '<span class="d-card-url">' + escapePreviewHtml(domain) + '</span>' : '') +
+            '</a>';
+        };
+        const renderContainer = (name, label, content) => {
+          if (!knownContainers.has(name)) return null;
+          const labelText = String(label || "").trim();
+          if (name === "memo" || name === "warn" || name === "danger") {
+            const titleHtml = labelText ? parseInline(labelText) : boxTitles[name];
+            return '<aside class="d-box d-' + name + '"><div class="d-box-title">' + titleHtml +
+              '</div><div class="d-box-body">' + renderLines(content) + '</div></aside>';
+          }
+          if (name === "steps") {
+            if (!content.some((l) => /^\s*\d+\.\s+\S/.test(l))) return null;
+            return '<div class="d-steps">' + renderLines(content) + '</div>';
+          }
+          if (name === "fold") {
+            if (!labelText) return null;
+            return '<details class="d-fold"><summary>' + parseInline(labelText) +
+              '</summary><div class="d-fold-body">' + renderLines(content) + '</div></details>';
+          }
+          if (name === "compare") {
+            let sep = -1;
+            for (let k = 0; k < content.length; k++) {
+              if (/^\s*===\s*$/.test(content[k])) { sep = k; break; }
+            }
+            if (sep < 0) return null;
+            const parts = labelText.split(/[|｜]/).map((s) => s.trim());
+            const beforeLabel = parts[0] || "前";
+            const afterLabel = (parts.length > 1 && parts[1]) || "後";
+            return '<div class="d-compare"><div class="d-before"><span class="d-tag">' +
+              escapePreviewHtml(beforeLabel) + '</span>' + renderLines(content.slice(0, sep)) +
+              '</div><div class="d-after"><span class="d-tag">' +
+              escapePreviewHtml(afterLabel) + '</span>' + renderLines(content.slice(sep + 1)) +
+              '</div></div>';
+          }
+          if (name === "row") {
+            const images = [];
+            let bad = false;
+            for (const l of content) {
+              const t = l.trim();
+              if (!t) continue;
+              const m = t.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
+              if (!m) { bad = true; break; }
+              images.push({ alt: m[1], src: m[2] });
+            }
+            if (bad || !images.length) return null;
+            const figures = images.map(({ alt, src }) => {
+              const caption = alt.trim();
+              const img = '<img src="' + escapePreviewHtml(src) + '" alt="' + escapePreviewHtml(alt) + '">';
+              const fc = caption && caption !== "画像"
+                ? '<figcaption>' + escapePreviewHtml(caption) + '</figcaption>'
+                : '';
+              return '<figure>' + img + fc + '</figure>';
+            }).join("");
+            return '<div class="d-row">' + figures + '</div>';
+          }
+          return null;
+        };
+        const renderLines = (arr) => {
+          let out = "";
+          const buf = [];
+          const flush = () => {
+            if (!buf.length) return;
+            const chunk = buf.join("\n");
+            buf.length = 0;
+            if (chunk.trim()) out += parsePlain(chunk);
+          };
+          let i = 0;
+          while (i < arr.length) {
+            const line = arr[i];
+            const fo = fenceOpening(line);
+            if (fo) {
+              buf.push(line);
+              i++;
+              while (i < arr.length) {
+                const l = arr[i];
+                buf.push(l);
+                i++;
+                if (isFenceClose(l, fo)) break;
+              }
+              continue;
+            }
+            const container = line.match(/^(:{3,})([A-Za-z][A-Za-z0-9_-]*)(?:\[([^\]]*)\])?\s*$/);
+            if (container) {
+              const openLen = container[1].length;
+              const name = container[2].toLowerCase();
+              const label = container[3] !== undefined ? container[3] : "";
+              const closeIdx = findContainerClose(arr, i, openLen);
+              if (closeIdx >= 0) {
+                flush();
+                const raw = arr.slice(i, closeIdx + 1).join("\n");
+                const content = arr.slice(i + 1, closeIdx);
+                const html = knownContainers.has(name) ? renderContainer(name, label, content) : null;
+                out += html != null ? html : rawBlock(raw);
+                i = closeIdx + 1;
+                continue;
+              }
+            }
+            const leaf = line.match(/^::(download|card)\[([^\]]*)\]\(([^)\s]+)\)\s*$/);
+            if (leaf) {
+              flush();
+              const kind = leaf[1];
+              const label = leaf[2];
+              const url = leaf[3];
+              out += kind === "download" ? previewDownloadHtml(label, url) : previewCardHtml(label, url);
+              i++;
+              continue;
+            }
+            const trimmed = line.trim();
+            const video = trimmed ? parseVideoUrl(trimmed) : null;
+            if (video) {
+              const prevOk = i === 0 || !arr[i - 1].trim();
+              const nextOk = i === arr.length - 1 || !arr[i + 1].trim();
+              if (prevOk && nextOk) {
+                flush();
+                out += '<div class="d-video" data-deco-video-src="' + escapePreviewHtml(video.src) + '"></div>';
+                i++;
+                continue;
+              }
+            }
+            buf.push(line);
+            i++;
+          }
+          flush();
+          return out;
+        };
+        return renderLines(lines);
+      }
+      function applyPreviewTaskLists(root) {
+        for (const li of Array.from(root.querySelectorAll("li"))) {
+          const box = li.querySelector(':scope > input[type="checkbox"]');
+          if (!box) continue;
+          li.classList.add("task-list-item");
+          const parent = li.parentElement;
+          if (parent && parent.tagName.toLowerCase() === "ul") {
+            parent.classList.add("contains-task-list");
+          }
+        }
+      }
+      function applyPreviewCites(root) {
+        for (const bq of Array.from(root.querySelectorAll("blockquote"))) {
+          const last = bq.lastElementChild;
+          if (!last || last.tagName.toLowerCase() !== "p") continue;
+          const walker = document.createTreeWalker(last, NodeFilter.SHOW_TEXT);
+          let lastText = null;
+          let cur;
+          while ((cur = walker.nextNode())) lastText = cur;
+          if (!lastText) continue;
+          const value = lastText.nodeValue || "";
+          const m = value.match(/(?:^|\n)[ \t]*(?:—|–|--)[ \t]+([^\n]+?)[ \t]*$/);
+          if (!m) continue;
+          const citation = m[1].trim();
+          if (!citation) continue;
+          const before = value.slice(0, m.index).replace(/[ \t]+$/, "");
+          lastText.nodeValue = before;
+          if (!last.textContent.trim()) last.remove();
+          const footer = document.createElement("footer");
+          footer.className = "d-cite";
+          footer.textContent = citation;
+          bq.appendChild(footer);
+        }
+      }
+      function hydratePreviewVideos(root) {
+        for (const box of Array.from(root.querySelectorAll(".d-video[data-deco-video-src]"))) {
+          const src = box.getAttribute("data-deco-video-src") || "";
+          box.removeAttribute("data-deco-video-src");
+          const okYt = /^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}(?:\?start=\d+)?$/.test(src);
+          const okNico = /^https:\/\/embed\.nicovideo\.jp\/watch\/(?:sm|nm|so)\d+$/.test(src);
+          if (!okYt && !okNico) { box.remove(); continue; }
+          const iframe = document.createElement("iframe");
+          iframe.setAttribute("src", src);
+          iframe.setAttribute("loading", "lazy");
+          iframe.setAttribute("allowfullscreen", "");
+          iframe.setAttribute("title", "動画");
+          box.appendChild(iframe);
+        }
+      }
       function makePreviewPending(labelText) {
         const span = document.createElement("span");
         span.className = "preview-pending";
@@ -2843,11 +3583,14 @@
         body.className = "preview-body";
         let raw = "";
         try {
-          raw = markedLib.parse(getEditorText(), { gfm: true });
+          raw = renderDecoPreviewMarkdown(getEditorText(), markedLib);
         } catch {
           raw = "";
         }
         body.innerHTML = sanitizePreviewHtml(typeof raw === "string" ? raw : String(raw || ""));
+        applyPreviewTaskLists(body);
+        applyPreviewCites(body);
+        hydratePreviewVideos(body);
         applyPreviewMedia(body);
         article.appendChild(body);
         prev.appendChild(article);
