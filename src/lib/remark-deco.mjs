@@ -731,6 +731,98 @@ function transformInlineText(value) {
   return nodes.length ? nodes : [{ type: 'text', value }];
 }
 
+const GAP_CONTAINER_NAMES = new Set(['memo', 'warn', 'danger', 'fold']);
+
+/**
+ * 続けて入れた空行（2つ目以降）を、本文1行ぶんの空きの印に変える remark プラグイン。
+ * 元の本文の行を数え、コードブロックの中と本文の最初・最後の空行は数えない。
+ * 印は空の段落 <p class="d-gap" aria-hidden="true"></p> で、高さは deco.css で本文1行ぶんにする。
+ */
+export function remarkBlankLines() {
+  return (tree, file) => {
+    const source = file && typeof file.value === 'string' ? file.value : null;
+    if (!source) return;
+    const lines = source.replace(/\r\n?/g, '\n').split('\n');
+    const isBlank = (line) => /^[ \t]*$/.test(line);
+    const codeRanges = [];
+    visit(tree, 'code', (node) => {
+      if (node.position && node.position.start && node.position.end &&
+          typeof node.position.start.line === 'number' &&
+          typeof node.position.end.line === 'number') {
+        codeRanges.push([node.position.start.line, node.position.end.line]);
+      }
+    });
+    const runs = [];
+    for (let i = 0; i < lines.length; ) {
+      if (!isBlank(lines[i])) { i++; continue; }
+      let j = i;
+      while (j < lines.length && isBlank(lines[j])) j++;
+      const firstBlankLine = i + 1;
+      const lastBlankLine = j;
+      const atStart = i === 0;
+      const atEnd = j >= lines.length;
+      if (!atStart && !atEnd) {
+        const overlapsCode = codeRanges.some(([start, end]) => !(lastBlankLine < start || firstBlankLine > end));
+        if (!overlapsCode) {
+          runs.push({
+            prevLine: i,
+            nextLine: j + 1,
+            extra: (j - i) - 1,
+          });
+        }
+      }
+      i = j;
+    }
+    if (!runs.length) return;
+
+    const gapNode = () => ({
+      type: 'paragraph',
+      data: { hProperties: { className: ['d-gap'], 'aria-hidden': 'true' } },
+      children: [],
+    });
+    const hasPosition = (node) => node && node.position &&
+      node.position.start && node.position.end &&
+      typeof node.position.start.line === 'number' &&
+      typeof node.position.end.line === 'number';
+    const canContainGaps = (node) => {
+      if (!node) return false;
+      if (node.type === 'root') return true;
+      if (node.type === 'containerDirective') {
+        return GAP_CONTAINER_NAMES.has(String(node.name || '').toLowerCase());
+      }
+      return false;
+    };
+    const process = (node) => {
+      if (!canContainGaps(node) || !Array.isArray(node.children)) return;
+      for (const child of node.children) process(child);
+      const insertions = new Map();
+      for (const run of runs) {
+        for (let k = 0; k < node.children.length - 1; k++) {
+          const before = node.children[k];
+          const after = node.children[k + 1];
+          if (!hasPosition(before) || !hasPosition(after)) continue;
+          if (before.position.end.line <= run.prevLine &&
+              after.position.start.line >= run.nextLine) {
+            insertions.set(k + 1, (insertions.get(k + 1) || 0) + run.extra);
+            break;
+          }
+        }
+      }
+      if (!insertions.size) return;
+      const next = [];
+      for (let k = 0; k < node.children.length; k++) {
+        if (insertions.has(k)) {
+          const count = insertions.get(k);
+          for (let t = 0; t < count; t++) next.push(gapNode());
+        }
+        next.push(node.children[k]);
+      }
+      node.children = next;
+    };
+    process(tree);
+  };
+}
+
 /**
  * サイトの記事ページ用の remark プラグイン。
  * - remark-directive が作った :pink / :blue / :gray / :tiny / :small / :big / :bigger / :huge を HTML に変える
