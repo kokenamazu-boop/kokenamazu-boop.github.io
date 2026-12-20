@@ -964,6 +964,17 @@ const floatsSp = (right: string, left: string) => [
       .hero-bg img.char {
         display: block;
       }
+      /* 大きくなったカルーセルと左右の絵が重ならないよう、足りない分だけ外へ寄せる。 */
+      .hero-bg img.char.left {
+        --char-shift: max(0px, calc(1006.25px - var(--zw, 1981px) / 2));
+        --bt: translateX(calc(-1 * var(--char-shift))) rotate(4deg);
+        transform: var(--bt);
+      }
+      .hero-bg img.char.right {
+        --char-shift: max(0px, calc(1003.75px - var(--zw, 1981px) / 2));
+        --bt: translateX(calc(11% + var(--char-shift))) rotate(-4deg);
+        transform: var(--bt);
+      }
     }
     .hero-in {
       position: relative;
@@ -979,7 +990,7 @@ const floatsSp = (right: string, left: string) => [
         max-width: 1600px;
       }
     }
-    @media (min-width: 1800px) {
+    @media (min-width: 2000px) {
       .hero-bg img.char.left {
         left: 5%;
       }
