@@ -340,6 +340,19 @@ function parseEmbedServiceUrl(raw) {
     };
   }
 
+  if (host === 'note.com') {
+    const m = p.match(/^\/([A-Za-z0-9_]+)\/n\/(n[A-Za-z0-9]+)\/?$/);
+    if (!m) return null;
+    return {
+      service: 'note',
+      kind: 'iframe',
+      src: `https://note.com/embed/notes/${m[2]}`,
+      height: 224,
+      title: 'note',
+      url: text,
+    };
+  }
+
   if (host === 'x.com' || host === 'twitter.com') {
     const m = p.match(/^\/([A-Za-z0-9_]{1,15})\/status\/(\d+)\/?$/);
     if (!m) return null;

@@ -392,7 +392,7 @@
   border: 0;
 }
 
-/* 埋め込み（Adventar / Spotify / SoundCloud / Bandcamp / X / GitHub） */
+/* 埋め込み（Adventar / Spotify / SoundCloud / X / Bandcamp / note / GitHub） */
 .body .d-embed {
   width: 100%;
   max-width: 100%;
@@ -405,6 +405,16 @@
   border: 1px solid #d0e0ee;
   border-radius: 6px;
   background: #fff;
+}
+/* note のカードは幅 500px 以上で 224px、480px 以下で 200px になる。
+   記事本文の幅が 490px 未満になる画面幅（537px 以下）で 200px に切り替える。 */
+.body .d-embed-note iframe {
+  height: 224px;
+}
+@media (max-width: 537px) {
+  .body .d-embed-note iframe {
+    height: 200px;
+  }
 }
 .body .d-embed-x blockquote {
   margin: 0;
