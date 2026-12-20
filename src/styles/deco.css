@@ -25,17 +25,17 @@
 }
 .body .d-big {
   font-size: 1.6em;
-  line-height: 1.3;
+  line-height: 1.5;
   color: inherit;
 }
 .body .d-bigger {
   font-size: 2.4em;
-  line-height: 1.3;
+  line-height: 1.5;
   color: inherit;
 }
 .body .d-huge {
   font-size: 3.5em;
-  line-height: 1.3;
+  line-height: 1.5;
   color: inherit;
 }
 /* 続けて入れた空行（2つ目以降）の空き。本文1行ぶん（line-height 1.95） */
