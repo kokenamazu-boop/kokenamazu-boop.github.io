@@ -569,6 +569,18 @@
       }
       #editor .cm-md-img { display: inline-block; max-width: 100%; vertical-align: bottom; }
       #editor .cm-md-img img { max-width: 100%; border-radius: 5px; display: block; }
+      #editor .cm-md-img-s,
+      #editor .cm-md-img-m,
+      #editor .cm-md-img-l {
+        display: block;
+        margin: 1em auto;
+      }
+      #editor .cm-md-img-s { width: 33.3333%; }
+      #editor .cm-md-img-m { width: 50%; }
+      #editor .cm-md-img-l { width: 75%; }
+      #editor .cm-md-img-s img,
+      #editor .cm-md-img-m img,
+      #editor .cm-md-img-l img { width: 100%; height: auto; }
       #editor .cm-md-pending {
         display: inline-flex;
         align-items: center;
@@ -2379,8 +2391,14 @@
           if (b > lastLineNeeded) lastLineNeeded = b;
         }
         class ImageWidget extends WidgetType {
-          constructor(alt, src) { super(); this.alt = alt; this.src = src; }
-          eq(other) { return other.alt === this.alt && other.src === this.src; }
+          constructor(alt, src, allowSize = true) {
+            super();
+            const parsed = splitImageSizeAlt(alt);
+            this.alt = parsed.alt;
+            this.src = src;
+            this.size = allowSize ? parsed.size : "";
+          }
+          eq(other) { return other.alt === this.alt && other.src === this.src && other.size === this.size; }
           toDOM() {
             const wrap = document.createElement("span");
             if (this.src.startsWith("pending:")) {
@@ -2395,7 +2413,8 @@
               wrap.appendChild(label);
               return wrap;
             }
-            wrap.className = "cm-md-img";
+            const sizeCls = this.size === "小" ? " cm-md-img-s" : this.size === "中" ? " cm-md-img-m" : this.size === "大" ? " cm-md-img-l" : "";
+            wrap.className = "cm-md-img" + sizeCls;
             const img = document.createElement("img");
             img.alt = this.alt;
             img.src = imageBlobUrls.get(this.src) || this.src;
@@ -2429,9 +2448,14 @@
         }
         const mk = (from, to) => deco.push(Decoration.mark({ class: "mk" }).range(from, to));
         let inCode = false;
+        let inRow = false;
         for (let n = 1; n <= lastLineNeeded; n++) {
           const line = doc.line(n);
           const raw = line.text;
+          if (!inCode) {
+            if (/^:{3,}row(?:\[[^\]]*\])?\s*$/.test(raw)) inRow = true;
+            else if (/^:{3,}\s*$/.test(raw)) inRow = false;
+          }
           let kind;
           if (/^```/.test(raw)) { kind = "fence"; inCode = !inCode; }
           else if (inCode) kind = "code";
@@ -2507,7 +2531,7 @@
             if (m[1] !== undefined) {
               // 画像
               if (!active || m[2].startsWith("pending:")) {
-                deco.push(Decoration.replace({ widget: new ImageWidget(m[1], m[2]) }).range(start, end));
+                deco.push(Decoration.replace({ widget: new ImageWidget(m[1], m[2], !inRow) }).range(start, end));
               } else {
                 mk(start, start + 2);
                 const closeAt = start + 2 + m[1].length;
