@@ -15,9 +15,28 @@
 .body .d-gray {
   color: #6f7d92;
 }
+.body .d-tiny {
+  font-size: 0.7em;
+  color: #526a82;
+}
 .body .d-small {
   font-size: 0.85em;
   color: #526a82;
+}
+.body .d-big {
+  font-size: 1.3em;
+  line-height: 1.3;
+  color: inherit;
+}
+.body .d-bigger {
+  font-size: 1.7em;
+  line-height: 1.3;
+  color: inherit;
+}
+.body .d-huge {
+  font-size: 2.2em;
+  line-height: 1.3;
+  color: inherit;
 }
 .body .d-ruby rt {
   font-size: 0.6em;
@@ -323,6 +342,18 @@
   color: #526a82;
   text-align: center;
 }
+
+/* 画像の大きさ */
+.body img.d-img-s.d-img-s,
+.body img.d-img-m.d-img-m,
+.body img.d-img-l.d-img-l {
+  display: block;
+  height: auto;
+  margin: 1em auto;
+}
+.body img.d-img-s { width: 33.3333%; }
+.body img.d-img-m { width: 50%; }
+.body img.d-img-l { width: 75%; }
 
 /* 出典つき引用 */
 .body blockquote .d-cite {

@@ -7,6 +7,8 @@ import { visit, SKIP } from 'unist-util-visit';
 export const DECO_NO_NAME_META = '\u0000deco-no-name';
 
 const COLOR_NAMES = new Set(['pink', 'blue', 'gray']);
+const SIZE_NAMES = new Set(['tiny', 'small', 'big', 'bigger', 'huge']);
+const IMAGE_SIZE_CLASSES = { '小': 'd-img-s', '中': 'd-img-m', '大': 'd-img-l' };
 const BOX_TITLES = { memo: 'メモ', warn: '注意', danger: '警告' };
 const CONTAINER_NAMES = new Set(['memo', 'warn', 'danger', 'steps', 'fold', 'compare', 'row']);
 const LEAF_NAMES = new Set(['download', 'card']);
@@ -21,6 +23,13 @@ function hEl(tagName, properties, children) {
     data: { hName: tagName, hProperties: properties || {} },
     children: children || [],
   };
+}
+
+function splitImageAltSize(alt) {
+  const value = String(alt ?? '');
+  const m = value.match(/^([\s\S]*)\|([小中大])$/);
+  if (!m) return { alt: value, sizeClass: '' };
+  return { alt: m[1], sizeClass: IMAGE_SIZE_CLASSES[m[2]] || '' };
 }
 
 function rawSource(node, source) {
@@ -723,7 +732,8 @@ function transformInlineText(value) {
 
 /**
  * サイトの記事ページ用の remark プラグイン。
- * - remark-directive が作った :pink / :blue / :gray / :small を HTML に変える
+ * - remark-directive が作った :pink / :blue / :gray / :tiny / :small / :big / :bigger / :huge を HTML に変える
+ * - 画像の説明の最後の |小 / |中 / |大 を画像の大きさのクラスに変える
  * - 知らないディレクティブは元の文字のまま残す
  * - == == / {|} / [[ ]] をテキストノードから変換する（コードの中は触らない）
  * - コードブロックの言語・ファイル名を後の Shiki でも扱えるよう印を付ける
@@ -746,6 +756,21 @@ export function remarkDeco() {
           }
           continue;
         }
+        if (child.type === 'image') {
+          const { alt, sizeClass } = splitImageAltSize(child.alt);
+          if (sizeClass) {
+            child.alt = alt;
+            const data = child.data || (child.data = {});
+            const hProperties = data.hProperties || (data.hProperties = {});
+            const rawClass = hProperties.className;
+            const classes = Array.isArray(rawClass)
+              ? rawClass.slice()
+              : (typeof rawClass === 'string' && rawClass ? rawClass.split(/\s+/).filter(Boolean) : []);
+            if (!classes.includes(sizeClass)) classes.push(sizeClass);
+            hProperties.className = classes;
+          }
+          continue;
+        }
         if (child.type === 'textDirective') {
           const name = String(child.name || '').toLowerCase();
           if (COLOR_NAMES.has(name)) {
@@ -757,11 +782,11 @@ export function remarkDeco() {
             walkDirectives(child);
             continue;
           }
-          if (name === 'small') {
+          if (SIZE_NAMES.has(name)) {
             child.data = {
               ...(child.data || {}),
-              hName: 'small',
-              hProperties: { className: ['d-small'] },
+              hName: name === 'small' ? 'small' : 'span',
+              hProperties: { className: [`d-${name}`] },
             };
             walkDirectives(child);
             continue;
