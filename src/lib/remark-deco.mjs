@@ -11,6 +11,9 @@ const BOX_TITLES = { memo: 'メモ', warn: '注意', danger: '警告' };
 const CONTAINER_NAMES = new Set(['memo', 'warn', 'danger', 'steps', 'fold', 'compare', 'row']);
 const LEAF_NAMES = new Set(['download', 'card']);
 const SITE_ORIGIN = 'https://kokenamazu-boop.github.io';
+const EMBED_FETCH_TIMEOUT_MS = 8000;
+// 1 回のビルド中は同じ URL を二度取りに行かない（失敗も含めて使い回す）
+const embedFetchCache = new Map();
 
 function hEl(tagName, properties, children) {
   return {
@@ -208,6 +211,248 @@ function buildVideoNode(src) {
   ]);
 }
 
+function fetchEmbedText(url, headers) {
+  if (embedFetchCache.has(url)) return embedFetchCache.get(url);
+  const promise = (async () => {
+    let timer;
+    let controller = null;
+    try {
+      controller = typeof AbortController === 'function' ? new AbortController() : null;
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          try { if (controller) controller.abort(); } catch {}
+          reject(new Error('embed fetch timeout'));
+        }, EMBED_FETCH_TIMEOUT_MS);
+      });
+      const init = { headers: headers || {} };
+      if (controller) init.signal = controller.signal;
+      const res = await Promise.race([fetch(url, init), timeout]);
+      if (!res || !res.ok) return null;
+      const body = await Promise.race([res.text(), timeout]);
+      return body == null ? '' : String(body);
+    } catch {
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  })();
+  embedFetchCache.set(url, promise);
+  return promise;
+}
+
+function decodeHtmlEntities(value) {
+  return String(value || '')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0*34;/g, '"')
+    .replace(/&#x0*22;/gi, '"')
+    .replace(/&apos;/gi, "'")
+    .replace(/&#0*39;/g, "'")
+    .replace(/&#x0*27;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&amp;/gi, '&');
+}
+
+function parseBandcampProperties(html) {
+  const tags = String(html || '').match(/<meta\b[^>]*>/gi) || [];
+  for (const tag of tags) {
+    if (!/\bname\s*=\s*(?:"bc-page-properties"|'bc-page-properties'|bc-page-properties)(?=[\s>])/i.test(tag)) continue;
+    const m = tag.match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i);
+    if (!m) continue;
+    const raw = decodeHtmlEntities(m[1] ?? m[2] ?? m[3] ?? '');
+    let props;
+    try { props = JSON.parse(raw); } catch { continue; }
+    const itemType = props && props.item_type;
+    const itemId = props && props.item_id;
+    if ((itemType === 'a' || itemType === 't') && /^\d+$/.test(String(itemId ?? ''))) {
+      return { itemType, itemId: String(itemId) };
+    }
+  }
+  return null;
+}
+
+function parseEmbedServiceUrl(raw) {
+  const text = String(raw || '').trim();
+  if (!text || /\s/.test(text)) return null;
+  let u;
+  try { u = new URL(text); } catch { return null; }
+  if (u.protocol !== 'https:') return null;
+  const host = u.hostname.toLowerCase();
+  const p = u.pathname;
+
+  if (host === 'adventar.org') {
+    const m = p.match(/^\/calendars\/(\d+)\/?$/);
+    if (!m) return null;
+    return {
+      service: 'adventar',
+      kind: 'iframe',
+      src: `https://adventar.org/calendars/${m[1]}/embed`,
+      height: 362,
+      title: 'Adventar',
+      url: text,
+    };
+  }
+
+  if (host === 'open.spotify.com') {
+    const m = p.match(/^\/(?:intl-[a-z]{2}\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)\/?$/i);
+    if (!m) return null;
+    const type = m[1].toLowerCase();
+    return {
+      service: 'spotify',
+      kind: 'iframe',
+      src: `https://open.spotify.com/embed/${type}/${m[2]}`,
+      height: type === 'track' || type === 'episode' ? 152 : 352,
+      title: 'Spotify',
+      url: text,
+    };
+  }
+
+  if (host === 'soundcloud.com') {
+    const parts = p.split('/');
+    if (parts[0] !== '') return null;
+    const segs = parts.slice(1);
+    if (segs.length && segs[segs.length - 1] === '') segs.pop();
+    let isSet = false;
+    if (segs.length === 2) {
+      // /{ユーザー}/{曲}
+    } else if (segs.length === 3 && segs[1] === 'sets') {
+      isSet = true;
+    } else {
+      return null;
+    }
+    if (!segs.every((s) => /^[A-Za-z0-9._-]+$/.test(s))) return null;
+    return {
+      service: 'soundcloud',
+      kind: 'iframe',
+      src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(text)}&color=%230d4f8c&show_comments=false`,
+      height: isSet ? 300 : 166,
+      title: 'SoundCloud',
+      url: text,
+    };
+  }
+
+  if (host === 'x.com' || host === 'twitter.com') {
+    const m = p.match(/^\/([A-Za-z0-9_]{1,15})\/status\/(\d+)\/?$/);
+    if (!m) return null;
+    return { service: 'x', kind: 'x', url: text };
+  }
+
+  const bc = host.match(/^([a-z0-9][a-z0-9-]*)\.bandcamp\.com$/i);
+  if (bc && bc[1].toLowerCase() !== 'www') {
+    const m = p.match(/^\/(album|track)\/([^/]+)\/?$/);
+    if (!m) return null;
+    return { service: 'bandcamp', kind: 'bandcamp', url: text, pageType: m[1] };
+  }
+
+  if (host === 'github.com') {
+    const parts = p.split('/');
+    if (parts[0] !== '') return null;
+    const segs = parts.slice(1);
+    if (segs.length && segs[segs.length - 1] === '') segs.pop();
+    if (segs.length !== 2) return null;
+    const [owner, repo] = segs;
+    const ok = (s) => /^[A-Za-z0-9_.-]+$/.test(s) && s !== '.' && s !== '..';
+    if (!ok(owner) || !ok(repo)) return null;
+    return { service: 'github', kind: 'github', url: text, owner, repo };
+  }
+
+  return null;
+}
+
+function buildIframeEmbed(service, src, height, title) {
+  return hEl('div', { className: ['d-embed', `d-embed-${service}`] }, [
+    hEl('iframe', {
+      src,
+      width: '100%',
+      height: String(height),
+      loading: 'lazy',
+      title: title || service,
+      referrerpolicy: 'strict-origin-when-cross-origin',
+    }, []),
+  ]);
+}
+
+function buildXEmbed(url) {
+  return hEl('div', { className: ['d-embed', 'd-embed-x'] }, [
+    hEl('blockquote', { className: ['twitter-tweet'] }, [
+      hEl('a', { href: url }, [{ type: 'text', value: url }]),
+    ]),
+  ]);
+}
+
+function buildGithubEmbed(info, url) {
+  const children = [
+    hEl('span', { className: ['d-gh-name'] }, [{ type: 'text', value: info.fullName }]),
+  ];
+  if (info.description) {
+    children.push(hEl('span', { className: ['d-gh-desc'] }, [{ type: 'text', value: info.description }]));
+  }
+  const meta = [];
+  if (info.language) {
+    meta.push(hEl('span', { className: ['d-gh-lang'] }, [
+      hEl('span', { className: ['d-gh-dot'], 'aria-hidden': 'true' }, []),
+      { type: 'text', value: info.language },
+    ]));
+  }
+  meta.push(hEl('span', { className: ['d-gh-stars'] }, [{ type: 'text', value: `★ ${info.stars}` }]));
+  meta.push(hEl('span', { className: ['d-gh-forks'] }, [{ type: 'text', value: `Fork ${info.forks}` }]));
+  children.push(hEl('span', { className: ['d-gh-meta'] }, meta));
+  return hEl('a', {
+    className: ['d-embed', 'd-embed-github'],
+    href: url,
+    target: '_blank',
+    rel: 'noopener',
+  }, children);
+}
+
+async function resolveEmbedNode(desc, url) {
+  if (desc.kind === 'iframe') {
+    return buildIframeEmbed(desc.service, desc.src, desc.height, desc.title);
+  }
+  if (desc.kind === 'x') return buildXEmbed(url);
+  if (desc.kind === 'bandcamp') {
+    const fallback = buildCard([{ type: 'text', value: url }], url);
+    const html = await fetchEmbedText(url, {
+      Accept: 'text/html',
+      'User-Agent': 'kokenamazu-boop.github.io',
+    });
+    if (!html) return fallback;
+    const props = parseBandcampProperties(html);
+    if (!props) return fallback;
+    const type = props.itemType === 'a' ? 'album' : 'track';
+    const src = `https://bandcamp.com/EmbeddedPlayer/${type}=${props.itemId}/size=large/bgcol=ffffff/linkcol=0d4f8c/tracklist=false/artwork=small/transparent=true/`;
+    const height = type === 'album' ? 470 : 120;
+    return buildIframeEmbed('bandcamp', src, height, 'Bandcamp');
+  }
+  if (desc.kind === 'github') {
+    const fallback = buildCard([{ type: 'text', value: url }], url);
+    const apiUrl = `https://api.github.com/repos/${desc.owner}/${desc.repo}`;
+    const body = await fetchEmbedText(apiUrl, {
+      Accept: 'application/vnd.github+json',
+      'User-Agent': 'kokenamazu-boop.github.io',
+    });
+    if (!body) return fallback;
+    let data;
+    try { data = JSON.parse(body); } catch { return fallback; }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return fallback;
+    const count = (v) => {
+      const n = Number(v);
+      return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+    };
+    const info = {
+      fullName: typeof data.full_name === 'string' && data.full_name.trim()
+        ? data.full_name.trim()
+        : `${desc.owner}/${desc.repo}`,
+      description: typeof data.description === 'string' ? data.description.trim() : '',
+      language: typeof data.language === 'string' ? data.language.trim() : '',
+      stars: count(data.stargazers_count),
+      forks: count(data.forks_count),
+    };
+    return buildGithubEmbed(info, url);
+  }
+  return null;
+}
+
 function transformContainer(node, name, source) {
   const { labelNodes, labelText, rest } = splitLabel(node);
   if (name === 'memo' || name === 'warn' || name === 'danger') {
@@ -324,25 +569,60 @@ function tryLeafParagraph(node, source) {
   return kind === 'download' ? buildDownload(labelNodes, url) : buildCard(labelNodes, url);
 }
 
-function tryVideoParagraph(node) {
+function standaloneUrlFromParagraph(node) {
   const ch = node.children || [];
   if (ch.length !== 1) return null;
   const only = ch[0];
-  if (only._decoRaw) return null;
-  let raw = '';
+  if (!only || only._decoRaw) return null;
   if (only.type === 'link') {
     const text = toText(only).trim();
     if (!text || text !== String(only.url || '').trim()) return null;
-    raw = text;
-  } else if (only.type === 'text') {
-    raw = String(only.value || '').trim();
-    if (!raw || /\s/.test(raw)) return null;
-  } else {
-    return null;
+    return text;
   }
-  const video = parseVideoUrl(raw);
-  if (!video) return null;
-  return buildVideoNode(video.src);
+  if (only.type === 'text') {
+    const raw = String(only.value || '').trim();
+    if (!raw || /\s/.test(raw)) return null;
+    return raw;
+  }
+  return null;
+}
+
+async function walkBlocks(node, source, state) {
+  if (!node || !Array.isArray(node.children)) return;
+  for (let i = 0; i < node.children.length; i++) {
+    const child = node.children[i];
+    if (!child) continue;
+    if (child.type === 'paragraph') {
+      if (child.children && child.children.length === 1 && child.children[0]._decoRaw) continue;
+      const leaf = tryLeafParagraph(child, source);
+      if (leaf) {
+        node.children.splice(i, 1, leaf);
+        i--;
+        continue;
+      }
+      const rawUrl = standaloneUrlFromParagraph(child);
+      if (rawUrl) {
+        const video = parseVideoUrl(rawUrl);
+        if (video) {
+          node.children.splice(i, 1, buildVideoNode(video.src));
+          i--;
+          continue;
+        }
+        const embed = parseEmbedServiceUrl(rawUrl);
+        if (embed) {
+          const embedNode = await resolveEmbedNode(embed, rawUrl);
+          if (embedNode) {
+            if (embed.service === 'x') state.hasX = true;
+            node.children.splice(i, 1, embedNode);
+            i--;
+            continue;
+          }
+        }
+      }
+    }
+    if (child.type === 'blockquote') applyBlockquoteCite(child);
+    await walkBlocks(child, source, state);
+  }
 }
 
 function applyBlockquoteCite(node) {
@@ -449,7 +729,7 @@ function transformInlineText(value) {
  * - コードブロックの言語・ファイル名を後の Shiki でも扱えるよう印を付ける
  */
 export function remarkDeco() {
-  return (tree, file) => {
+  return async (tree, file) => {
     const source = file && typeof file.value === 'string' ? file.value : null;
 
     // 1) ディレクティブとコードブロックの下ごしらえ
@@ -521,31 +801,17 @@ export function remarkDeco() {
       }
     })(tree);
 
-    // 1.5) 段落になるブロック（::download / ::card の記法、動画の URL、引用の出典）
-    (function walkBlocks(node) {
-      if (!node || !Array.isArray(node.children)) return;
-      for (let i = 0; i < node.children.length; i++) {
-        const child = node.children[i];
-        if (!child) continue;
-        if (child.type === 'paragraph') {
-          if (child.children && child.children.length === 1 && child.children[0]._decoRaw) continue;
-          const leaf = tryLeafParagraph(child, source);
-          if (leaf) {
-            node.children.splice(i, 1, leaf);
-            i--;
-            continue;
-          }
-          const video = tryVideoParagraph(child);
-          if (video) {
-            node.children.splice(i, 1, video);
-            i--;
-            continue;
-          }
-        }
-        if (child.type === 'blockquote') applyBlockquoteCite(child);
-        walkBlocks(child);
-      }
-    })(tree);
+    // 1.5) 段落になるブロック（::download / ::card の記法、動画・埋め込みの URL、引用の出典）
+    const blockState = { hasX: false };
+    await walkBlocks(tree, source, blockState);
+    if (blockState.hasX) {
+      // X の埋め込みがある記事だけ、公式ウィジェットを 1 回だけ読む
+      tree.children.push(hEl('script', {
+        src: 'https://platform.twitter.com/widgets.js',
+        async: true,
+        charset: 'utf-8',
+      }, []));
+    }
 
     // 2) テキストノードの独自記法（code / inlineCode には children がないので触らない）
     (function walkText(node) {
