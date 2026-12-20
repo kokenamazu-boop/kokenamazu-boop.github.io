@@ -1260,6 +1260,9 @@
         border-radius: 6px;
         background: #fff;
       }
+      #preview .preview-body .d-embed-note iframe {
+        height: 224px;
+      }
       #preview .preview-body .d-embed-x blockquote {
         margin: 0;
         max-width: 100%;
@@ -1373,6 +1376,10 @@
       @media (max-width: 640px) {
         #preview .preview-body .d-compare { grid-template-columns: 1fr; }
         #preview .preview-body .d-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      /* プレビュー本文の幅が 490px 未満になる画面幅（577px 以下）で 200px にする */
+      @media (max-width: 577px) {
+        #preview .preview-body .d-embed-note iframe { height: 200px; }
       }
       #preview .preview-pending {
         display: inline-flex;
@@ -1797,6 +1804,7 @@
                   <li><span class="svc-name">SoundCloud</span><span class="svc-desc">曲・セットを再生</span></li>
                   <li><span class="svc-name">X</span><span class="svc-desc">ポストを表示</span></li>
                   <li><span class="svc-name">Bandcamp</span><span class="svc-desc">アルバム・曲を再生</span></li>
+                  <li><span class="svc-name">note</span><span class="svc-desc">記事のカード</span></li>
                   <li><span class="svc-name">GitHub</span><span class="svc-desc">リポジトリのカード</span></li>
                 </ul>
                 <p id="insert-video-msg" class="insert-msg" role="status"></p>
@@ -3664,6 +3672,11 @@
           if (!segs.every((s) => /^[A-Za-z0-9._-]+$/.test(s))) return null;
           return { service: "soundcloud", kind: "iframe", src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(text)}&color=%230d4f8c&show_comments=false`, height: isSet ? 300 : 166, title: "SoundCloud", url: text };
         }
+        if (host === "note.com") {
+          const m = p.match(/^\/([A-Za-z0-9_]+)\/n\/(n[A-Za-z0-9]+)\/?$/);
+          if (!m) return null;
+          return { service: "note", kind: "iframe", src: `https://note.com/embed/notes/${m[2]}`, height: 224, title: "note", url: text };
+        }
         if (host === "x.com" || host === "twitter.com") {
           const m = p.match(/^\/([A-Za-z0-9_]{1,15})\/status\/(\d+)\/?$/);
           if (!m) return null;
@@ -3978,7 +3991,7 @@
           const height = box.getAttribute("data-deco-embed-height") || "";
           ["data-deco-embed-service", "data-deco-embed-url", "data-deco-embed-src", "data-deco-embed-height", "data-deco-embed-title"].forEach((name) => box.removeAttribute(name));
           const desc = parseEmbedServiceUrl(url);
-          const allowed = service === "adventar" || service === "spotify" || service === "soundcloud";
+          const allowed = service === "adventar" || service === "spotify" || service === "soundcloud" || service === "note";
           if (!allowed || !desc || desc.kind !== "iframe" || desc.service !== service || desc.src !== src || String(desc.height) !== height) {
             box.remove();
             continue;
