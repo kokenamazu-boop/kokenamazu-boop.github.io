@@ -70,19 +70,19 @@ const plugThumbs = plugPosts.map((post) => postThumb(post));
 const floatsPostsPc = [
   { file: '41.webp', x: 1205, y: -70, size: 210, rot: 10 },
   { file: '28_2.webp', x: 985, y: -55, size: 130, rot: -14 },
-  { file: '5.webp', x: 868, y: -70, size: 128, rot: -9 },
-  { file: '35.webp', x: 1335, y: 900, size: 140, rot: -16 },
+  { file: '35.webp', cx: 15, cy: 84.5, size: 240, rot: -16 },
+  { file: '44.webp', cx: 50, cy: 84.5, size: 280, rot: 12 },
+  { file: '46.webp', cx: 85, cy: 84.5, size: 220, rot: -8 },
 ];
 const floatsModelPc = [
-  { file: '44.webp', x: 1255, y: 141, size: 200, rot: 12 },
-  { file: '46.webp', x: 1345, y: 531, size: 110, rot: -8 },
-  { file: '36.webp', x: 1185, y: 706, size: 170, rot: -12 },
-  { file: '6.webp', x: 150, y: 821, size: 230, rot: 8 },
-  { file: '7.webp', x: 28, y: 1031, size: 150, rot: 12 },
+  { file: '6.webp', cx: 30, cy: 80, size: 320, rot: 8 },
+  { file: '36.webp', cx: 72, cy: 78.2, size: 290, rot: -12 },
 ];
 const floatsPillarsPc = [
-  { file: '29.webp', x: 1190, y: -51, size: 220, rot: 12 },
-  { file: '14.webp', x: 940, y: 16, size: 140, rot: -10 },
+  { file: '7.webp', cx: 17, cy: 17, size: 270, rot: 12 },
+  { file: '29.webp', cx: 13, cy: 84.5, size: 230, rot: 12 },
+  { file: '14.webp', cx: 45, cy: 84.5, size: 195, rot: -10 },
+  { file: '5.webp', cx: 77, cy: 84.5, size: 220, rot: -9 },
 ];
 const floatsSp = (right: string, left: string) => [
   { file: right, x: 298, y: 4, size: 84, rot: 10 },
@@ -90,7 +90,7 @@ const floatsSp = (right: string, left: string) => [
 ];
 ---
 
-<BaseLayout title="トップ" footer="plain">
+<BaseLayout title="トップ" footer="plain" zoom>
   {
     heroItems.length > 0 && (
       <section class="hero">
@@ -968,6 +968,25 @@ const floatsSp = (right: string, left: string) => [
       padding-top: 50px;
       padding-bottom: 90px;
     }
+    @media (min-width: 761px) {
+      /* 広い画面では左右の子も大きくなりすぎる空きを埋める。1600px 以下は今までどおり。 */
+      .hero-in {
+        --zhero-extra: max(0px, calc((var(--zw, 2000px) - 2000px) * 0.14375));
+        padding-top: calc(50px + var(--zhero-extra) * 0.5);
+        padding-bottom: calc(90px + var(--zhero-extra) * 0.5);
+      }
+    }
+    @media (min-width: 1800px) {
+      .hero-bg img.char.left {
+        left: 5%;
+      }
+      .hero-bg img.char.right {
+        right: 5%;
+        bottom: -14px;
+        --bt: rotate(-4deg);
+        transform: var(--bt);
+      }
+    }
     .carousel {
       display: flex;
       align-items: center;
@@ -1743,6 +1762,10 @@ const floatsSp = (right: string, left: string) => [
       'なまずに あえたら ラッキー',
     ];
     const heroBg = document.querySelector('.hero-bg');
+    const zoomOf = () => {
+      const z = parseFloat(getComputedStyle(document.documentElement).zoom);
+      return Number.isFinite(z) && z > 0 ? z : 1;
+    };
     const reduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches;
@@ -1753,11 +1776,12 @@ const floatsSp = (right: string, left: string) => [
         const quip = document.getElementById(`quip-${side}`);
         const bg = heroBg.getBoundingClientRect();
         const r = img.getBoundingClientRect();
+        const z = zoomOf();
         if (quip) {
           quip.textContent =
             quips[Math.floor(Math.random() * quips.length)];
-          quip.style.left = `${r.left - bg.left + r.width / 2}px`;
-          quip.style.top = `${r.top - bg.top - 8}px`;
+          quip.style.left = `${(r.left - bg.left) / z + r.width / z / 2}px`;
+          quip.style.top = `${(r.top - bg.top) / z - 8}px`;
           quip.classList.add('show');
           window.setTimeout(() => quip.classList.remove('show'), 2200);
         }
@@ -1771,8 +1795,8 @@ const floatsSp = (right: string, left: string) => [
           const size = 10 + Math.random() * 14;
           b.style.width = `${size}px`;
           b.style.height = `${size}px`;
-          b.style.left = `${r.left - bg.left + r.width * (0.25 + Math.random() * 0.5)}px`;
-          b.style.top = `${r.top - bg.top + r.height * 0.12}px`;
+          b.style.left = `${(r.left - bg.left) / z + (r.width / z) * (0.25 + Math.random() * 0.5)}px`;
+          b.style.top = `${(r.top - bg.top) / z + (r.height / z) * 0.12}px`;
           b.style.animationDelay = `${Math.random() * 0.25}s`;
           heroBg.appendChild(b);
           window.setTimeout(() => b.remove(), 1900);
@@ -2306,15 +2330,16 @@ const floatsSp = (right: string, left: string) => [
       }
       if (reducedM) return;
       hopStart = performance.now();
-      const sr = stage.getBoundingClientRect();
+      const sw = stage.clientWidth;
+      const sh = stage.clientHeight;
       for (let i = 0; i < 5; i++) {
         const b = document.createElement('span');
         b.className = 'bub';
         const size = 10 + Math.random() * 14;
         b.style.width = `${size}px`;
         b.style.height = `${size}px`;
-        b.style.left = `${sr.width * (0.38 + Math.random() * 0.24)}px`;
-        b.style.top = `${sr.height * 0.3}px`;
+        b.style.left = `${sw * (0.38 + Math.random() * 0.24)}px`;
+        b.style.top = `${sh * 0.3}px`;
         b.style.animationDelay = `${Math.random() * 0.25}s`;
         stage.appendChild(b);
         window.setTimeout(() => b.remove(), 1900);
@@ -2637,7 +2662,13 @@ const floatsSp = (right: string, left: string) => [
         const reduced = motionQuery.matches;
         const t = now / 1000;
         const mobile = isMobile();
-        const wideKp = Math.min(window.innerWidth, 2560) / 1440;
+        const wideKp = Math.min(
+          mobile
+            ? window.innerWidth
+            : window.innerWidth /
+                (parseFloat(getComputedStyle(document.documentElement).zoom) || 1),
+          2560,
+        ) / 1440;
         const scaleFactor = mobile
           ? window.innerWidth / 390
           : wideKp > 1
@@ -2711,6 +2742,7 @@ const floatsSp = (right: string, left: string) => [
       const oy = origin[1] || img.offsetHeight / 2;
       const w = img.offsetWidth;
       const h = img.offsetHeight;
+      const z = zoomOf();
       // 変形前の下端の2点を、transform-origin を中心に変形する。
       return Math.min(
         ...[
@@ -2720,21 +2752,28 @@ const floatsSp = (right: string, left: string) => [
           const vx = x - ox;
           const vy = y - oy;
           return (
-            (img.offsetParent as HTMLElement | null)?.getBoundingClientRect()
-              .top ?? 0
-          ) +
+            ((img.offsetParent as HTMLElement | null)?.getBoundingClientRect()
+              .top ?? 0) /
+              z +
             img.offsetTop +
             oy +
-            (m.b * vx + m.d * vy + m.f);
+            (m.b * vx + m.d * vy + m.f)
+          );
         }),
       );
     }
 
     const isMobile = () => !window.matchMedia('(min-width: 761px)').matches;
+    const zoomOf = () => {
+      const z = parseFloat(getComputedStyle(root).zoom);
+      return Number.isFinite(z) && z > 0 ? z : 1;
+    };
+    const viewWidth = () => root.clientWidth / zoomOf();
 
     function fitBoundary(mobile: boolean) {
       if (!hero || !zmain) return;
-      const hb = hero.getBoundingClientRect().bottom;
+      const z = zoomOf();
+      const hb = hero.getBoundingClientRect().bottom / z;
       const right = hero.querySelector<HTMLImageElement>('img.char.right');
       let overlap = 2;
       if (mobile) {
@@ -2754,13 +2793,13 @@ const floatsSp = (right: string, left: string) => [
       zmain.style.marginTop = `${-overlap}px`;
 
       // 帯の上の耳がカルーセルに重ならない位置まで、最初の帯を下げる。
-      const W = root.clientWidth;
+      const W = viewWidth();
       const scale = Math.min(W, 2560) / 1000;
       const first = secs[0];
       if (!first) return;
       const baseGap = mobile ? (W * 12) / 390 : 36 * scale;
       const car = hero.querySelector('#hero-cards');
-      const cb = car ? car.getBoundingClientRect().bottom : 0;
+      const cb = car ? car.getBoundingClientRect().bottom / z : 0;
       const earH = mobile ? (W * 38) / 390 : 101 * scale;
       const boundary = hb - overlap;
       let gap = baseGap;
@@ -2771,7 +2810,8 @@ const floatsSp = (right: string, left: string) => [
     }
 
     function layout() {
-      const W = root.clientWidth;
+      const z = zoomOf();
+      const W = root.clientWidth / z;
       const mobile = isMobile();
       const scale = Math.min(W, 2560) / 1000;
       const kp = Math.min(W, 2560) / 1440;
@@ -2783,6 +2823,7 @@ const floatsSp = (right: string, left: string) => [
       root.style.setProperty('--zk', String(kp));
       root.style.setProperty('--zks', String(sizeK));
       root.style.setProperty('--zx', `${Math.max(0, (W - 2560) / 2)}px`);
+      root.style.setProperty('--zw', `${W}px`);
 
       secs.forEach((sec) => {
         const side = (sec.dataset.side === 'R' ? 'R' : 'L') as 'L' | 'R';
@@ -2816,7 +2857,7 @@ const floatsSp = (right: string, left: string) => [
           const padT = parseFloat(bcs.paddingTop);
           const padB = parseFloat(bcs.paddingBottom);
           const avail = body.clientHeight - padT - padB;
-          let newH = winIn.getBoundingClientRect().height;
+          let newH = winIn.getBoundingClientRect().height / z;
           // 区切りの高さは、公開版と同じく旧中身の高さから求める。
           // 1440px より広い画面では旧中身の高さも位置の倍率（kp）に合わせる（区切りの高さは変えない）。
           oldH = (newH / desiredBase) * (wideK / wideKs);
@@ -2824,7 +2865,7 @@ const floatsSp = (right: string, left: string) => [
           for (let k = 0; k < 8 && avail > 0 && newH > avail + 0.5 && f > 1.0001; k++) {
             f = Math.max(1, f * (avail / newH) * 0.998);
             content.style.setProperty('--zwf', String(f));
-            newH = winIn.getBoundingClientRect().height;
+            newH = winIn.getBoundingClientRect().height / z;
           }
           // 狭い PC 幅で、公開版と同じ文字サイズのまま枠に収まらない場合は縦に伸ばす。
           // 1440px より広い画面では枠の高さを伸ばさず、文字側の倍率（--zwf）で調整する。
