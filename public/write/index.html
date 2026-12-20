@@ -3764,8 +3764,9 @@
             }
             if (bad || !images.length) return null;
             const figures = images.map(({ alt, src }) => {
-              const caption = alt.trim();
-              const img = '<img src="' + escapePreviewHtml(src) + '" alt="' + escapePreviewHtml(alt) + '">';
+              const cleanAlt = splitImageSizeAlt(alt).alt;
+              const caption = cleanAlt.trim();
+              const img = '<img src="' + escapePreviewHtml(src) + '" alt="' + escapePreviewHtml(cleanAlt) + '">';
               const fc = caption && caption !== "画像"
                 ? '<figcaption>' + escapePreviewHtml(caption) + '</figcaption>'
                 : '';

@@ -543,7 +543,8 @@ function transformContainer(node, name, source) {
     }
     if (!valid || !images.length) return null;
     const figures = images.map((img) => {
-      const alt = String(img.alt || '');
+      // 横並びの画像では大きさ指定を幅に反映しないが、説明の最後の印は alt から外す
+      const alt = splitImageAltSize(img.alt).alt;
       const caption = alt.trim();
       const children = [
         hEl('img', { src: img.url, alt }, []),
