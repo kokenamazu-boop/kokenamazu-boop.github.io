@@ -976,6 +976,7 @@ const floatsSp = (right: string, left: string) => [
         --zhero-extra: max(0px, calc((var(--zw, 2000px) - 2000px) * 0.14375));
         padding-top: calc(50px + var(--zhero-extra) * 0.5);
         padding-bottom: calc(90px + var(--zhero-extra) * 0.5);
+        max-width: 1600px;
       }
     }
     @media (min-width: 1800px) {
@@ -1118,6 +1119,15 @@ const floatsSp = (right: string, left: string) => [
       padding: 10px 14px;
       min-height: 66px;
       text-decoration: none;
+    }
+    @media (min-width: 761px) {
+      /* PC では最初の画面のカードを約1.5倍に広げる（0.8 倍表示の前の値）。 */
+      .carousel {
+        max-width: 1300px;
+      }
+      .fcard {
+        max-width: none;
+      }
     }
 
     /* 現在地（区切りの目印） */
