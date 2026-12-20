@@ -786,6 +786,16 @@
         border-radius: 5px;
         margin: 1em 0;
       }
+      #preview .preview-body img.d-img-s,
+      #preview .preview-body img.d-img-m,
+      #preview .preview-body img.d-img-l {
+        display: block;
+        height: auto;
+        margin: 1em auto;
+      }
+      #preview .preview-body img.d-img-s { width: 33.3333%; }
+      #preview .preview-body img.d-img-m { width: 50%; }
+      #preview .preview-body img.d-img-l { width: 75%; }
       #preview .preview-body h2 {
         font-size: 24px;
         font-weight: 900;
@@ -1541,7 +1551,8 @@
       #fmtbar button:hover { background: rgba(255, 255, 255, 0.18); }
       #fmtbar .sep { width: 1px; align-self: stretch; background: rgba(255, 255, 255, 0.3); margin: 4px 2px; }
       #fmtbar .fmt-color,
-      #fmtbar .fmt-box { position: relative; display: inline-flex; }
+      #fmtbar .fmt-box,
+      #fmtbar .fmt-imgsize { position: relative; display: inline-flex; }
       #fmtbar .size-pop { flex-wrap: wrap; max-width: calc(100vw - 24px); }
       #fmtbar .fmt-msg-row {
         padding: 4px 9px 5px;
@@ -1688,6 +1699,17 @@
             </span>
             <button type="button" data-act="ruby">ふりがな</button>
             <button type="button" data-act="keys">キー</button>
+          </div>
+          <div class="fmt-row" id="fmt-image-row" hidden>
+            <span class="fmt-imgsize">
+              <button type="button" data-act="imgsize" aria-haspopup="true" aria-expanded="false">画像の大きさ</button>
+              <span id="imgsize-pop" class="color-pop" hidden>
+                <button type="button" data-imgsize="小">小</button>
+                <button type="button" data-imgsize="中">中</button>
+                <button type="button" data-imgsize="大">大</button>
+                <button type="button" data-imgsize="none">元に戻す</button>
+              </span>
+            </span>
           </div>
           <div class="fmt-row" data-row="block">
             <button type="button" data-act="h2">大見出し</button>
@@ -4081,6 +4103,16 @@
           .replace(/"/g, "&quot;");
       }
 
+      function splitImageSizeAlt(alt) {
+        const value = String(alt == null ? "" : alt);
+        const m = value.match(/^([\s\S]*)\|([小中大])$/);
+        if (!m) return { alt: value, size: "" };
+        return { alt: m[1], size: m[2] };
+      }
+      function imageSizeClassFor(size) {
+        return size === "小" ? "d-img-s" : size === "中" ? "d-img-m" : size === "大" ? "d-img-l" : "";
+      }
+
       function setupPreviewDeco(lib) {
         if (!lib || typeof lib.use !== "function" || lib.__decoSetup) return;
         lib.__decoSetup = true;
@@ -4169,6 +4201,15 @@
         lib.use({
           extensions,
           renderer: {
+            image(token) {
+              const rawAlt = token && token.text !== undefined ? token.text : (token && token.alt);
+              const parsed = splitImageSizeAlt(rawAlt == null ? "" : rawAlt);
+              const src = token && token.href !== undefined ? token.href : (token && token.src);
+              const title = token && token.title ? ' title="' + escapePreviewHtml(token.title) + '"' : "";
+              const cls = imageSizeClassFor(parsed.size);
+              return '<img src="' + escapePreviewHtml(src == null ? "" : src) + '" alt="' +
+                escapePreviewHtml(parsed.alt) + '"' + title + (cls ? ' class="' + cls + '"' : "") + '>';
+            },
             code(token) {
               const info = String(token.lang || "").trim();
               const parts = info ? info.split(/\s+/) : [];
@@ -4264,6 +4305,8 @@
       const colorPop = $("color-pop");
       const boxPop = $("box-pop");
       const sizePop = $("size-pop");
+      const imgSizePop = $("imgsize-pop");
+      const imgSizeRow = $("fmt-image-row");
       const fmtMsgRow = fmtbar.querySelector("[data-msg]");
       const fmtMsg = $("fmt-msg");
       let fmtInputMode = null; // "link" | "ruby" | "fence" | "fold" | null
@@ -4330,7 +4373,7 @@
       }
       function toggleColorPop() {
         const open = colorPop.hidden;
-        if (open) { hideBoxPop(); hideSizePop(); }
+        if (open) { hideBoxPop(); hideSizePop(); hideImgSizePop(); }
         colorPop.hidden = !open;
         const b = fmtbar.querySelector("[data-act='color']");
         if (b) b.setAttribute("aria-expanded", open ? "true" : "false");
@@ -4342,7 +4385,7 @@
       }
       function toggleBoxPop() {
         const open = boxPop.hidden;
-        if (open) { hideColorPop(); hideSizePop(); }
+        if (open) { hideColorPop(); hideSizePop(); hideImgSizePop(); }
         boxPop.hidden = !open;
         const b = fmtbar.querySelector("[data-act='box']");
         if (b) b.setAttribute("aria-expanded", open ? "true" : "false");
@@ -4354,9 +4397,21 @@
       }
       function toggleSizePop() {
         const open = sizePop.hidden;
-        if (open) { hideColorPop(); hideBoxPop(); }
+        if (open) { hideColorPop(); hideBoxPop(); hideImgSizePop(); }
         sizePop.hidden = !open;
         const b = fmtbar.querySelector("[data-act='size']");
+        if (b) b.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      function hideImgSizePop() {
+        imgSizePop.hidden = true;
+        const b = fmtbar.querySelector("[data-act='imgsize']");
+        if (b) b.setAttribute("aria-expanded", "false");
+      }
+      function toggleImgSizePop() {
+        const open = imgSizePop.hidden;
+        if (open) { hideColorPop(); hideBoxPop(); hideSizePop(); }
+        imgSizePop.hidden = !open;
+        const b = fmtbar.querySelector("[data-act='imgsize']");
         if (b) b.setAttribute("aria-expanded", open ? "true" : "false");
       }
       function startInputMode(mode) {
@@ -4364,6 +4419,8 @@
         hideColorPop();
         hideBoxPop();
         hideSizePop();
+        hideImgSizePop();
+        imgSizeRow.hidden = true;
         clearFmtMsg();
         showFmtInputRow(mode);
         const input = mode === "link" ? linkInput : mode === "ruby" ? rubyInput : mode === "fold" ? foldTitleInput : fenceInput;
@@ -4378,6 +4435,7 @@
         hideColorPop();
         hideBoxPop();
         hideSizePop();
+        hideImgSizePop();
         showFmtRows();
       }
       function endLink() { endFmtInput(); }
@@ -4566,6 +4624,52 @@
         saveDraft();
         updateFmtbar();
       }
+      const IMAGE_LINE_RE = /^(\s*!\[)([^\]]*)(\]\([^)\s]+\)\s*)$/;
+      function imageSizeLines(state) {
+        const main = state.selection.main;
+        const a = Math.min(main.from, main.to);
+        const b = Math.max(main.from, main.to);
+        const doc = state.doc;
+        const first = doc.lineAt(a).number;
+        let last = doc.lineAt(b).number;
+        if (b > a && b === doc.lineAt(b).from) last--;
+        if (last < first) last = first;
+        const out = [];
+        for (let n = first; n <= last; n++) {
+          const line = doc.line(n);
+          const m = line.text.match(IMAGE_LINE_RE);
+          if (m) out.push({ line, match: m });
+        }
+        return out;
+      }
+      function applyImageSize(sizeLabel) {
+        if (!cmView) return;
+        const state = cmView.state;
+        const targets = imageSizeLines(state);
+        if (!targets.length) return;
+        const changes = [];
+        for (const { line, match } of targets) {
+          const parsed = splitImageSizeAlt(match[2]);
+          const nextAlt = sizeLabel === "none" ? parsed.alt : parsed.alt + "|" + sizeLabel;
+          if (nextAlt === match[2]) continue;
+          const from = line.from + match[1].length;
+          changes.push({ from, to: from + match[2].length, insert: nextAlt });
+        }
+        if (!changes.length) return;
+        changes.sort((x, y) => x.from - y.from || x.to - y.to);
+        const cs = cm.state.ChangeSet.of(changes, state.doc.length);
+        const main = state.selection.main;
+        const anchor = cs.mapPos(main.from, 1);
+        const head = cs.mapPos(main.to, -1);
+        cmView.dispatch({
+          changes,
+          selection: anchor === head ? { anchor } : { anchor, head },
+          annotations: cm.cmd.isolateHistory.of("full"),
+        });
+        saveDraft();
+        updateFmtbar();
+      }
+
       function startRuby() {
         const s = selOffsets();
         if (!s || s.collapsed || !cmView) return;
@@ -4968,19 +5072,41 @@
         fmtbar.style.left = left + "px";
         fmtbar.style.top = top + "px";
       }
-      function hideFmtbar() { fmtbar.classList.remove("show"); clearFmtMsg(); }
+      function hideFmtbar() {
+        fmtbar.classList.remove("show");
+        hideImgSizePop();
+        if (imgSizeRow) imgSizeRow.hidden = true;
+        clearFmtMsg();
+      }
       function updateFmtbar() {
         if (fmtInputMode) return;
         if (previewActive || !cmView) { hideFmtbar(); return; }
         const s = selOffsets();
-        if (s && !s.collapsed && (cmView.hasFocus || fmtbar.contains(document.activeElement))) showFmtbar();
-        else hideFmtbar();
+        const hasSelection = !!(s && !s.collapsed);
+        const showImageRow = imageSizeLines(cmView.state).length > 0;
+        const focused = cmView.hasFocus || fmtbar.contains(document.activeElement);
+        if ((hasSelection || showImageRow) && focused) {
+          if (!hasSelection && showImageRow) {
+            fmtbar.querySelectorAll(".fmt-row[data-row]").forEach((r) => { r.hidden = true; });
+            fmtbar.querySelectorAll(".fmt-input-row").forEach((r) => { r.hidden = true; });
+          } else {
+            showFmtRows();
+          }
+          imgSizeRow.hidden = !showImageRow;
+          if (!showImageRow) hideImgSizePop();
+          showFmtbar();
+        } else {
+          imgSizeRow.hidden = true;
+          hideImgSizePop();
+          hideFmtbar();
+        }
       }
       document.addEventListener("selectionchange", () => { if (!previewActive && !fmtInputMode) updateFmtbar(); });
       document.addEventListener("click", (e) => {
         if (!colorPop.hidden && !fmtbar.contains(e.target)) hideColorPop();
         if (!boxPop.hidden && !fmtbar.contains(e.target)) hideBoxPop();
         if (!sizePop.hidden && !fmtbar.contains(e.target)) hideSizePop();
+        if (!imgSizePop.hidden && !fmtbar.contains(e.target)) hideImgSizePop();
       });
       fmtbar.addEventListener("mousedown", (e) => { e.preventDefault(); e.stopPropagation(); });
       fmtbar.querySelectorAll("button[data-act]").forEach((b) => {
@@ -4994,6 +5120,7 @@
           else if (act === "mark") applyDeco("mark");
           else if (act === "color") toggleColorPop();
           else if (act === "size") toggleSizePop();
+          else if (act === "imgsize") toggleImgSizePop();
           else if (act === "small") applyDeco("small");
           else if (act === "ruby") startRuby();
           else if (act === "ruby-ok") applyRuby();
@@ -5012,6 +5139,7 @@
           if (act !== "color") hideColorPop();
           if (act !== "box") hideBoxPop();
           if (act !== "size") hideSizePop();
+          if (act !== "imgsize") hideImgSizePop();
         });
       });
       fmtbar.querySelectorAll("[data-color]").forEach((b) => {
@@ -5026,6 +5154,13 @@
           const size = b.dataset.size;
           hideSizePop();
           applyDeco("size", size);
+        });
+      });
+      fmtbar.querySelectorAll("[data-imgsize]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const size = b.dataset.imgsize;
+          hideImgSizePop();
+          applyImageSize(size);
         });
       });
       fmtbar.querySelectorAll("[data-box]").forEach((b) => {
