@@ -68,21 +68,23 @@ const plugThumbs = plugPosts.map((post) => postThumb(post));
 
 // 浮かぶみみっち（絵）: PC は 1440px 座標、スマホは 390px 座標
 const floatsPostsPc = [
-  { file: '41.webp', x: 1205, y: -70, size: 210, rot: 10 },
-  { file: '28_2.webp', x: 985, y: -55, size: 130, rot: -14 },
-  { file: '35.webp', cx: 15, cy: 84.5, size: 240, rot: -16 },
-  { file: '44.webp', cx: 50, cy: 84.5, size: 280, rot: 12 },
-  { file: '46.webp', cx: 85, cy: 84.5, size: 220, rot: -8 },
+  { file: '25.webp', x: 1190.6, y: -50.4, size: 183.8, rot: 8 },
+  { file: '28_1.webp', x: 984.4, y: -18.6, size: 110.3, rot: -12 },
+  { file: '9.webp', x: 853.7, y: -41.3, size: 65.6, rot: 16 },
 ];
 const floatsModelPc = [
-  { file: '6.webp', cx: 30, cy: 80, size: 320, rot: 8 },
-  { file: '36.webp', cx: 72, cy: 78.2, size: 290, rot: -12 },
+  { file: '41.webp', x: 1256.0, y: -39.1, size: 125.0, rot: 11 },
+  { file: '28_3.webp', x: 1180.8, y: 668.6, size: 176.5, rot: 10 },
+  { file: '41.webp', x: 154.0, y: 775.8, size: 169.1, rot: -10 },
+  { file: '9.webp', x: 1014.2, y: 794.5, size: 77.6, rot: -18 },
+  { file: '28_1.webp', x: 396.9, y: 901.7, size: 88.2, rot: 20 },
 ];
 const floatsPillarsPc = [
-  { file: '7.webp', cx: 17, cy: 17, size: 270, rot: 12 },
-  { file: '29.webp', cx: 13, cy: 84.5, size: 230, rot: 12 },
-  { file: '14.webp', cx: 45, cy: 84.5, size: 195, rot: -10 },
-  { file: '5.webp', cx: 77, cy: 84.5, size: 220, rot: -9 },
+  { file: '9.webp', x: 1045.9, y: -12.6, size: 149.2, rot: -8 },
+  { file: '41.webp', x: 1308.4, y: 33.8, size: 110.3, rot: 13 },
+  { file: '28_1.webp', x: 225.9, y: 308.6, size: 88.2, rot: -15 },
+  { file: '41.webp', x: 306.5, y: 994.0, size: 84.5, rot: -9 },
+  { file: '28_3.webp', x: 846.9, y: 985.4, size: 88.2, rot: 7 },
 ];
 const floatsSp = (right: string, left: string) => [
   { file: right, x: 298, y: 4, size: 84, rot: 10 },
@@ -163,7 +165,7 @@ const floatsSp = (right: string, left: string) => [
       filePc="new_posts.webp"
       fileSp="new_posts.webp"
       floatsPc={floatsPostsPc}
-      floatsSp={floatsSp('41.webp', '3.webp')}
+      floatsSp={floatsSp('25.webp', '28_1.webp')}
     >
       <Fragment slot="deco">
         <div class="zpic zpic--posts" aria-hidden="true">
@@ -245,7 +247,7 @@ const floatsSp = (right: string, left: string) => [
       filePc="mimitchi.glb"
       fileSp="mimitchi.glb"
       floatsPc={floatsModelPc}
-      floatsSp={floatsSp('44.webp', '6.webp')}
+      floatsSp={floatsSp('28_3.webp', '41.webp')}
       band={1}
     >
       <Fragment slot="deco">
@@ -296,7 +298,7 @@ const floatsSp = (right: string, left: string) => [
       filePc="makes_folder"
       fileSp="makes_folder"
       floatsPc={floatsPillarsPc}
-      floatsSp={floatsSp('29.webp', '18.webp')}
+      floatsSp={floatsSp('9.webp', '25.webp')}
       band={2}
     >
       <Fragment slot="deco">
