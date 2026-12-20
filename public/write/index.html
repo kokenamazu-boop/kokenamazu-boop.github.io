@@ -505,7 +505,11 @@
       #editor .cm-md-pink { color: #c4506e; font-weight: 700; }
       #editor .cm-md-blue { color: #0d4f8c; font-weight: 700; }
       #editor .cm-md-gray { color: #6f7d92; }
+      #editor .cm-md-tiny { font-size: 0.7em; color: #526a82; }
       #editor .cm-md-small { font-size: 0.85em; color: #526a82; }
+      #editor .cm-md-big { font-size: 1.3em; line-height: 1.3; color: inherit; }
+      #editor .cm-md-bigger { font-size: 1.7em; line-height: 1.3; color: inherit; }
+      #editor .cm-md-huge { font-size: 2.2em; line-height: 1.3; color: inherit; }
       #editor .cm-md-ruby-rt { font-size: 0.72em; color: #526a82; }
       #editor .cm-md-kbd {
         display: inline-block;
@@ -874,9 +878,28 @@
       #preview .preview-body .d-gray {
         color: #6f7d92;
       }
+      #preview .preview-body .d-tiny {
+        font-size: 0.7em;
+        color: #526a82;
+      }
       #preview .preview-body .d-small {
         font-size: 0.85em;
         color: #526a82;
+      }
+      #preview .preview-body .d-big {
+        font-size: 1.3em;
+        line-height: 1.3;
+        color: inherit;
+      }
+      #preview .preview-body .d-bigger {
+        font-size: 1.7em;
+        line-height: 1.3;
+        color: inherit;
+      }
+      #preview .preview-body .d-huge {
+        font-size: 2.2em;
+        line-height: 1.3;
+        color: inherit;
       }
       #preview .preview-body .d-ruby rt {
         font-size: 0.6em;
@@ -1519,6 +1542,7 @@
       #fmtbar .sep { width: 1px; align-self: stretch; background: rgba(255, 255, 255, 0.3); margin: 4px 2px; }
       #fmtbar .fmt-color,
       #fmtbar .fmt-box { position: relative; display: inline-flex; }
+      #fmtbar .size-pop { flex-wrap: wrap; max-width: calc(100vw - 24px); }
       #fmtbar .fmt-msg-row {
         padding: 4px 9px 5px;
         color: #fff;
@@ -1652,7 +1676,16 @@
                 <button type="button" data-color="gray">グレー</button>
               </span>
             </span>
-            <button type="button" data-act="small">小さい文字</button>
+            <span class="fmt-color">
+              <button type="button" data-act="size" aria-haspopup="true" aria-expanded="false">大きさ</button>
+              <span id="size-pop" class="color-pop size-pop" hidden>
+                <button type="button" data-size="tiny">とても小さい</button>
+                <button type="button" data-size="small">小さい</button>
+                <button type="button" data-size="big">大きい</button>
+                <button type="button" data-size="bigger">とても大きい</button>
+                <button type="button" data-size="huge">特大</button>
+              </span>
+            </span>
             <button type="button" data-act="ruby">ふりがな</button>
             <button type="button" data-act="keys">キー</button>
           </div>
@@ -2308,7 +2341,7 @@
         }));
       }
 
-      const INLINE_MD_RE = /!\[([^\]]*)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|~~([^~]+)~~|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)|==(?!=)(?!\s)([^\n]*?\S)==(?!=)|:(pink|blue|gray|small)\[([^\]\n]*)\]|\{([^{}|\n]*[\u3400-\u4dbf\u4e00-\u9fff々][^{}|\n]*)\|([^{}|\n]+)\}|\[\[([^\[\]\n]+)\]\]/g;
+      const INLINE_MD_RE = /!\[([^\]]*)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|~~([^~]+)~~|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)|==(?!=)(?!\s)([^\n]*?\S)==(?!=)|:(pink|blue|gray|tiny|small|bigger|big|huge)\[([^\]\n]*)\]|\{([^{}|\n]*[\u3400-\u4dbf\u4e00-\u9fff々][^{}|\n]*)\|([^{}|\n]+)\}|\[\[([^\[\]\n]+)\]\]/g;
 
       function buildDecorations(view) {
         const { Decoration, WidgetType } = cm.view;
@@ -4056,11 +4089,11 @@
             name: "decoDirective",
             level: "inline",
             start(src) {
-              const m = src.match(/:(?:pink|blue|gray|small)\[/);
+              const m = src.match(/:(?:pink|blue|gray|tiny|small|bigger|big|huge)\[/);
               return m ? m.index : undefined;
             },
             tokenizer(src) {
-              const m = src.match(/^:(pink|blue|gray|small)\[([^\]\n]*)\]/);
+              const m = src.match(/^:(pink|blue|gray|tiny|small|bigger|big|huge)\[([^\]\n]*)\]/);
               if (!m) return;
               return {
                 type: "decoDirective",
@@ -4230,6 +4263,7 @@
       const foldTitleInput = $("fold-title");
       const colorPop = $("color-pop");
       const boxPop = $("box-pop");
+      const sizePop = $("size-pop");
       const fmtMsgRow = fmtbar.querySelector("[data-msg]");
       const fmtMsg = $("fmt-msg");
       let fmtInputMode = null; // "link" | "ruby" | "fence" | "fold" | null
@@ -4296,7 +4330,7 @@
       }
       function toggleColorPop() {
         const open = colorPop.hidden;
-        if (open) hideBoxPop();
+        if (open) { hideBoxPop(); hideSizePop(); }
         colorPop.hidden = !open;
         const b = fmtbar.querySelector("[data-act='color']");
         if (b) b.setAttribute("aria-expanded", open ? "true" : "false");
@@ -4308,15 +4342,28 @@
       }
       function toggleBoxPop() {
         const open = boxPop.hidden;
-        if (open) hideColorPop();
+        if (open) { hideColorPop(); hideSizePop(); }
         boxPop.hidden = !open;
         const b = fmtbar.querySelector("[data-act='box']");
+        if (b) b.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      function hideSizePop() {
+        sizePop.hidden = true;
+        const b = fmtbar.querySelector("[data-act='size']");
+        if (b) b.setAttribute("aria-expanded", "false");
+      }
+      function toggleSizePop() {
+        const open = sizePop.hidden;
+        if (open) { hideColorPop(); hideBoxPop(); }
+        sizePop.hidden = !open;
+        const b = fmtbar.querySelector("[data-act='size']");
         if (b) b.setAttribute("aria-expanded", open ? "true" : "false");
       }
       function startInputMode(mode) {
         fmtInputMode = mode;
         hideColorPop();
         hideBoxPop();
+        hideSizePop();
         clearFmtMsg();
         showFmtInputRow(mode);
         const input = mode === "link" ? linkInput : mode === "ruby" ? rubyInput : mode === "fold" ? foldTitleInput : fenceInput;
@@ -4330,6 +4377,7 @@
         inputAnchorRect = null;
         hideColorPop();
         hideBoxPop();
+        hideSizePop();
         showFmtRows();
       }
       function endLink() { endFmtInput(); }
@@ -4458,16 +4506,22 @@
             let targetOpen = null;
             if (kind === "mark") candidates = [{ open: "==", close: "==", name: "==" }];
             else if (kind === "small") candidates = [{ open: ":small[", close: "]", name: "small" }];
-            else if (kind === "color") {
-              candidates = [
+            else if (kind === "color" || kind === "size") {
+              candidates = kind === "color" ? [
                 { open: ":pink[", close: "]", name: "pink" },
                 { open: ":blue[", close: "]", name: "blue" },
                 { open: ":gray[", close: "]", name: "gray" },
+              ] : [
+                { open: ":tiny[", close: "]", name: "tiny" },
+                { open: ":small[", close: "]", name: "small" },
+                { open: ":big[", close: "]", name: "big" },
+                { open: ":bigger[", close: "]", name: "bigger" },
+                { open: ":huge[", close: "]", name: "huge" },
               ];
               targetOpen = `:${arg}[`;
             } else return;
             const found = findFixedWrapper(doc, seg.from, seg.to, candidates);
-            if (kind === "color") {
+            if (kind === "color" || kind === "size") {
               if (found) {
                 if (found.c.name === arg) {
                   add(found.openFrom, found.openTo, "");
@@ -4926,6 +4980,7 @@
       document.addEventListener("click", (e) => {
         if (!colorPop.hidden && !fmtbar.contains(e.target)) hideColorPop();
         if (!boxPop.hidden && !fmtbar.contains(e.target)) hideBoxPop();
+        if (!sizePop.hidden && !fmtbar.contains(e.target)) hideSizePop();
       });
       fmtbar.addEventListener("mousedown", (e) => { e.preventDefault(); e.stopPropagation(); });
       fmtbar.querySelectorAll("button[data-act]").forEach((b) => {
@@ -4938,6 +4993,7 @@
           else if (act === "link-ok") applyLink();
           else if (act === "mark") applyDeco("mark");
           else if (act === "color") toggleColorPop();
+          else if (act === "size") toggleSizePop();
           else if (act === "small") applyDeco("small");
           else if (act === "ruby") startRuby();
           else if (act === "ruby-ok") applyRuby();
@@ -4955,6 +5011,7 @@
           else if (act === "h2" || act === "h3" || act === "quote" || act === "list") { setLinePrefix(act); updateFmtbar(); }
           if (act !== "color") hideColorPop();
           if (act !== "box") hideBoxPop();
+          if (act !== "size") hideSizePop();
         });
       });
       fmtbar.querySelectorAll("[data-color]").forEach((b) => {
@@ -4962,6 +5019,13 @@
           const color = b.dataset.color;
           hideColorPop();
           applyDeco("color", color);
+        });
+      });
+      fmtbar.querySelectorAll("[data-size]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const size = b.dataset.size;
+          hideSizePop();
+          applyDeco("size", size);
         });
       });
       fmtbar.querySelectorAll("[data-box]").forEach((b) => {
