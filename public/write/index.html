@@ -3828,6 +3828,10 @@
           const citation = m[1].trim();
           if (!citation) continue;
           const before = value.slice(0, m.index).replace(/[ \t]+$/, "");
+          if (!before) {
+            const prev = lastText.previousSibling;
+            if (prev && prev.nodeType === 1 && prev.tagName && prev.tagName.toLowerCase() === "br") prev.remove();
+          }
           lastText.nodeValue = before;
           if (!last.textContent.trim()) last.remove();
           const footer = document.createElement("footer");
