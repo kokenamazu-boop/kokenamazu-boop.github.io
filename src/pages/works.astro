@@ -16,10 +16,10 @@ const formatDate = (d: Date) => {
 const isNew = (d: Date) => d.getTime() > Date.now() - 7 * 24 * 3600 * 1000;
 ---
 
-<BaseLayout title="作品">
+<BaseLayout title="動画">
   <section class="section">
     <div class="wrap">
-      <div class="page-head"><h2>作品</h2><span class="ph-line"></span><img class="ph-char" src="/images/deco-head-works.png" alt="" /></div>
+      <div class="page-head"><h2>動画</h2><span class="ph-line"></span><img class="ph-char" src="/images/deco-head-works.png" alt="" /></div>
       <div class="grid">
         {
           videos.map((v) => (
