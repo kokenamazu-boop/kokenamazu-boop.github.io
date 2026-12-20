@@ -7,6 +7,9 @@ export interface FloatItem {
   y: number;
   size: number;
   rot: number;
+  /** PC だけ: 区切りの幅・高さに対する中心の %（指定時は x/y の代わり）。 */
+  cx?: number;
+  cy?: number;
 }
 
 interface Props {
@@ -62,11 +65,15 @@ const floatSizes: Record<string, [number, number]> = {
 const floatBox = (file: string, size: number) => {
   const dims = floatSizes[file];
   const origW = dims ? dims[0] - FLOAT_PAD * 2 : 0;
+  const origH = dims ? dims[1] - FLOAT_PAD * 2 : 0;
   const frameW = dims ? dims[0] : 0;
   const pad = origW > 0 ? (size * FLOAT_PAD) / origW : 0;
   const width = origW > 0 ? (size * frameW) / origW : size;
-  return `--fp:${pad.toFixed(4)};--fw:${width.toFixed(4)}`;
+  const height = dims ? (width * dims[1]) / dims[0] : size;
+  return `--fp:${pad.toFixed(4)};--fw:${width.toFixed(4)};--fh:${height.toFixed(4)}`;
 };
+const pcBack = floatsPc.filter((f) => f.cx === undefined);
+const pcFront = floatsPc.filter((f) => f.cx !== undefined);
 
 const wavePath = (
   width: number,
@@ -99,7 +106,7 @@ const delay = [0.3, 1.7, 2.9, 1.1, 3.4, 2.2, 0.7];
 >
   <div class="zsec-floats" aria-hidden="true">
     {
-      floatsPc.map((f, i) => (
+      pcBack.map((f, i) => (
         <span
           class="zfl zfl-pc"
           style={`--fx:${f.x};--fy:${f.y};--fs:${f.size};--fr:${f.rot}deg;--fd:${dur[i % dur.length]}s;--fdelay:-${delay[i % delay.length]}s;${floatBox(f.file, f.size)}`}
@@ -135,6 +142,28 @@ const delay = [0.3, 1.7, 2.9, 1.1, 3.4, 2.2, 0.7];
       ))
     }
   </div>
+  {
+    pcFront.length > 0 && (
+      <div class="zsec-floats zsec-floats--front" aria-hidden="true">
+        {pcFront.map((f, i) => (
+          <span
+            class="zfl zfl-pc"
+            style={`--fcx:${f.cx}%;--fcy:${f.cy}%;--fs:${f.size};--fr:${f.rot}deg;--fd:${dur[(i + 1) % dur.length]}s;--fdelay:-${delay[(i + 1) % delay.length]}s;${floatBox(f.file, f.size)}`}
+          >
+            <img
+              src={`/images/${f.file}`}
+              alt=""
+              width={floatSizes[f.file]?.[0]}
+              height={floatSizes[f.file]?.[1]}
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+            />
+          </span>
+        ))}
+      </div>
+    )
+  }
   {
     band && (
       <div class={`zband zband--${band}`} aria-hidden="true">
@@ -264,6 +293,12 @@ const delay = [0.3, 1.7, 2.9, 1.1, 3.4, 2.2, 0.7];
     z-index: 1;
     pointer-events: none;
   }
+  .zsec-floats--front {
+    z-index: 3;
+  }
+  .zsec-floats--front .zfl {
+    transform-origin: center;
+  }
   .zfl {
     position: absolute;
     display: block;
@@ -373,6 +408,10 @@ const delay = [0.3, 1.7, 2.9, 1.1, 3.4, 2.2, 0.7];
           var(--fp) * 1px * var(--zks, var(--zk, 1))
       );
       width: calc(var(--fw) * 1px * var(--zks, var(--zk, 1)));
+    }
+    .zsec-floats--front .zfl-pc {
+      left: calc(var(--fcx) - var(--fw) * 0.5px * var(--zks, var(--zk, 1)));
+      top: calc(var(--fcy) - var(--fh) * 0.5px * var(--zks, var(--zk, 1)));
     }
     .zsec-content {
       position: absolute;

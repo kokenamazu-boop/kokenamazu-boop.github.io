@@ -4,9 +4,11 @@ interface Props {
   description?: string;
   /** トップページだけ波なしのベタ。ほかのページは今までどおり波。 */
   footer?: 'wave' | 'plain';
+  /** トップページの PC 幅だけ、全体を 80% に縮小して表示する。 */
+  zoom?: boolean;
 }
 
-const { title, description, footer = 'wave' } = Astro.props;
+const { title, description, footer = 'wave', zoom = false } = Astro.props;
 const siteName = 'みみっちファンクラブ';
 
 import '../styles/wave-masks.css';
@@ -16,7 +18,7 @@ const visibleMenuGroups = menuGroups.filter((group) => group.items.length > 0);
 ---
 
 <!doctype html>
-<html lang="ja">
+<html lang="ja" class:list={[zoom && 'top-zoom']}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -46,6 +48,13 @@ const visibleMenuGroups = menuGroups.filter((group) => group.items.length > 0);
         background: var(--blue);
         /* 回転した帯・フッターのはみ出しで横スクロールを出さない（clip は sticky を壊さない） */
         overflow-x: clip;
+      }
+
+      /* トップの PC 幅（761px 以上）だけ 80% の大きさにそろえる。スマホ幅は今までどおり。 */
+      @media (min-width: 761px) {
+        html.top-zoom {
+          zoom: 0.8;
+        }
       }
 
       body {
