@@ -884,6 +884,12 @@
       #preview .preview-body p {
         margin: 0 0 1.4em;
       }
+      #preview .preview-body .d-gap {
+        height: 1.95em;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
       #preview .preview-body .d-mark {
         background: linear-gradient(transparent 55%, #f8c8d3 55%);
         color: inherit;
@@ -3704,6 +3710,19 @@
           return escapePreviewHtml(text);
         };
         const rawBlock = (text) => `<p>${escapePreviewHtml(text)}</p>`;
+        const gapHtml = '<p class="d-gap" aria-hidden="true"></p>';
+        const isPreviewBlankLine = (line) => /^[ \t]*$/.test(line);
+        const isPreviewListLine = (line) => /^[ \t]*(?:[-+*]|\d+[.)])[ \t]+\S/.test(line);
+        const isPreviewQuoteLine = (line) => /^[ \t]*>/.test(line);
+        const isPreviewIndentedLine = (line) => /^(?: {2,}|\t)\S/.test(line);
+        const isPreviewIndentedCodeLine = (line) => /^(?: {4}|\t)\S/.test(line);
+        const isProtectedPreviewGap = (prev, next) => {
+          if (isPreviewQuoteLine(prev) && isPreviewQuoteLine(next)) return true;
+          if (isPreviewIndentedCodeLine(prev) && isPreviewIndentedCodeLine(next)) return true;
+          if (isPreviewListLine(prev) && (isPreviewListLine(next) || isPreviewIndentedLine(next))) return true;
+          if (isPreviewIndentedLine(prev) && (isPreviewListLine(next) || isPreviewIndentedLine(next))) return true;
+          return false;
+        };
         const fenceOpening = (line) => {
           const m = line.match(/^ {0,3}(`{3,}|~{3,})/);
           return m ? { char: m[1][0], len: m[1].length } : null;
@@ -3754,7 +3773,7 @@
           }
           if (name === "steps") {
             if (!content.some((l) => /^\s*\d+\.\s+\S/.test(l))) return null;
-            return '<div class="d-steps">' + renderLines(content) + '</div>';
+            return '<div class="d-steps">' + renderLines(content, false) + '</div>';
           }
           if (name === "fold") {
             if (!labelText) return null;
@@ -3771,9 +3790,9 @@
             const beforeLabel = parts[0] || "前";
             const afterLabel = (parts.length > 1 && parts[1]) || "後";
             return '<div class="d-compare"><div class="d-before"><span class="d-tag">' +
-              escapePreviewHtml(beforeLabel) + '</span>' + renderLines(content.slice(0, sep)) +
+              escapePreviewHtml(beforeLabel) + '</span>' + renderLines(content.slice(0, sep), false) +
               '</div><div class="d-after"><span class="d-tag">' +
-              escapePreviewHtml(afterLabel) + '</span>' + renderLines(content.slice(sep + 1)) +
+              escapePreviewHtml(afterLabel) + '</span>' + renderLines(content.slice(sep + 1), false) +
               '</div></div>';
           }
           if (name === "row") {
@@ -3800,7 +3819,7 @@
           }
           return null;
         };
-        const renderLines = (arr) => {
+        const renderLines = (arr, allowGaps = true) => {
           let out = "";
           const buf = [];
           const flush = () => {
@@ -3812,6 +3831,24 @@
           let i = 0;
           while (i < arr.length) {
             const line = arr[i];
+            if (allowGaps && isPreviewBlankLine(line)) {
+              let j = i;
+              while (j < arr.length && isPreviewBlankLine(arr[j])) j++;
+              const runLength = j - i;
+              if (i > 0 && j < arr.length && runLength >= 2) {
+                const prev = arr[i - 1];
+                const next = arr[j];
+                if (!isProtectedPreviewGap(prev, next)) {
+                  flush();
+                  for (let k = 1; k < runLength; k++) out += gapHtml;
+                  i = j;
+                  continue;
+                }
+              }
+              for (let k = i; k < j; k++) buf.push(arr[k]);
+              i = j;
+              continue;
+            }
             const fo = fenceOpening(line);
             if (fo) {
               buf.push(line);
