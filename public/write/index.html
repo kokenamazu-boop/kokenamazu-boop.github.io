@@ -3614,12 +3614,12 @@
         const knownContainers = new Set(["memo", "warn", "danger", "steps", "fold", "compare", "row"]);
         const boxTitles = { memo: "メモ", warn: "注意", danger: "警告" };
         const parsePlain = (text) => {
-          try { return lib.parse(text, { gfm: true }); } catch { return escapePreviewHtml(text); }
+          try { return lib.parse(text, { gfm: true, breaks: true }); } catch { return escapePreviewHtml(text); }
         };
         const parseInline = (text) => {
           try {
             if (lib && typeof lib.parseInline === "function") {
-              return lib.parseInline(text, { gfm: true });
+              return lib.parseInline(text, { gfm: true, breaks: true });
             }
           } catch {}
           return escapePreviewHtml(text);
