@@ -665,6 +665,26 @@
       }
       .insert-panel label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--sub); }
       .insert-panel label select { flex: 1 1 auto; }
+      .insert-guide { margin: 0; font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.5; }
+      .insert-services {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .insert-services li {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 11.5px;
+        line-height: 1.55;
+        color: var(--sub);
+      }
+      .insert-services .svc-name { color: var(--blue); font-weight: 700; white-space: nowrap; }
+      .insert-services .svc-desc { text-align: right; }
       .insert-msg {
         margin: 0;
         min-height: 1.4em;
@@ -1176,6 +1196,28 @@
         height: 100%;
         border: 0;
       }
+      #preview .preview-body .d-embed {
+        width: 100%;
+        max-width: 100%;
+        margin: 0 0 1.4em;
+      }
+      #preview .preview-body .d-embed iframe {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        border: 1px solid #d0e0ee;
+        border-radius: 6px;
+        background: #fff;
+      }
+      #preview .preview-body .d-embed-x blockquote {
+        margin: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+      #preview .preview-body .d-embed-x a {
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
       #preview .preview-body a.d-download {
         display: flex;
         align-items: center;
@@ -1664,15 +1706,26 @@
             <button class="ghost" id="insert-btn" type="button" aria-haspopup="true" aria-expanded="false">＋入れる</button>
             <div id="insert-menu" class="insert-menu" role="menu" hidden>
               <div id="insert-list" class="insert-list">
-                <button type="button" data-insert="video" role="menuitem">動画</button>
+                <button type="button" data-insert="video" role="menuitem">埋め込み</button>
                 <button type="button" data-insert="download" role="menuitem">ダウンロード</button>
                 <button type="button" data-insert="card" role="menuitem">リンクカード</button>
                 <button type="button" data-insert="table" role="menuitem">表</button>
                 <button type="button" data-insert="row" role="menuitem">画像の横並び</button>
               </div>
               <div class="insert-panel" data-panel="video" hidden>
-                <input id="insert-video-url" type="url" placeholder="https://..." aria-label="動画の URL">
+                <p class="insert-guide">動画・音楽・SNS などの URL</p>
+                <input id="insert-video-url" type="url" placeholder="https://..." aria-label="埋め込みの URL">
                 <button type="button" data-insert-act="video">入れる</button>
+                <ul class="insert-services" aria-label="対応サービス">
+                  <li><span class="svc-name">YouTube</span><span class="svc-desc">動画を再生</span></li>
+                  <li><span class="svc-name">ニコニコ動画</span><span class="svc-desc">動画を再生</span></li>
+                  <li><span class="svc-name">Adventar</span><span class="svc-desc">カレンダーを表示</span></li>
+                  <li><span class="svc-name">Spotify</span><span class="svc-desc">曲・アルバム・プレイリスト</span></li>
+                  <li><span class="svc-name">SoundCloud</span><span class="svc-desc">曲・セットを再生</span></li>
+                  <li><span class="svc-name">X</span><span class="svc-desc">ポストを表示</span></li>
+                  <li><span class="svc-name">Bandcamp</span><span class="svc-desc">アルバム・曲を再生</span></li>
+                  <li><span class="svc-name">GitHub</span><span class="svc-desc">リポジトリのカード</span></li>
+                </ul>
                 <p id="insert-video-msg" class="insert-msg" role="status"></p>
               </div>
               <div class="insert-panel" data-panel="download" hidden>
@@ -2309,11 +2362,12 @@
           ignoreEvent() { return false; }
         }
         class VideoTagWidget extends WidgetType {
-          eq() { return true; }
+          constructor(label) { super(); this.label = label || "動画"; }
+          eq(other) { return other.label === this.label; }
           toDOM() {
             const tag = document.createElement("span");
             tag.className = "cm-md-video-tag";
-            tag.textContent = "動画";
+            tag.textContent = this.label;
             return tag;
           }
           ignoreEvent() { return true; }
@@ -2340,12 +2394,18 @@
           else if (/^>\s?/.test(raw)) kind = "quote";
           else if (/^\s*-\s+/.test(raw)) kind = "list";
           else kind = "";
-          const standaloneVideo = !kind && (() => {
-            if (!parseVideoUrl(raw.trim())) return false;
+          const trimmedRaw = raw.trim();
+          const standaloneLabel = (() => {
+            if (kind || !trimmedRaw) return "";
+            const isVideo = !!parseVideoUrl(trimmedRaw);
+            const isEmbed = !isVideo && !!parseEmbedServiceUrl(trimmedRaw);
+            if (!isVideo && !isEmbed) return "";
             const prevBlank = n === 1 || !doc.line(n - 1).text.trim() || /^:{3,}/.test(doc.line(n - 1).text);
             const nextBlank = n === doc.lines || !doc.line(n + 1).text.trim() || /^:{3,}/.test(doc.line(n + 1).text);
-            return prevBlank && nextBlank;
+            if (!prevBlank || !nextBlank) return "";
+            return isVideo ? "動画" : "埋め込み";
           })();
+          const standaloneVideo = !!standaloneLabel;
           if (!visibleLines.has(n)) continue;
           const active = selRanges.some((r) => r.from <= line.to && r.to >= line.from);
           const cls = kind === "fence" ? "code" : kind === "task" ? "" : kind;
@@ -2363,7 +2423,7 @@
             }
           }
           if (standaloneVideo) {
-            deco.push(Decoration.widget({ widget: new VideoTagWidget(), side: 1 }).range(line.to));
+            deco.push(Decoration.widget({ widget: new VideoTagWidget(standaloneLabel), side: 1 }).range(line.to));
           }
           if (kind.startsWith("cm-block-")) continue;
           if (kind === "h2" || kind === "h3" || kind === "h4") {
@@ -3484,6 +3544,64 @@
         }
         return null;
       }
+      function parseEmbedServiceUrl(raw) {
+        const text = String(raw || "").trim();
+        if (!text || /\s/.test(text)) return null;
+        let u;
+        try { u = new URL(text); } catch { return null; }
+        if (u.protocol !== "https:") return null;
+        const host = u.hostname.toLowerCase();
+        const p = u.pathname;
+        if (host === "adventar.org") {
+          const m = p.match(/^\/calendars\/(\d+)\/?$/);
+          if (!m) return null;
+          return { service: "adventar", kind: "iframe", src: `https://adventar.org/calendars/${m[1]}/embed`, height: 362, title: "Adventar", url: text };
+        }
+        if (host === "open.spotify.com") {
+          const m = p.match(/^\/(?:intl-[a-z]{2}\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)\/?$/i);
+          if (!m) return null;
+          const type = m[1].toLowerCase();
+          return { service: "spotify", kind: "iframe", src: `https://open.spotify.com/embed/${type}/${m[2]}`, height: type === "track" || type === "episode" ? 152 : 352, title: "Spotify", url: text };
+        }
+        if (host === "soundcloud.com") {
+          const parts = p.split("/");
+          if (parts[0] !== "") return null;
+          const segs = parts.slice(1);
+          if (segs.length && segs[segs.length - 1] === "") segs.pop();
+          let isSet = false;
+          if (segs.length === 2) {
+            // /{ユーザー}/{曲}
+          } else if (segs.length === 3 && segs[1] === "sets") {
+            isSet = true;
+          } else {
+            return null;
+          }
+          if (!segs.every((s) => /^[A-Za-z0-9._-]+$/.test(s))) return null;
+          return { service: "soundcloud", kind: "iframe", src: `https://w.soundcloud.com/player/?url=${encodeURIComponent(text)}&color=%230d4f8c&show_comments=false`, height: isSet ? 300 : 166, title: "SoundCloud", url: text };
+        }
+        if (host === "x.com" || host === "twitter.com") {
+          const m = p.match(/^\/([A-Za-z0-9_]{1,15})\/status\/(\d+)\/?$/);
+          if (!m) return null;
+          return { service: "x", kind: "card", url: text };
+        }
+        const bc = host.match(/^([a-z0-9][a-z0-9-]*)\.bandcamp\.com$/i);
+        if (bc && bc[1].toLowerCase() !== "www") {
+          const m = p.match(/^\/(album|track)\/([^/]+)\/?$/);
+          if (!m) return null;
+          return { service: "bandcamp", kind: "card", url: text };
+        }
+        if (host === "github.com") {
+          const parts = p.split("/");
+          if (parts[0] !== "") return null;
+          const segs = parts.slice(1);
+          if (segs.length && segs[segs.length - 1] === "") segs.pop();
+          if (segs.length !== 2) return null;
+          const ok = (s) => /^[A-Za-z0-9_.-]+$/.test(s) && s !== "." && s !== "..";
+          if (!ok(segs[0]) || !ok(segs[1])) return null;
+          return { service: "github", kind: "card", url: text };
+        }
+        return null;
+      }
       function previewCardDomain(url) {
         const raw = String(url || "").trim();
         if (raw.startsWith("/")) {
@@ -3654,12 +3772,24 @@
             }
             const trimmed = line.trim();
             const video = trimmed ? parseVideoUrl(trimmed) : null;
-            if (video) {
+            const embed = !video && trimmed ? parseEmbedServiceUrl(trimmed) : null;
+            if (video || embed) {
               const prevOk = i === 0 || !arr[i - 1].trim();
               const nextOk = i === arr.length - 1 || !arr[i + 1].trim();
               if (prevOk && nextOk) {
                 flush();
-                out += '<div class="d-video" data-deco-video-src="' + escapePreviewHtml(video.src) + '"></div>';
+                if (video) {
+                  out += '<div class="d-video" data-deco-video-src="' + escapePreviewHtml(video.src) + '"></div>';
+                } else if (embed.kind === "iframe") {
+                  out += '<div class="d-embed d-embed-' + embed.service + '"' +
+                    ' data-deco-embed-service="' + escapePreviewHtml(embed.service) + '"' +
+                    ' data-deco-embed-url="' + escapePreviewHtml(embed.url) + '"' +
+                    ' data-deco-embed-src="' + escapePreviewHtml(embed.src) + '"' +
+                    ' data-deco-embed-height="' + embed.height + '"' +
+                    ' data-deco-embed-title="' + escapePreviewHtml(embed.title) + '"></div>';
+                } else {
+                  out += previewCardHtml(embed.url, embed.url);
+                }
                 i++;
                 continue;
               }
@@ -3718,6 +3848,27 @@
           iframe.setAttribute("loading", "lazy");
           iframe.setAttribute("allowfullscreen", "");
           iframe.setAttribute("title", "動画");
+          box.appendChild(iframe);
+        }
+        for (const box of Array.from(root.querySelectorAll(".d-embed[data-deco-embed-service]"))) {
+          const service = box.getAttribute("data-deco-embed-service") || "";
+          const url = box.getAttribute("data-deco-embed-url") || "";
+          const src = box.getAttribute("data-deco-embed-src") || "";
+          const height = box.getAttribute("data-deco-embed-height") || "";
+          ["data-deco-embed-service", "data-deco-embed-url", "data-deco-embed-src", "data-deco-embed-height", "data-deco-embed-title"].forEach((name) => box.removeAttribute(name));
+          const desc = parseEmbedServiceUrl(url);
+          const allowed = service === "adventar" || service === "spotify" || service === "soundcloud";
+          if (!allowed || !desc || desc.kind !== "iframe" || desc.service !== service || desc.src !== src || String(desc.height) !== height) {
+            box.remove();
+            continue;
+          }
+          const iframe = document.createElement("iframe");
+          iframe.setAttribute("src", src);
+          iframe.setAttribute("width", "100%");
+          iframe.setAttribute("height", height);
+          iframe.setAttribute("loading", "lazy");
+          iframe.setAttribute("title", desc.title);
+          iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
           box.appendChild(iframe);
         }
       }
@@ -4897,8 +5048,8 @@
       insertBack.addEventListener("click", showInsertList);
       function submitInsertVideo() {
         const url = $("insert-video-url").value.trim();
-        if (!parseVideoUrl(url)) {
-          setInsertMsg("insert-video-msg", "ニコニコ動画か YouTube の URL を入れてください");
+        if (!parseVideoUrl(url) && !parseEmbedServiceUrl(url)) {
+          setInsertMsg("insert-video-msg", "対応している動画・音楽・SNS などの URL を入れてください");
           $("insert-video-url").focus();
           return;
         }
