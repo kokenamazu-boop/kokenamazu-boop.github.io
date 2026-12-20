@@ -963,17 +963,10 @@ const floatsSp = (right: string, left: string) => [
       }
       .hero-bg img.char {
         display: block;
-      }
-      /* 大きくなったカルーセルと左右の絵が重ならないよう、足りない分だけ外へ寄せる。 */
-      .hero-bg img.char.left {
-        --char-shift: max(0px, calc(1006.25px - var(--zw, 1981px) / 2));
-        --bt: translateX(calc(-1 * var(--char-shift))) rotate(4deg);
-        transform: var(--bt);
+        bottom: calc(-14px * var(--zhero-k, 1));
       }
       .hero-bg img.char.right {
-        --char-shift: max(0px, calc(1003.75px - var(--zw, 1981px) / 2));
-        --bt: translateX(calc(11% + var(--char-shift))) rotate(-4deg);
-        transform: var(--bt);
+        bottom: calc(38px * var(--zhero-k, 1));
       }
     }
     .hero-in {
@@ -982,23 +975,11 @@ const floatsSp = (right: string, left: string) => [
       padding-bottom: 90px;
     }
     @media (min-width: 761px) {
-      /* 広い画面では左右の子も大きくなりすぎる空きを埋める。1600px 以下は今までどおり。 */
+      /* PC の最初の画面は、幅 1600px の見え方を基準に画面幅へ比例させる。 */
       .hero-in {
-        --zhero-extra: max(0px, calc((var(--zw, 2000px) - 2000px) * 0.14375));
-        padding-top: calc(50px + var(--zhero-extra) * 0.5);
-        padding-bottom: calc(90px + var(--zhero-extra) * 0.5);
-        max-width: 1600px;
-      }
-    }
-    @media (min-width: 2000px) {
-      .hero-bg img.char.left {
-        left: 5%;
-      }
-      .hero-bg img.char.right {
-        right: 5%;
-        bottom: -14px;
-        --bt: rotate(-4deg);
-        transform: var(--bt);
+        padding-top: calc(50px * var(--zhero-k, 1));
+        padding-bottom: calc(90px * var(--zhero-k, 1));
+        max-width: calc(1600px * var(--zhero-k, 1));
       }
     }
     .carousel {
@@ -1132,21 +1113,52 @@ const floatsSp = (right: string, left: string) => [
       text-decoration: none;
     }
     @media (min-width: 761px) {
-      /* PC では最初の画面のカードを約1.5倍に広げる（0.8 倍表示の前の値）。 */
+      /* PC では幅 1600px の見え方（カード298px・0.8倍表示の前で1300px幅）を基準に比例させる。 */
       .carousel {
-        max-width: 1300px;
+        width: calc(1300px * var(--zhero-k, 1));
+        max-width: none;
+        gap: calc(10px * var(--zhero-k, 1));
+      }
+      .cards {
+        gap: calc(20px * var(--zhero-k, 1));
+        padding-right: calc(8px * var(--zhero-k, 1));
+        padding-bottom: calc(6px * var(--zhero-k, 1));
       }
       .fcard {
+        flex: 0 0 calc((100% - 40px * var(--zhero-k, 1)) / 3);
         max-width: none;
+        border-width: calc(2px * var(--zhero-k, 1));
+        border-radius: calc(5px * var(--zhero-k, 1));
       }
       .arrow {
-        width: calc(44px * 1.3);
-        height: calc(44px * 1.3);
-        font-size: calc(26px * 1.3);
-        padding-bottom: calc(4px * 1.3);
+        width: calc(57.2px * var(--zhero-k, 1));
+        height: calc(57.2px * var(--zhero-k, 1));
+        font-size: calc(33.8px * var(--zhero-k, 1));
+        padding-bottom: calc(5.2px * var(--zhero-k, 1));
       }
       .fcard .bar {
-        font-size: calc(16px * 1.3);
+        font-size: calc(20.8px * var(--zhero-k, 1));
+        padding: calc(10px * var(--zhero-k, 1)) calc(14px * var(--zhero-k, 1));
+        min-height: calc(66px * var(--zhero-k, 1));
+      }
+      .fthumb {
+        font-size: calc(21px * var(--zhero-k, 1));
+        padding: calc(14px * var(--zhero-k, 1));
+      }
+      .fthumb.has-thumb img.mimi-thumb {
+        padding: calc(12px * var(--zhero-k, 1));
+      }
+      .fbadges {
+        top: calc(8px * var(--zhero-k, 1));
+        left: calc(8px * var(--zhero-k, 1));
+        gap: calc(3px * var(--zhero-k, 1));
+      }
+      .fbadge {
+        height: calc(21px * var(--zhero-k, 1));
+        line-height: calc(21px * var(--zhero-k, 1));
+        padding: 0 calc(8px * var(--zhero-k, 1));
+        border-radius: calc(3px * var(--zhero-k, 1));
+        font-size: calc(11.5px * var(--zhero-k, 1));
       }
     }
 
@@ -2806,6 +2818,7 @@ const floatsSp = (right: string, left: string) => [
       if (!hero || !zmain) return;
       const z = zoomOf();
       const hb = hero.getBoundingClientRect().bottom / z;
+      const heroK = Math.min(window.innerWidth || 1600, 2560) / 1600;
       const right = hero.querySelector<HTMLImageElement>('img.char.right');
       let overlap = 2;
       if (mobile) {
@@ -2813,12 +2826,12 @@ const floatsSp = (right: string, left: string) => [
         if (right) right.style.removeProperty('bottom');
       } else {
         // 公開版の帯の上端に合わせる（画像の大きさは変えない）。
-        overlap = 9;
+        overlap = 9 * heroK;
         if (right) {
           // 右の切れ目が境目の下へ隠れるまで下げる。位置は毎回 CSS の値から計算する。
-          const baseBottom = 38;
+          const baseBottom = 38 * heroK;
           right.style.bottom = `${baseBottom}px`;
-          const delta = hb - overlap + 2 - imgBottomEdgeTop(right);
+          const delta = hb - overlap + 2 * heroK - imgBottomEdgeTop(right);
           if (delta > 0) right.style.bottom = `${baseBottom - delta}px`;
         }
       }
@@ -2856,6 +2869,8 @@ const floatsSp = (right: string, left: string) => [
       root.style.setProperty('--zks', String(sizeK));
       root.style.setProperty('--zx', `${Math.max(0, (W - 2560) / 2)}px`);
       root.style.setProperty('--zw', `${W}px`);
+      const heroK = Math.min(window.innerWidth || W * z, 2560) / 1600;
+      root.style.setProperty('--zhero-k', String(heroK));
 
       secs.forEach((sec) => {
         const side = (sec.dataset.side === 'R' ? 'R' : 'L') as 'L' | 'R';
