@@ -834,6 +834,29 @@ export function remarkDeco() {
   };
 }
 
+/**
+ * 段落の中の 1 回の改行を break（<br>）に変える remark プラグイン。
+ * text ノードだけを分けるので、コードブロック・インラインコードの中の改行はそのまま。
+ */
+export function remarkLineBreaks() {
+  return (tree) => {
+    visit(tree, 'text', (node, index, parent) => {
+      if (!parent || typeof index !== 'number' || !Array.isArray(parent.children)) return;
+      const value = String(node.value || '');
+      if (!value.includes('\n')) return;
+      const parts = value.split(/\r?\n/);
+      const next = [];
+      for (let i = 0; i < parts.length; i++) {
+        if (parts[i]) next.push({ type: 'text', value: parts[i] });
+        if (i < parts.length - 1) next.push({ type: 'break' });
+      }
+      if (!next.length) next.push({ type: 'text', value: '' });
+      parent.children.splice(index, 1, ...next);
+      return [SKIP, index + next.length];
+    });
+  };
+}
+
 function toText(node) {
   if (!node) return '';
   if (node.type === 'text') return node.value || '';
