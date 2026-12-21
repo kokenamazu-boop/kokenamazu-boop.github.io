@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>声ツールの試作 3/3 — 聴き比べ</title>
+<style>
+  :root {
+    --navy: #14233f;
+    --ink: #102438;
+    --blue: #0d4f8c;
+    --blue-mid: #2b72b5;
+    --sub: #526a82;
+    --line: #d0e0ee;
+    --soft: #f2f7fb;
+    --cream: #fffbf3;
+    --card: #fffef8;
+    --pale: #e3eef8;
+    --gray: #7f8fa3;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { max-width: 100%; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Segoe UI", "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 18px 16px 48px;
+  }
+  .page-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .eyebrow {
+    margin: 0 0 2px;
+    color: var(--blue);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  h1 { margin: 0 0 4px; font-size: 26px; line-height: 1.25; color: var(--navy); }
+  .lead { margin: 0; color: var(--sub); font-size: 13px; }
+  h2 { margin: 0 0 8px; font-size: 18px; line-height: 1.35; color: var(--navy); }
+  h3 { margin: 0 0 6px; font-size: 15px; line-height: 1.35; color: var(--navy); }
+  h4 { margin: 0 0 4px; font-size: 12px; line-height: 1.35; color: var(--sub); font-weight: 700; }
+  .hint { margin: 0 0 10px; color: var(--sub); font-size: 12px; }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 0 0 16px;
+    min-width: 0;
+  }
+  .ear-panel { border-color: var(--blue); background: #fffdf7; }
+  .ear-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .ear-card {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    min-width: 0;
+  }
+  .ear-card h3 { font-size: 14px; margin-bottom: 3px; }
+  .ear-note { margin: 0 0 6px; color: var(--sub); font-size: 12px; }
+  .ear-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--navy);
+    border-radius: 6px;
+    background: var(--blue);
+    color: var(--card);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    padding: 5px 10px;
+    min-width: 54px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--blue-mid); }
+  .btn:focus-visible { outline: 3px solid #7fb2e0; outline-offset: 2px; }
+  .btn.playing { background: var(--navy); }
+  .btn.ghost { background: transparent; color: var(--navy); }
+  .btn.ghost:hover { background: var(--pale); }
+  .btn.ear-btn { min-width: 0; width: auto; white-space: normal; text-align: left; }
+  .btn.play-btn { width: 58px; min-width: 58px; padding-left: 4px; padding-right: 4px; text-align: center; flex: none; }
+  .btn:disabled { opacity: 0.6; cursor: default; }
+  .material {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--card);
+    padding: 12px;
+    margin: 0 0 14px;
+    min-width: 0;
+  }
+  .material:last-child { margin-bottom: 0; }
+  .mat-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .mat-head h3 { margin: 0; font-size: 17px; }
+  .mat-meta { color: var(--sub); font-size: 12px; }
+  .wave-wrap { margin: 8px 0 4px; min-width: 0; }
+  canvas.wave {
+    display: block;
+    width: 100%;
+    height: 96px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--sub); font-size: 11px; margin-bottom: 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { display: inline-block; width: 18px; height: 3px; border-radius: 2px; }
+  .swatch.confident { background: var(--blue); }
+  .swatch.low { background: var(--gray); }
+  .group-title { margin: 10px 0 4px; padding-top: 8px; border-top: 1px solid var(--pale); font-size: 12px; font-weight: 700; color: var(--navy); }
+  .group-title:first-of-type { margin-top: 8px; }
+  .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .compare-col { background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; }
+  .compare-tag { font-size: 11px; font-weight: 700; color: var(--blue); margin-bottom: 2px; }
+  .asset-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 5px 0;
+    min-width: 0;
+  }
+  .asset-row + .asset-row { border-top: 1px dashed var(--pale); }
+  .asset-main { flex: 1; min-width: 0; }
+  .asset-label { font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+  .asset-metrics {
+    margin-top: 1px;
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--sub);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .asset-note { margin-top: 1px; font-size: 11px; color: var(--gray); }
+  .status { min-height: 1.4em; margin: 8px 0 0; color: var(--sub); font-size: 12px; }
+  .status.error { color: #9b2c2c; }
+  .drop-zone {
+    border: 2px dashed var(--blue-mid);
+    border-radius: 10px;
+    background: var(--soft);
+    color: var(--navy);
+    padding: 18px 12px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .drop-zone.over { background: var(--pale); border-color: var(--blue); }
+  .drop-zone:focus-visible { outline: 3px solid #7fb2e0; outline-offset: 2px; }
+  .custom-body { margin-top: 12px; min-width: 0; }
+  .custom-meta { color: var(--sub); font-size: 12px; margin-bottom: 6px; }
+  .custom-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 10px 0 4px;
+  }
+  .control-group {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    min-width: 0;
+  }
+  .control-group h3 { font-size: 13px; margin-bottom: 4px; }
+  .control-group label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin: 4px 0;
+    font-size: 12px;
+    color: var(--ink);
+  }
+  .control-group select,
+  .control-group input[type="range"] {
+    font: inherit;
+    font-size: 12px;
+    max-width: 100%;
+  }
+  .control-group select {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--card);
+    color: var(--ink);
+    padding: 2px 4px;
+  }
+  .control-group input[type="range"] { flex: 1 1 110px; min-width: 0; }
+  .custom-results { margin-top: 8px; }
+  .custom-results h3 { font-size: 13px; margin-bottom: 2px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 820px) {
+    .ear-grid { grid-template-columns: 1fr; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .custom-controls { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .page { padding: 12px 10px 36px; }
+    .page-head { flex-wrap: wrap; }
+    h1 { font-size: 22px; }
+    .panel { padding: 12px 10px; }
+    .material { padding: 10px 8px; }
+    canvas.wave { height: 82px; }
+    .btn.play-btn { width: 50px; min-width: 50px; font-size: 11px; }
+    .asset-metrics { font-size: 10px; letter-spacing: -0.02em; }
+    .asset-label { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">声ツールの試作 3/3</p>
+      <h1>フリーズと聴き比べ</h1>
+      <p class="lead">音はすべて元の音の平均の大きさにそろえています（頭打ち 0.98）。1 つ鳴らすと、ほかは止まります。</p>
+    </div>
+    <button id="stop-all" class="btn ghost" type="button">すべて止める</button>
+  </header>
+  <p id="global-status" class="status" role="status"></p>
+
+  <main>
+    <section class="panel ear-panel" aria-labelledby="ear-title">
+      <h2 id="ear-title">耳で確かめてほしい所</h2>
+      <p class="hint">平らにした音（いちばん近い音・強さ 100%）の、その少し前から鳴ります。ボタンをもう一度押すと止まります。</p>
+      <div id="ear-spots" class="ear-grid"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="materials-title">
+      <h2 id="materials-title">素材ごとの聴き比べ</h2>
+      <p class="hint">波形の上に、検出した高さの線を重ねています。青が自信のある所、灰色が自信の低い所（cm &gt; 0.3 または補正が掛かったフレーム）です。音量は元の音の平均の大きさにそろえるための増減です。</p>
+      <div id="materials"></div>
+    </section>
+
+    <section class="panel" id="custom-panel" aria-labelledby="custom-title">
+      <h2 id="custom-title">手元の音声ファイルで試す</h2>
+      <p class="hint">音声ファイルをここに落とすか、押して選んでください（WAV / MP3 など、ブラウザで読めるもの）。検出・平らにする・フリーズは Web Worker で計算します。</p>
+      <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="音声ファイルを選ぶ">
+        <input id="file-input" type="file" accept="audio/*" hidden>
+        <span id="drop-text">ここに音声ファイルを落とす / 押して選ぶ</span>
+      </div>
+      <p id="custom-status" class="status" role="status"></p>
+      <div id="custom-body" class="custom-body" hidden>
+        <div id="custom-meta" class="custom-meta"></div>
+        <div class="wave-wrap"><canvas id="custom-canvas" class="wave" height="96" aria-label="手元の音声の波形と検出した高さ"></canvas></div>
+        <div class="legend">
+          <span><i class="swatch confident"></i>検出した高さ（自信あり）</span>
+          <span><i class="swatch low"></i>自信の低い所（灰色）</span>
+        </div>
+        <div class="custom-controls">
+          <div class="control-group">
+            <h3>平らにする</h3>
+            <label>設定
+              <select id="custom-setting">
+                <option value="site" selected>サイトの設定（既定）</option>
+                <option value="vst">VST の設定</option>
+              </select>
+            </label>
+            <label>目標の音 <select id="custom-note"></select></label>
+            <label>強さ
+              <input id="custom-strength" type="range" min="0" max="100" step="5" value="100">
+              <span id="custom-strength-value">100%</span>
+            </label>
+          </div>
+          <div class="control-group">
+            <h3>フリーズ</h3>
+            <label>位置
+              <input id="custom-position" type="range" min="0" max="1" step="0.001" value="0">
+              <span id="custom-position-value">0.000 秒</span>
+            </label>
+            <label>長さ
+              <select id="custom-seconds">
+                <option value="0.5">0.5 秒</option>
+                <option value="1">1 秒</option>
+                <option value="2" selected>2 秒</option>
+                <option value="5">5 秒</option>
+                <option value="10">10 秒</option>
+              </select>
+            </label>
+            <label>取り込み幅
+              <select id="custom-window">
+                <option value="20">20 ms</option>
+                <option value="40">40 ms</option>
+                <option value="60" selected>60 ms</option>
+                <option value="100">100 ms</option>
+                <option value="150">150 ms</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="custom-results">
+          <h3>結果</h3>
+          <div id="custom-original-row" class="asset-row"></div>
+          <div id="custom-flatten-row" class="asset-row"></div>
+          <div id="custom-freeze-row" class="asset-row"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="./data.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var DATA = window.VOICE_LAB_DATA;
+  var globalStatus = document.getElementById('global-status');
+  if (!DATA || !Array.isArray(DATA.materials)) {
+    globalStatus.textContent = '聴き比べのデータ (data.js) が読み込めませんでした。';
+    return;
+  }
+
+  var NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  function noteName(midi) {
+    var m = Math.round(Number(midi));
+    return NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+  }
+  function fmtSigned(v, digits) {
+    if (v == null || !Number.isFinite(v)) return '—';
+    var d = digits == null ? 2 : digits;
+    return (v >= 0 ? '+' : '') + v.toFixed(d);
+  }
+  function fmtPct(v) {
+    if (v == null || !Number.isFinite(v)) return '—';
+    return v.toFixed(1) + '%';
+  }
+  function fmtDb(v) {
+    if (v == null || !Number.isFinite(v)) return '—';
+    return (v >= 0 ? '+' : '') + v.toFixed(1) + ' dB';
+  }
+  function fmtSec(v) { return Number(v).toFixed(2) + ' 秒'; }
+  function dbOf(gain) { return gain > 0 ? 20 * Math.log10(gain) : -Infinity; }
+  function playGainFor(origRms, rms, peak) {
+    if (!(rms > 0)) return 1;
+    var raw = origRms / rms;
+    var capped = peak > 0 ? Math.min(raw, 0.98 / peak) : raw;
+    return capped > 0 ? capped : 0;
+  }
+  function setGlobalStatus(text, isError) {
+    globalStatus.textContent = text || '';
+    globalStatus.className = 'status' + (isError ? ' error' : '');
+  }
+  function deviationText(dev, includeWithin) {
+    var d = dev || {};
+    var s = '目標差 ' + fmtSigned(d.medianSignedCents, 2) + ' cent';
+    if (includeWithin !== false) s += '・10c以内 ' + fmtPct(d.within10Pct);
+    return s;
+  }
+  function flattenMetrics(item) {
+    return deviationText(item.deviation, true) + '・音量 ' + fmtDb(item.playGainDb) + '・' + fmtSec(item.duration);
+  }
+  function freezeMetrics(item, position) {
+    if (item.method === 'freeze') {
+      return '目標差 —・音量 ' + fmtDb(item.playGainDb) + '・' + fmtSec(item.duration) + '・位置 ' + Number(position).toFixed(3) + ' 秒';
+    }
+    return deviationText(item.deviation, true) + '・音量 ' + fmtDb(item.playGainDb) + '・' + fmtSec(item.duration);
+  }
+
+  //==== 再生 (1 つ鳴らすと、ほかは止まる) ====
+  var audioCtx = null;
+  var bufferCache = new Map();
+  var currentPlay = null;
+  var playSeq = 0;
+
+  function getCtx() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+    }
+    return audioCtx;
+  }
+  async function getBuffer(asset) {
+    if (asset.buffer) return asset.buffer;
+    if (bufferCache.has(asset.url)) return bufferCache.get(asset.url);
+    var res = await fetch(asset.url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    var arr = await res.arrayBuffer();
+    var ctx = getCtx();
+    var buf = await ctx.decodeAudioData(arr);
+    bufferCache.set(asset.url, buf);
+    return buf;
+  }
+  function updateButtons() {
+    var buttons = document.querySelectorAll('button[data-asset-key]');
+    for (var i = 0; i < buttons.length; ++i) {
+      var btn = buttons[i];
+      var playing = !!(currentPlay && btn.getAttribute('data-asset-key') === currentPlay.assetKey);
+      btn.textContent = playing ? '停止' : (btn.getAttribute('data-default-label') || '再生');
+      if (playing) btn.classList.add('playing');
+      else btn.classList.remove('playing');
+    }
+  }
+  function stopCurrent() {
+    playSeq++;
+    if (currentPlay) {
+      var source = currentPlay.source;
+      currentPlay = null;
+      try { source.onended = null; source.stop(); } catch (e) { /* already ended */ }
+    }
+    updateButtons();
+  }
+  async function playAsset(asset, assetKey, startOffset, btn) {
+    if (currentPlay && currentPlay.assetKey === assetKey) {
+      stopCurrent();
+      return;
+    }
+    stopCurrent();
+    var seq = playSeq;
+    if (btn) btn.textContent = '読込中…';
+    try {
+      var ctx = getCtx();
+      if (ctx.state === 'suspended') await ctx.resume();
+      var buf = await getBuffer(asset);
+      if (seq !== playSeq) { updateButtons(); return; }
+      var source = ctx.createBufferSource();
+      source.buffer = buf;
+      var gain = ctx.createGain();
+      gain.gain.value = asset.playGain != null ? asset.playGain : Math.pow(10, (asset.playGainDb || 0) / 20);
+      source.connect(gain);
+      gain.connect(ctx.destination);
+      var offset = Math.max(0, Math.min(startOffset || 0, Math.max(0, buf.duration - 0.01)));
+      source.onended = function () {
+        if (currentPlay && currentPlay.source === source) {
+          currentPlay = null;
+          updateButtons();
+        }
+      };
+      source.start(0, offset);
+      currentPlay = { source: source, gain: gain, assetKey: assetKey, asset: asset, offset: offset };
+      updateButtons();
+    } catch (err) {
+      if (seq === playSeq) {
+        updateButtons();
+        setGlobalStatus('再生できませんでした: ' + (err && err.message ? err.message : String(err)), true);
+      }
+    }
+  }
+  function makePlayButton(asset, assetKey, startOffset, label, extraClass) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn play-btn' + (extraClass ? ' ' + extraClass : '');
+    var text = label || '再生';
+    btn.textContent = text;
+    btn.setAttribute('data-asset-key', assetKey);
+    btn.setAttribute('data-default-label', text);
+    btn.addEventListener('click', function () { playAsset(asset, assetKey, startOffset || 0, btn); });
+    return btn;
+  }
+  document.getElementById('stop-all').addEventListener('click', function () {
+    stopCurrent();
+  });
+
+  //==== 波形と高さの線 ====
+  function drawWaveCanvas(canvas, waveform, pitch, duration) {
+    if (!canvas || !waveform) return;
+    var rect = canvas.getBoundingClientRect();
+    var cssW = Math.max(120, Math.round(rect.width || canvas.parentElement && canvas.parentElement.clientWidth || 300));
+    var cssH = Math.max(60, Math.round(rect.height || 96));
+    var dpr = window.devicePixelRatio || 1;
+    var pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+    ctx.strokeStyle = '#d0e0ee';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, cssH / 2);
+    ctx.lineTo(cssW, cssH / 2);
+    ctx.stroke();
+
+    var pad = 6;
+    var mid = cssH / 2;
+    var scale = (cssH / 2 - pad) / Math.max(1e-6, waveform.maxAbs || 1);
+    var buckets = waveform.min.length;
+    ctx.strokeStyle = '#14233f';
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (var b = 0; b < buckets; ++b) {
+      var x = (b + 0.5) / buckets * cssW;
+      var y0 = mid - waveform.max[b] * scale;
+      var y1 = mid - waveform.min[b] * scale;
+      if (y1 < y0 + 0.5) y1 = y0 + 0.5;
+      ctx.moveTo(x, y0);
+      ctx.lineTo(x, y1);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    if (!pitch || !pitch.f || !pitch.f.length) return;
+    var t = pitch.t, f = pitch.f, low = pitch.low;
+    var minF = Infinity, maxF = 0;
+    for (var i = 0; i < f.length; ++i) {
+      if (f[i] < minF) minF = f[i];
+      if (f[i] > maxF) maxF = f[i];
+    }
+    if (!(minF > 0) || !(maxF > 0)) return;
+    if (maxF / minF < 1.1) { minF *= 0.9; maxF *= 1.1; }
+    var padF = Math.max(0.02, (maxF - minF) * 0.1);
+    minF = Math.max(20, minF - padF);
+    maxF = maxF + padF;
+    var logRange = Math.log2(maxF / minF);
+    function mapX(sec) {
+      return Math.max(0, Math.min(cssW, sec / Math.max(0.001, duration) * cssW));
+    }
+    function mapY(hz) {
+      return cssH - pad - (Math.log2(hz / minF) / logRange) * (cssH - 2 * pad);
+    }
+    var prevX = 0, prevY = 0, prevT = -1, prevLow = 0, havePrev = false;
+    for (var k = 0; k < f.length; ++k) {
+      var px = mapX(t[k]);
+      var py = mapY(f[k]);
+      var isLow = !!low[k];
+      if (havePrev && (t[k] - prevT) < 0.05) {
+        ctx.strokeStyle = (isLow || prevLow) ? '#7f8fa3' : '#0d4f8c';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(prevX, prevY);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = isLow ? '#7f8fa3' : '#0d4f8c';
+        ctx.beginPath();
+        ctx.arc(px, py, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      prevX = px; prevY = py; prevT = t[k]; prevLow = isLow; havePrev = true;
+    }
+  }
+
+  var canvasJobs = [];
+  function redrawAll() {
+    for (var i = 0; i < canvasJobs.length; ++i) {
+      var job = canvasJobs[i];
+      var data = job.getData();
+      if (!data) continue;
+      var rect = job.canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) continue;
+      drawWaveCanvas(job.canvas, data.waveform, data.pitch, data.duration);
+    }
+  }
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(redrawAll, 120);
+  });
+
+  //==== 素材ごとの表示 ====
+  function assetRow(asset, metricsText, labelText, noteText) {
+    var row = document.createElement('div');
+    row.className = 'asset-row';
+    var btn = makePlayButton(asset, asset.url, 0, '再生');
+    row.appendChild(btn);
+    var main = document.createElement('div');
+    main.className = 'asset-main';
+    var label = document.createElement('div');
+    label.className = 'asset-label';
+    label.textContent = labelText || asset.label;
+    main.appendChild(label);
+    var metrics = document.createElement('div');
+    metrics.className = 'asset-metrics';
+    metrics.textContent = metricsText;
+    main.appendChild(metrics);
+    if (noteText) {
+      var note = document.createElement('div');
+      note.className = 'asset-note';
+      note.textContent = noteText;
+      main.appendChild(note);
+    }
+    row.appendChild(main);
+    return row;
+  }
+
+  function renderMaterials() {
+    var host = document.getElementById('materials');
+    for (var mi = 0; mi < DATA.materials.length; ++mi) {
+      (function (m) {
+        var card = document.createElement('article');
+        card.className = 'material';
+        card.setAttribute('data-id', m.id);
+
+        var head = document.createElement('div');
+        head.className = 'mat-head';
+        var h3 = document.createElement('h3');
+        h3.textContent = m.label;
+        var meta = document.createElement('span');
+        meta.className = 'mat-meta';
+        meta.textContent = fmtSec(m.duration) + '・検出 ' + m.noteLabel + '・目標 ' + m.noteLabel;
+        head.appendChild(h3);
+        head.appendChild(meta);
+        card.appendChild(head);
+
+        var waveWrap = document.createElement('div');
+        waveWrap.className = 'wave-wrap';
+        var canvas = document.createElement('canvas');
+        canvas.className = 'wave';
+        canvas.height = 96;
+        canvas.setAttribute('aria-label', m.label + 'の波形と検出した高さ');
+        waveWrap.appendChild(canvas);
+        card.appendChild(waveWrap);
+        canvasJobs.push({
+          canvas: canvas,
+          getData: function () { return { waveform: m.waveform, pitch: m.pitch, duration: m.duration }; }
+        });
+
+        var legend = document.createElement('div');
+        legend.className = 'legend';
+        legend.innerHTML = '<span><i class="swatch confident"></i>検出した高さ（自信あり）</span><span><i class="swatch low"></i>自信の低い所（灰色）</span>';
+        card.appendChild(legend);
+
+        card.appendChild(assetRow(m.original, flattenMetrics(m.original), m.original.label));
+
+        var g1 = document.createElement('div');
+        g1.className = 'group-title';
+        g1.textContent = '平らにする・いちばん近い音・強さ 100%（サイトの設定と VST の設定を並べて比べる）';
+        card.appendChild(g1);
+
+        var site = m.flatten.find(function (x) { return x.key === 'flat100'; });
+        var vst = m.flatten.find(function (x) { return x.key === 'flat100vst'; });
+        var compare = document.createElement('div');
+        compare.className = 'compare-grid';
+        [['サイトの設定', site], ['VST の設定', vst]].forEach(function (pair) {
+          if (!pair[1]) return;
+          var col = document.createElement('div');
+          col.className = 'compare-col';
+          var tag = document.createElement('div');
+          tag.className = 'compare-tag';
+          tag.textContent = pair[0];
+          col.appendChild(tag);
+          var item = pair[1];
+          col.appendChild(assetRow(item, flattenMetrics(item), item.label + '（目標 ' + item.targetLabel + '）'));
+          compare.appendChild(col);
+        });
+        card.appendChild(compare);
+
+        var g2 = document.createElement('div');
+        g2.className = 'group-title';
+        g2.textContent = '平らにする（ほか）';
+        card.appendChild(g2);
+        m.flatten.forEach(function (item) {
+          if (item.key === 'flat100' || item.key === 'flat100vst') return;
+          card.appendChild(assetRow(item, flattenMetrics(item), item.label + '（目標 ' + item.targetLabel + '）'));
+        });
+
+        var g3 = document.createElement('div');
+        g3.className = 'group-title';
+        g3.textContent = 'フリーズ（位置 ' + Number(m.freeze.position).toFixed(3) + ' 秒・長さ ' + Number(m.freeze.seconds).toFixed(1) + ' 秒・取り込み幅 ' + m.freeze.windowMs + ' ms）';
+        card.appendChild(g3);
+        m.freeze.items.forEach(function (item) {
+          var label = item.label;
+          if (item.targetLabel) label += '（目標 ' + item.targetLabel + '）';
+          card.appendChild(assetRow(item, freezeMetrics(item, m.freeze.position), label));
+        });
+
+        host.appendChild(card);
+      })(DATA.materials[mi]);
+    }
+  }
+
+  //==== 耳で確かめてほしい所 ====
+  var EAR_SPOTS = [
+    { id: 'real2', title: '実声2：2.83 秒付近', note: '音の飛びが 1 つある所', center: 2.83 },
+    { id: 'real7', title: '実声7：0.40〜0.47 秒付近', note: '0.40〜0.47 秒の間', center: 0.435 },
+    { id: 'real5', title: '実声5：3.3 秒付近', note: '3.3 秒付近', center: 3.3 }
+  ];
+  function renderEarSpots() {
+    var host = document.getElementById('ear-spots');
+    var lead = 0.35;
+    EAR_SPOTS.forEach(function (spot) {
+      var material = DATA.materials.find(function (m) { return m.id === spot.id; });
+      if (!material) return;
+      var site = material.flatten.find(function (x) { return x.key === 'flat100'; });
+      var vst = material.flatten.find(function (x) { return x.key === 'flat100vst'; });
+      var start = Math.max(0, spot.center - lead);
+      var card = document.createElement('div');
+      card.className = 'ear-card';
+      card.setAttribute('data-spot', spot.id);
+      var h3 = document.createElement('h3');
+      h3.textContent = spot.title;
+      var note = document.createElement('p');
+      note.className = 'ear-note';
+      note.textContent = spot.note + '・' + start.toFixed(2) + ' 秒（' + lead.toFixed(2) + ' 秒前）から再生';
+      card.appendChild(h3);
+      card.appendChild(note);
+      var buttons = document.createElement('div');
+      buttons.className = 'ear-buttons';
+      if (site) {
+        buttons.appendChild(makePlayButton(site, site.url, start, '少し前から聴く（サイトの設定）', 'ear-btn'));
+      }
+      if (vst) {
+        buttons.appendChild(makePlayButton(vst, vst.url, start, '少し前から聴く（VST の設定）', 'ear-btn'));
+      }
+      card.appendChild(buttons);
+      host.appendChild(card);
+    });
+  }
+
+  //==== 手元の音声ファイル ====
+  var worker = new Worker('./worker.js', { type: 'module' });
+  var workerSeq = 1;
+  var pendingWorker = new Map();
+  worker.onmessage = function (event) {
+    var msg = event.data || {};
+    var pending = pendingWorker.get(msg.id);
+    if (!pending) return;
+    pendingWorker.delete(msg.id);
+    if (msg.ok) pending.resolve(msg.result);
+    else pending.reject(new Error(msg.error || 'worker error'));
+  };
+  worker.onerror = function (event) {
+    var err = new Error(event.message || 'worker error');
+    pendingWorker.forEach(function (p) { p.reject(err); });
+    pendingWorker.clear();
+    setCustomStatus('計算でエラーが起きました: ' + err.message, true);
+  };
+  function workerCall(type, payload) {
+    return new Promise(function (resolve, reject) {
+      var id = workerSeq++;
+      pendingWorker.set(id, { resolve: resolve, reject: reject });
+      var msg = { type: type, id: id };
+      if (payload) {
+        for (var k in payload) if (Object.prototype.hasOwnProperty.call(payload, k)) msg[k] = payload[k];
+      }
+      worker.postMessage(msg);
+    });
+  }
+
+  var dropZone = document.getElementById('drop-zone');
+  var fileInput = document.getElementById('file-input');
+  var customStatus = document.getElementById('custom-status');
+  var customBody = document.getElementById('custom-body');
+  var customMeta = document.getElementById('custom-meta');
+  var customCanvas = document.getElementById('custom-canvas');
+  var customSetting = document.getElementById('custom-setting');
+  var customNote = document.getElementById('custom-note');
+  var customStrength = document.getElementById('custom-strength');
+  var customStrengthValue = document.getElementById('custom-strength-value');
+  var customPosition = document.getElementById('custom-position');
+  var customPositionValue = document.getElementById('custom-position-value');
+  var customSeconds = document.getElementById('custom-seconds');
+  var customWindow = document.getElementById('custom-window');
+  var customOriginalRow = document.getElementById('custom-original-row');
+  var customFlattenRow = document.getElementById('custom-flatten-row');
+  var customFreezeRow = document.getElementById('custom-freeze-row');
+
+  var custom = null;
+  var customFileToken = 0;
+  var flattenTimer = null;
+  var freezeTimer = null;
+
+  canvasJobs.push({
+    canvas: customCanvas,
+    getData: function () {
+      if (!custom || !custom.waveform) return null;
+      return { waveform: custom.waveform, pitch: custom.pitch, duration: custom.duration };
+    }
+  });
+
+  function setCustomStatus(text, isError) {
+    customStatus.textContent = text || '';
+    customStatus.className = 'status' + (isError ? ' error' : '');
+  }
+  function setRowMessage(row, text, isError) {
+    row.innerHTML = '';
+    var main = document.createElement('div');
+    main.className = 'asset-main';
+    var label = document.createElement('div');
+    label.className = 'asset-label';
+    label.textContent = text;
+    if (isError) label.style.color = '#9b2c2c';
+    main.appendChild(label);
+    row.appendChild(main);
+  }
+  function updateNoteSelect(detection, reset) {
+    var nearest = detection && detection.nearestNote != null ? detection.nearestNote : 60;
+    var currentVal = reset ? '' : customNote.value;
+    customNote.innerHTML = '';
+    var auto = document.createElement('option');
+    auto.value = '';
+    auto.textContent = 'いちばん近い音（自動: ' + noteName(nearest) + ' (' + nearest + ')）';
+    customNote.appendChild(auto);
+    for (var m = 36; m <= 84; ++m) {
+      var opt = document.createElement('option');
+      opt.value = String(m);
+      opt.textContent = noteName(m) + ' (' + m + ')';
+      customNote.appendChild(opt);
+    }
+    if (currentVal && currentVal !== '') customNote.value = currentVal;
+    else customNote.value = '';
+    if (custom) custom.noteChoice = customNote.value;
+  }
+  function customAssetBuffer(res) {
+    var ctx = getCtx();
+    var buf = ctx.createBuffer(res.channels.length, res.channels[0].length, res.sampleRate);
+    for (var c = 0; c < res.channels.length; ++c) buf.copyToChannel(res.channels[c], 0);
+    return buf;
+  }
+  function renderCustomOriginalRow() {
+    if (!custom) return;
+    var gain = playGainFor(custom.origRms, custom.origRms, custom.origPeak);
+    var asset = {
+      url: 'custom-original',
+      buffer: custom.buffer,
+      playGain: gain,
+      playGainDb: dbOf(gain),
+      duration: custom.duration,
+      label: '元の音'
+    };
+    var det = custom.detection || {};
+    var metrics = '目標差 ' + fmtSigned(det.medianSignedCents, 2) + ' cent・10c以内 ' + fmtPct(det.within10Pct)
+      + '・音量 ' + fmtDb(dbOf(gain)) + '・' + fmtSec(custom.duration);
+    customOriginalRow.innerHTML = '';
+    var row = assetRow(asset, metrics, '元の音（' + custom.file.name + '）');
+    customOriginalRow.appendChild(row.firstChild);
+    customOriginalRow.appendChild(row.lastChild);
+    updateButtons();
+  }
+  function applyCustomLoadResult(res, resetPosition) {
+    custom.detection = res.detection;
+    custom.origRms = res.rms;
+    custom.origPeak = res.peak;
+    custom.waveform = res.waveform;
+    custom.pitch = res.pitch;
+    if (resetPosition) {
+      var suggested = Number(res.detection.suggestedPosition);
+      if (!Number.isFinite(suggested)) suggested = custom.duration * 0.35;
+      custom.position = Math.max(0, Math.min(custom.duration, suggested));
+      customPosition.min = '0';
+      customPosition.max = String(custom.duration);
+      customPosition.value = String(custom.position);
+      customPositionValue.textContent = custom.position.toFixed(3) + ' 秒';
+    }
+    updateNoteSelect(res.detection, resetPosition);
+    var det = res.detection;
+    var stateText = det.state === 'done' ? '検出できました' : '高さは測れませんでした（' + det.state + '）';
+    customMeta.textContent = custom.file.name + '・' + fmtSec(custom.duration) + '・' + custom.sampleRate
+      + ' Hz・' + res.channels + ' チャンネル・' + stateText
+      + '・いちばん近い音 ' + noteName(det.nearestNote) + ' (' + det.nearestNote + ')'
+      + '・有声 ' + det.voicedFrames + ' フレーム・自信の低い所 ' + det.lowFrames + ' フレーム';
+    customBody.hidden = false;
+    renderCustomOriginalRow();
+    drawWaveCanvas(customCanvas, custom.waveform, custom.pitch, custom.duration);
+  }
+  function triggerCustomFlatten() {
+    if (!custom) return;
+    var fileToken = custom.token;
+    var job = ++custom.flattenToken;
+    var raise = custom.setting === 'vst';
+    var note = custom.noteChoice === '' ? null : Number(custom.noteChoice);
+    var strength = custom.strength;
+    var settingLabel = raise ? 'VST の設定' : 'サイトの設定';
+    setRowMessage(customFlattenRow, '平らにしています…（' + settingLabel + '・強さ ' + Math.round(strength * 100) + '%）');
+    workerCall('flatten', { note: note, strength: strength, raiseCorrections: raise }).then(function (res) {
+      if (!custom || fileToken !== custom.token || job !== custom.flattenToken) return;
+      if (currentPlay && currentPlay.assetKey === 'custom-flatten') stopCurrent();
+      custom.flattenResult = res;
+      var buf = customAssetBuffer(res);
+      var gain = playGainFor(custom.origRms, res.rms, res.peak);
+      var asset = {
+        url: 'custom-flatten',
+        buffer: buf,
+        playGain: gain,
+        playGainDb: dbOf(gain),
+        duration: res.duration,
+        label: '平らにした音'
+      };
+      var label = '平らにした音（目標 ' + noteName(res.note) + ' (' + res.note + ')・強さ ' + Math.round(res.strength * 100) + '%・' + settingLabel + '）';
+      var dev = res.deviation || {};
+      var metrics = '目標差 ' + fmtSigned(dev.medianSignedCents, 2) + ' cent・10c以内 ' + fmtPct(dev.within10Pct)
+        + '・音量 ' + fmtDb(dbOf(gain)) + '・' + fmtSec(res.duration);
+      customFlattenRow.innerHTML = '';
+      var row = assetRow(asset, metrics, label);
+      customFlattenRow.appendChild(row.firstChild);
+      customFlattenRow.appendChild(row.lastChild);
+      updateButtons();
+      setCustomStatus('平らにした音を作りました。');
+    }).catch(function (err) {
+      if (!custom || fileToken !== custom.token || job !== custom.flattenToken) return;
+      setRowMessage(customFlattenRow, '平らにできませんでした: ' + (err && err.message ? err.message : String(err)), true);
+    });
+  }
+  function triggerCustomFreeze() {
+    if (!custom) return;
+    var fileToken = custom.token;
+    var job = ++custom.freezeToken;
+    var position = custom.position;
+    var seconds = custom.seconds;
+    var windowMs = custom.windowMs;
+    setRowMessage(customFreezeRow, 'フリーズしています…（位置 ' + position.toFixed(3) + ' 秒・長さ ' + seconds + ' 秒）');
+    workerCall('freeze', { position: position, seconds: seconds, windowMs: windowMs }).then(function (res) {
+      if (!custom || fileToken !== custom.token || job !== custom.freezeToken) return;
+      if (currentPlay && currentPlay.assetKey === 'custom-freeze') stopCurrent();
+      custom.freezeResult = res;
+      var buf = customAssetBuffer(res);
+      var gain = playGainFor(custom.origRms, res.rms, res.peak);
+      var asset = {
+        url: 'custom-freeze',
+        buffer: buf,
+        playGain: gain,
+        playGainDb: dbOf(gain),
+        duration: res.duration,
+        label: 'フリーズした音'
+      };
+      var label = 'フリーズした音（位置 ' + Number(res.position).toFixed(3) + ' 秒・長さ ' + Number(res.seconds).toFixed(2)
+        + ' 秒・取り込み幅 ' + res.windowMs + ' ms' + (res.silent ? '・無音' : '') + '）';
+      var metrics = '目標差 —・音量 ' + fmtDb(dbOf(gain)) + '・' + fmtSec(res.duration) + '・位置 ' + Number(res.position).toFixed(3) + ' 秒';
+      customFreezeRow.innerHTML = '';
+      var row = assetRow(asset, metrics, label);
+      customFreezeRow.appendChild(row.firstChild);
+      customFreezeRow.appendChild(row.lastChild);
+      updateButtons();
+    }).catch(function (err) {
+      if (!custom || fileToken !== custom.token || job !== custom.freezeToken) return;
+      setRowMessage(customFreezeRow, 'フリーズできませんでした: ' + (err && err.message ? err.message : String(err)), true);
+    });
+  }
+  function reloadCustomDetection() {
+    if (!custom) return;
+    var fileToken = custom.token;
+    var raise = custom.setting === 'vst';
+    custom.flattenToken++;
+    setCustomStatus('設定を変えて検出し直しています…');
+    workerCall('load', {
+      sampleRate: custom.sampleRate,
+      channels: custom.channels.map(function (c) { return c.slice(); }),
+      raiseCorrections: raise
+    }).then(function (res) {
+      if (!custom || fileToken !== custom.token) return;
+      applyCustomLoadResult(res, false);
+      triggerCustomFlatten();
+    }).catch(function (err) {
+      if (!custom || fileToken !== custom.token) return;
+      setCustomStatus('検出し直せませんでした: ' + (err && err.message ? err.message : String(err)), true);
+    });
+  }
+
+  async function loadCustomFile(file) {
+    if (!file) return;
+    stopCurrent();
+    var token = ++customFileToken;
+    custom = null;
+    setCustomStatus('読み込み中…');
+    customBody.hidden = true;
+    customOriginalRow.innerHTML = '';
+    customFlattenRow.innerHTML = '';
+    customFreezeRow.innerHTML = '';
+    try {
+      var arr = await file.arrayBuffer();
+      var ctx = getCtx();
+      var buffer = await ctx.decodeAudioData(arr.slice(0));
+      if (token !== customFileToken) return;
+      var channels = [];
+      for (var c = 0; c < buffer.numberOfChannels; ++c) {
+        channels.push(Float32Array.from(buffer.getChannelData(c)));
+      }
+      var duration = buffer.duration;
+      custom = {
+        token: token,
+        file: file,
+        sampleRate: buffer.sampleRate,
+        channels: channels,
+        buffer: buffer,
+        duration: duration,
+        origRms: 0,
+        origPeak: 0,
+        detection: null,
+        waveform: null,
+        pitch: null,
+        flattenToken: 0,
+        freezeToken: 0,
+        flattenResult: null,
+        freezeResult: null,
+        noteChoice: '',
+        setting: 'site',
+        strength: 1,
+        position: Math.min(Math.max(0.05, duration * 0.35), Math.max(0, duration - 0.01)),
+        seconds: 2,
+        windowMs: 60
+      };
+      customSetting.value = 'site';
+      customStrength.value = '100';
+      customStrengthValue.textContent = '100%';
+      customSeconds.value = '2';
+      customWindow.value = '60';
+      customPosition.min = '0';
+      customPosition.max = String(duration);
+      customPosition.step = '0.001';
+      customPosition.value = String(custom.position);
+      customPositionValue.textContent = custom.position.toFixed(3) + ' 秒';
+      customBody.hidden = false;
+      setCustomStatus('検出しています…');
+      var res = await workerCall('load', {
+        sampleRate: buffer.sampleRate,
+        channels: channels.map(function (ch) { return ch.slice(); }),
+        raiseCorrections: false
+      });
+      if (token !== customFileToken) return;
+      applyCustomLoadResult(res, true);
+      setCustomStatus('検出しました。平らにした音とフリーズした音を作っています…');
+      triggerCustomFlatten();
+      triggerCustomFreeze();
+    } catch (err) {
+      if (token === customFileToken) {
+        setCustomStatus('このファイルは読めませんでした: ' + (err && err.message ? err.message : String(err)), true);
+      }
+    }
+  }
+
+  dropZone.addEventListener('click', function () { fileInput.click(); });
+  dropZone.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
+  fileInput.addEventListener('change', function () {
+    if (fileInput.files && fileInput.files[0]) loadCustomFile(fileInput.files[0]);
+    fileInput.value = '';
+  });
+  dropZone.addEventListener('dragover', function (e) {
+    e.preventDefault();
+    dropZone.classList.add('over');
+  });
+  dropZone.addEventListener('dragleave', function () { dropZone.classList.remove('over'); });
+  dropZone.addEventListener('drop', function (e) {
+    e.preventDefault();
+    dropZone.classList.remove('over');
+    var files = e.dataTransfer && e.dataTransfer.files;
+    if (files && files[0]) loadCustomFile(files[0]);
+  });
+  document.addEventListener('dragover', function (e) { e.preventDefault(); });
+  document.addEventListener('drop', function (e) { e.preventDefault(); });
+
+  customSetting.addEventListener('change', function () {
+    if (!custom) return;
+    custom.setting = customSetting.value;
+    reloadCustomDetection();
+  });
+  customNote.addEventListener('change', function () {
+    if (!custom) return;
+    custom.noteChoice = customNote.value;
+    if (flattenTimer) clearTimeout(flattenTimer);
+    flattenTimer = setTimeout(triggerCustomFlatten, 80);
+  });
+  customStrength.addEventListener('input', function () {
+    if (!custom) return;
+    custom.strength = Number(customStrength.value) / 100;
+    customStrengthValue.textContent = Math.round(custom.strength * 100) + '%';
+    if (flattenTimer) clearTimeout(flattenTimer);
+    flattenTimer = setTimeout(triggerCustomFlatten, 260);
+  });
+  customPosition.addEventListener('input', function () {
+    if (!custom) return;
+    custom.position = Number(customPosition.value);
+    customPositionValue.textContent = custom.position.toFixed(3) + ' 秒';
+    if (freezeTimer) clearTimeout(freezeTimer);
+    freezeTimer = setTimeout(triggerCustomFreeze, 260);
+  });
+  customSeconds.addEventListener('change', function () {
+    if (!custom) return;
+    custom.seconds = Number(customSeconds.value);
+    if (freezeTimer) clearTimeout(freezeTimer);
+    triggerCustomFreeze();
+  });
+  customWindow.addEventListener('change', function () {
+    if (!custom) return;
+    custom.windowMs = Number(customWindow.value);
+    if (freezeTimer) clearTimeout(freezeTimer);
+    triggerCustomFreeze();
+  });
+
+  renderEarSpots();
+  renderMaterials();
+  updateButtons();
+  // 初期描画 (レイアウト後に測る)
+  setTimeout(redrawAll, 0);
+
+  // 確認用 (テストから状態を見るため)
+  window.__voiceLab = {
+    state: function () {
+      return {
+        materials: DATA.materials.length,
+        playing: currentPlay ? currentPlay.assetKey : null,
+        playingOffset: currentPlay ? currentPlay.offset : null,
+        customLoaded: !!(custom && custom.detection),
+        customFlattenReady: !!(custom && custom.flattenResult),
+        customFreezeReady: !!(custom && custom.freezeResult),
+        customFile: custom ? custom.file.name : null
+      };
+    }
+  };
+})();
+</script>
+</body>
+</html>
