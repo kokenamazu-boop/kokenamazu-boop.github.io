@@ -519,6 +519,104 @@
   box-shadow: 3px 3px 0 #14233F;
 }
 
+/* 音声プレーヤー */
+.body .d-audio {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 1.4em;
+  padding: 12px 16px 12px 14px;
+  border: 1px solid #b9d2ea;
+  border-radius: 6px;
+  background: #fff;
+  color: #14233f;
+  line-height: 1.5;
+}
+.body .d-audio:not(.d-au-ready) .d-au-play,
+.body .d-audio:not(.d-au-ready) .d-au-main { display: none; }
+.body .d-audio audio { max-width: 100%; }
+.body .d-au-play {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #0d4f8c;
+  box-shadow: 3px 3px 0 #14233F;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.body .d-au-play:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #14233F;
+}
+.body .d-au-play svg {
+  width: 18px;
+  height: 18px;
+  fill: #fff;
+}
+.body .d-au-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.body .d-au-name {
+  font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.body .d-au-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.body .d-au-seek {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(#0d4f8c, #0d4f8c) 0/var(--p, 0%) 100% no-repeat, #d0e0ee;
+  cursor: pointer;
+  margin: 0;
+}
+.body .d-au-seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #0d4f8c;
+}
+.body .d-au-seek::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #0d4f8c;
+}
+.body .d-au-time {
+  flex: none;
+  font-size: 12px;
+  color: #526a82;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 560px) {
+  .body .d-au-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}
+
 /* リンクカード */
 .body a.d-card {
   position: relative;

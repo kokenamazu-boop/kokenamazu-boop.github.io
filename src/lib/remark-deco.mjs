@@ -11,7 +11,8 @@ const SIZE_NAMES = new Set(['tiny', 'small', 'big', 'bigger', 'huge']);
 const IMAGE_SIZE_CLASSES = { '小': 'd-img-s', '中': 'd-img-m', '大': 'd-img-l' };
 const BOX_TITLES = { memo: 'メモ', warn: '注意', danger: '警告' };
 const CONTAINER_NAMES = new Set(['memo', 'warn', 'danger', 'steps', 'fold', 'compare', 'row']);
-const LEAF_NAMES = new Set(['download', 'card']);
+const LEAF_NAMES = new Set(['download', 'card', 'audio']);
+const AUDIO_EXTS = new Set(['mp3', 'ogg', 'm4a', 'wav', 'oga', 'opus']);
 const SITE_ORIGIN = 'https://kokenamazu-boop.github.io';
 const EMBED_FETCH_TIMEOUT_MS = 8000;
 // 1 回のビルド中は同じ URL を二度取りに行かない（失敗も含めて使い回す）
@@ -127,6 +128,47 @@ function buildDownload(nameNodes, url) {
     href: url,
     download: true,
   }, children);
+}
+
+function isAudioUrl(url) {
+  const raw = String(url || '').trim();
+  if (!raw || /\s/.test(raw)) return false;
+  const m = raw.match(/^\/downloads\/[^?#]+\.([A-Za-z0-9]+)(?:[?#].*)?$/);
+  return !!m && AUDIO_EXTS.has(m[1].toLowerCase());
+}
+
+function buildAudio(nameNodes, url) {
+  return hEl('div', { className: ['d-audio'] }, [
+    hEl('button', {
+      type: 'button',
+      className: ['d-au-play'],
+      'aria-label': '再生',
+    }, [
+      hEl('svg', { viewBox: '0 0 18 18', 'aria-hidden': 'true', focusable: 'false' }, [
+        hEl('path', { d: 'M5 2.5v13l11-6.5z' }, []),
+      ]),
+    ]),
+    hEl('div', { className: ['d-au-main'] }, [
+      hEl('span', { className: ['d-au-name'] }, nameNodes),
+      hEl('div', { className: ['d-au-bar'] }, [
+        hEl('input', {
+          type: 'range',
+          className: ['d-au-seek'],
+          min: '0',
+          max: '1000',
+          step: '1',
+          value: '0',
+          'aria-label': '再生位置',
+        }, []),
+        hEl('span', { className: ['d-au-time'] }, [{ type: 'text', value: '0:00 / 0:00' }]),
+      ]),
+    ]),
+    hEl('audio', {
+      src: url,
+      preload: 'metadata',
+      controls: true,
+    }, []),
+  ]);
 }
 
 function buildCard(titleNodes, url) {
@@ -577,7 +619,7 @@ function tryLeafParagraph(node, source) {
   if (ch.length !== 2) return null;
   if (ch[0].type !== 'text' || ch[1].type !== 'link') return null;
   if (ch[0]._decoRaw) return null;
-  const m = String(ch[0].value || '').match(/^\s*::(download|card)\s*$/);
+  const m = String(ch[0].value || '').match(/^\s*::(download|card|audio)\s*$/);
   if (!m) return null;
   const kind = m[1];
   const link = ch[1];
@@ -586,9 +628,11 @@ function tryLeafParagraph(node, source) {
     const raw = rawSource(node, source);
     return makeRawParagraph(raw || toText(node));
   }
+  if (kind === 'audio' && !isAudioUrl(url)) return null;
   const labelNodes = Array.isArray(link.children) && link.children.length
     ? link.children
     : [{ type: 'text', value: url }];
+  if (kind === 'audio') return buildAudio(labelNodes, url);
   return kind === 'download' ? buildDownload(labelNodes, url) : buildCard(labelNodes, url);
 }
 
