@@ -392,6 +392,28 @@
   border: 0;
 }
 
+/* Gyazo の動画（再生ボタン付き。16:9 の枠は使わない） */
+.body .d-gvideo {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 1.4em;
+}
+.body .d-gvideo video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  max-height: 80vh;
+  margin: 0 auto;
+  border-radius: 6px;
+  background: #000;
+  object-fit: contain;
+}
+.body .d-gvideo.d-gvideo-portrait video {
+  width: auto;
+  height: auto;
+}
+
 /* 埋め込み（Adventar / Spotify / SoundCloud / X / Bandcamp / note / GitHub） */
 .body .d-embed {
   width: 100%;

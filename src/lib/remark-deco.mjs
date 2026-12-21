@@ -248,13 +248,29 @@ function parseVideoUrl(raw) {
     if (!m) return null;
     return { provider: 'nicovideo', src: `https://embed.nicovideo.jp/watch/${m[1]}` };
   }
+  if (host === 'i.gyazo.com') {
+    if (u.search || u.hash) return null;
+    const m = u.pathname.match(/^\/([A-Za-z0-9]+)\.mp4$/);
+    if (!m) return null;
+    return { provider: 'gyazo', src: `https://i.gyazo.com/${m[1]}.mp4` };
+  }
   return null;
 }
 
-function buildVideoNode(src) {
+function buildVideoNode(video) {
+  if (video.provider === 'gyazo') {
+    return hEl('div', { className: ['d-gvideo'] }, [
+      hEl('video', {
+        src: video.src,
+        controls: true,
+        playsinline: true,
+        preload: 'metadata',
+      }, []),
+    ]);
+  }
   return hEl('div', { className: ['d-video'] }, [
     hEl('iframe', {
-      src,
+      src: video.src,
       loading: 'lazy',
       allowfullscreen: true,
       title: '動画',
@@ -671,7 +687,7 @@ async function walkBlocks(node, source, state) {
       if (rawUrl) {
         const video = parseVideoUrl(rawUrl);
         if (video) {
-          node.children.splice(i, 1, buildVideoNode(video.src));
+          node.children.splice(i, 1, buildVideoNode(video));
           i--;
           continue;
         }

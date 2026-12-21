@@ -333,6 +333,21 @@ const cardImage = await postOgImage(post);
         const ss = String(s).padStart(2, '0');
         return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
       }
+      function setupGyazoVideos(root) {
+        for (const video of Array.from(root.querySelectorAll('.d-gvideo video'))) {
+          const box = video.parentElement;
+          if (!box) continue;
+          const mark = () => {
+            if (video.videoWidth && video.videoHeight && video.videoHeight > video.videoWidth) {
+              box.classList.add('d-gvideo-portrait');
+            } else {
+              box.classList.remove('d-gvideo-portrait');
+            }
+          };
+          if (video.readyState >= 1) mark();
+          else video.addEventListener('loadedmetadata', mark, { once: true });
+        }
+      }
       function setupAudioPlayers(root) {
         const scope = root || document;
         const boxes = Array.from(scope.querySelectorAll('.d-audio'));
@@ -406,6 +421,7 @@ const cardImage = await postOgImage(post);
           paint();
         }
       }
+      setupGyazoVideos(document);
       setupAudioPlayers(document);
       document.addEventListener('click', async (e) => {
         const target = e.target;
