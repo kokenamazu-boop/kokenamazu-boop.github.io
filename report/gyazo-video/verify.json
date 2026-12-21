@@ -1,0 +1,740 @@
+{
+  "article_test": {
+    "total": 22,
+    "passed": 22,
+    "pageErrors": [],
+    "results": [
+      {
+        "name": "HTMLにd-gvideoが2つ",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "name": "videoタグにcontrols/playsinline/preload/src",
+        "pass": true,
+        "detail": "<video src=\"https://i.gyazo.com/land123.mp4\" controls playsinline preload=\"metadata\">\n<video src=\"https://i.gyazo.com/port456.mp4\" controls playsinline preload=\"metadata\">"
+      },
+      {
+        "name": "autoplay/loopなし",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "name": "d-videoのiframeが2つ",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "name": "1440px video2つ再生可能metadata",
+        "pass": true,
+        "detail": "[{\"src\":\"https://i.gyazo.com/land123.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":712,\"h\":400.5,\"left\":364,\"right\":1076,\"vw\":640,\"vh\":360,\"parent\":\"d-gvideo\"},{\"src\":\"https://i.gyazo.com/port456.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":405,\"h\":720,\"left\":517.5,\"right\":922.5,\"vw\":720,\"vh\":1280,\"parent\":\"d-gvideo d-gvideo-portrait\"}]"
+      },
+      {
+        "name": "1440px video属性",
+        "pass": true,
+        "detail": "[{\"src\":\"https://i.gyazo.com/land123.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":712,\"h\":400.5,\"left\":364,\"right\":1076,\"vw\":640,\"vh\":360,\"parent\":\"d-gvideo\"},{\"src\":\"https://i.gyazo.com/port456.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":405,\"h\":720,\"left\":517.5,\"right\":922.5,\"vw\":720,\"vh\":1280,\"parent\":\"d-gvideo d-gvideo-portrait\"}]"
+      },
+      {
+        "name": "1440px 横長は本文幅いっぱい",
+        "pass": true,
+        "detail": "{\"v\":{\"src\":\"https://i.gyazo.com/land123.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":712,\"h\":400.5,\"left\":364,\"right\":1076,\"vw\":640,\"vh\":360,\"parent\":\"d-gvideo\"},\"bodyW\":712}"
+      },
+      {
+        "name": "1440px 縦長は高さ80vh以下・中央",
+        "pass": true,
+        "detail": "{\"src\":\"https://i.gyazo.com/port456.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":405,\"h\":720,\"left\":517.5,\"right\":922.5,\"vw\":720,\"vh\":1280,\"parent\":\"d-gvideo d-gvideo-portrait\"}"
+      },
+      {
+        "name": "1440px はみ出しなし",
+        "pass": true,
+        "detail": "{\"scrollW\":1440,\"innerW\":1440}"
+      },
+      {
+        "name": "1440px YouTube/ニコニコは16:9",
+        "pass": true,
+        "detail": "[{\"src\":\"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ\",\"w\":712,\"h\":400.5,\"parent\":\"d-video\",\"pr\":712,\"ph\":400.5},{\"src\":\"https://embed.nicovideo.jp/watch/sm9\",\"w\":712,\"h\":400.5,\"parent\":\"d-video\",\"pr\":712,\"ph\":400.5}]"
+      },
+      {
+        "name": "1440px d-gvideoはd-videoクラスでない",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "name": "1440px 無効URLは動画にならない",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "name": "390px video2つ再生可能metadata",
+        "pass": true,
+        "detail": "[{\"src\":\"https://i.gyazo.com/land123.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":342,\"h\":192.375,\"left\":24,\"right\":366,\"vw\":640,\"vh\":360,\"parent\":\"d-gvideo\"},{\"src\":\"https://i.gyazo.com/port456.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":342,\"h\":608,\"left\":24,\"right\":366,\"vw\":720,\"vh\":1280,\"parent\":\"d-gvideo d-gvideo-portrait\"}]"
+      },
+      {
+        "name": "390px video属性",
+        "pass": true,
+        "detail": "[{\"src\":\"https://i.gyazo.com/land123.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":342,\"h\":192.375,\"left\":24,\"right\":366,\"vw\":640,\"vh\":360,\"parent\":\"d-gvideo\"},{\"src\":\"https://i.gyazo.com/port456.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":342,\"h\":608,\"left\":24,\"right\":366,\"vw\":720,\"vh\":1280,\"parent\":\"d-gvideo d-gvideo-portrait\"}]"
+      },
+      {
+        "name": "390px 横長は本文幅いっぱい",
+        "pass": true,
+        "detail": "{\"v\":{\"src\":\"https://i.gyazo.com/land123.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":342,\"h\":192.375,\"left\":24,\"right\":366,\"vw\":640,\"vh\":360,\"parent\":\"d-gvideo\"},\"bodyW\":342}"
+      },
+      {
+        "name": "390px 縦長は高さ80vh以下・中央",
+        "pass": true,
+        "detail": "{\"src\":\"https://i.gyazo.com/port456.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":342,\"h\":608,\"left\":24,\"right\":366,\"vw\":720,\"vh\":1280,\"parent\":\"d-gvideo d-gvideo-portrait\"}"
+      },
+      {
+        "name": "390px はみ出しなし",
+        "pass": true,
+        "detail": "{\"scrollW\":390,\"innerW\":390}"
+      },
+      {
+        "name": "390px YouTube/ニコニコは16:9",
+        "pass": true,
+        "detail": "[{\"src\":\"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ\",\"w\":342,\"h\":192.375,\"parent\":\"d-video\",\"pr\":342,\"ph\":192.375},{\"src\":\"https://embed.nicovideo.jp/watch/sm9\",\"w\":342,\"h\":192.375,\"parent\":\"d-video\",\"pr\":342,\"ph\":192.375}]"
+      },
+      {
+        "name": "390px d-gvideoはd-videoクラスでない",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "name": "390px 無効URLは動画にならない",
+        "pass": true,
+        "detail": ""
+      },
+      {
+        "name": "ページ例外0",
+        "pass": true,
+        "detail": "[]"
+      },
+      {
+        "name": "外部通信なし",
+        "pass": true,
+        "detail": "[]"
+      }
+    ]
+  },
+  "write_test": {
+    "total": 43,
+    "passed": 43,
+    "pageErrors": [],
+    "stats": {
+      "gyazoRequests": [
+        "https://i.gyazo.com/vidport.mp4",
+        "https://i.gyazo.com/img123.mp4",
+        "https://i.gyazo.com/vidland.mp4",
+        "https://i.gyazo.com/vidport.mp4",
+        "https://i.gyazo.com/vidland.mp4",
+        "https://i.gyazo.com/vidport.mp4"
+      ],
+      "apiCalls": [
+        "GET https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main",
+        "GET https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+      ],
+      "esmHits": 108,
+      "esmMisses": [],
+      "blocked": [
+        "https://gyazo.com/delayvideo/raw",
+        "https://gyazo.com/delayvideo/raw",
+        "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+        "https://embed.nicovideo.jp/watch/sm9"
+      ]
+    },
+    "results": [
+      {
+        "name": "mp4貼り付け: すぐ動画の行（前後に空行）",
+        "pass": true,
+        "detail": "\"https://i.gyazo.com/vidland.mp4\\n\\n\""
+      },
+      {
+        "name": "mp4貼り付け: Gyazoへ確かめに行かない",
+        "pass": true,
+        "detail": "[]"
+      },
+      {
+        "name": "mp4貼り付け: 動画の札",
+        "pass": true,
+        "detail": "{\"n\":1,\"t\":\"動画\"}"
+      },
+      {
+        "name": "mp4貼り付け(既存段落の後): 空行を挟んで動画の行",
+        "pass": true,
+        "detail": "\"前の段落\\n\\nhttps://i.gyazo.com/vidland.mp4\\n\\n\""
+      },
+      {
+        "name": "ページ動画: まず今と同じ画像の行",
+        "pass": true,
+        "detail": "\"![画像](https://gyazo.com/delayvideo/raw)\""
+      },
+      {
+        "name": "ページ動画: 読めたら動画の行に置き換え",
+        "pass": true,
+        "detail": "\"https://i.gyazo.com/delayvideo.mp4\\n\\n\""
+      },
+      {
+        "name": "ページ動画: 置き換え後のカーソルはURLの直後",
+        "pass": true,
+        "detail": "{\"sel\":{\"head\":34,\"anchor\":34},\"idx\":34}"
+      },
+      {
+        "name": "ページ動画: Gyazo mp4を1回確かめた",
+        "pass": true,
+        "detail": "[\"https://i.gyazo.com/delayvideo.mp4\"]"
+      },
+      {
+        "name": "ページ動画: 動画の札",
+        "pass": true,
+        "detail": "{\"n\":1,\"t\":\"動画\"}"
+      },
+      {
+        "name": "ページ画像: errorなら画像の行のまま",
+        "pass": true,
+        "detail": "\"![画像](https://gyazo.com/img123/raw)\""
+      },
+      {
+        "name": "ページ画像: mp4を確認した",
+        "pass": true,
+        "detail": "[\"https://i.gyazo.com/img123.mp4\"]"
+      },
+      {
+        "name": "png貼り付け: 今のまま画像",
+        "pass": true,
+        "detail": "\"![画像](https://i.gyazo.com/pic123.png)\""
+      },
+      {
+        "name": "png貼り付け: mp4を確認しない",
+        "pass": true,
+        "detail": "[]"
+      },
+      {
+        "name": "返事なし: 5秒たっても画像の行のまま",
+        "pass": true,
+        "detail": "{\"d1\":\"![画像](https://gyazo.com/slow123/raw)\",\"d2\":\"![画像](https://gyazo.com/slow123/raw)\"}"
+      },
+      {
+        "name": "返事なし: 確認リクエストは1回",
+        "pass": true,
+        "detail": "[\"https://i.gyazo.com/slow123.mp4\"]"
+      },
+      {
+        "name": "待機中に同じ行へ続きを打ったら置き換えない",
+        "pass": true,
+        "detail": "\"![画像](https://gyazo.com/delayvideo/raw)続き\""
+      },
+      {
+        "name": "待機中に画像の行を直したら置き換えない",
+        "pass": true,
+        "detail": "\"![写真](https://gyazo.com/delayvideo/raw)\""
+      },
+      {
+        "name": "待機中削除前: 画像行が入っている",
+        "pass": true,
+        "detail": "\"前の行\\n\\n![画像](https://gyazo.com/delayvideo/raw)\""
+      },
+      {
+        "name": "待機中に画像の行を消したら置き換えない",
+        "pass": true,
+        "detail": "\"前の行\\n\""
+      },
+      {
+        "name": "待機中に次の行へ続きを打った時: 行を置換して続きを残す",
+        "pass": true,
+        "detail": "\"https://i.gyazo.com/delayvideo.mp4\\n\\n続き\""
+      },
+      {
+        "name": "待機中に次の行へ続きを打った時: カーソルは続きの後ろのまま",
+        "pass": true,
+        "detail": "{\"sel\":38,\"len\":38}"
+      },
+      {
+        "name": "待機中に別の行へカーソルを移した時: ほかの行を動かさず置換",
+        "pass": true,
+        "detail": "\"前の行\\n\\nhttps://i.gyazo.com/delayvideo.mp4\\n\\n\""
+      },
+      {
+        "name": "待機中に別の行へカーソルを移した時: カーソル位置そのまま",
+        "pass": true,
+        "detail": "{\"sel\":2}"
+      },
+      {
+        "name": "置換後のCtrl+Z: 画像の行に戻り本文が壊れない",
+        "pass": true,
+        "detail": "\"![画像](https://gyazo.com/vidland/raw)\""
+      },
+      {
+        "name": "埋め込み(既存): mp4 URLを入れると動画の行",
+        "pass": true,
+        "detail": "\"https://i.gyazo.com/vidland.mp4\\n\\n\""
+      },
+      {
+        "name": "埋め込み(mp4): 確かめに行かない",
+        "pass": true,
+        "detail": "[]"
+      },
+      {
+        "name": "埋め込み(ページ動画): 確かめて動画の行を入れる",
+        "pass": true,
+        "detail": "\"https://i.gyazo.com/vidport.mp4\\n\\n\""
+      },
+      {
+        "name": "埋め込み(ページ動画): 確認リクエスト1回",
+        "pass": true,
+        "detail": "[\"https://i.gyazo.com/vidport.mp4\"]"
+      },
+      {
+        "name": "埋め込み(ページ画像): 欄の下に案内を出す",
+        "pass": true,
+        "detail": "{\"msg\":\"Gyazo の画像は、本文にそのまま貼ってください\",\"panelHidden\":false,\"doc\":\"\"}"
+      },
+      {
+        "name": "埋め込み(ページ画像): メッセージは入力欄の下",
+        "pass": true,
+        "detail": "{\"below\":true}"
+      },
+      {
+        "name": "プレビュー: Gyazo video 2本",
+        "pass": true,
+        "detail": "[{\"src\":\"https://i.gyazo.com/vidland.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":712,\"h\":400.5,\"left\":364,\"right\":1076,\"vw\":640,\"vh\":360,\"box\":\"d-gvideo\"},{\"src\":\"https://i.gyazo.com/vidport.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":405,\"h\":720,\"left\":517.5,\"right\":922.5,\"vw\":720,\"vh\":1280,\"box\":\"d-gvideo d-gvideo-portrait\"}]"
+      },
+      {
+        "name": "プレビュー: controls/playsinline/preload/autoplayなし",
+        "pass": true,
+        "detail": "[{\"src\":\"https://i.gyazo.com/vidland.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":712,\"h\":400.5,\"left\":364,\"right\":1076,\"vw\":640,\"vh\":360,\"box\":\"d-gvideo\"},{\"src\":\"https://i.gyazo.com/vidport.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":405,\"h\":720,\"left\":517.5,\"right\":922.5,\"vw\":720,\"vh\":1280,\"box\":\"d-gvideo d-gvideo-portrait\"}]"
+      },
+      {
+        "name": "プレビュー: 横長は本文幅",
+        "pass": true,
+        "detail": "{\"src\":\"https://i.gyazo.com/vidland.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":712,\"h\":400.5,\"left\":364,\"right\":1076,\"vw\":640,\"vh\":360,\"box\":\"d-gvideo\"}"
+      },
+      {
+        "name": "プレビュー: 縦長は80vh以下・中央",
+        "pass": true,
+        "detail": "{\"src\":\"https://i.gyazo.com/vidport.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":405,\"h\":720,\"left\":517.5,\"right\":922.5,\"vw\":720,\"vh\":1280,\"box\":\"d-gvideo d-gvideo-portrait\"}"
+      },
+      {
+        "name": "プレビュー: YouTube/ニコニコは16:9のd-video",
+        "pass": true,
+        "detail": "[{\"src\":\"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ\",\"w\":712,\"h\":400.5},{\"src\":\"https://embed.nicovideo.jp/watch/sm9\",\"w\":712,\"h\":400.5}]"
+      },
+      {
+        "name": "プレビュー: はみ出しなし",
+        "pass": true,
+        "detail": "{\"vids\":[{\"src\":\"https://i.gyazo.com/vidland.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":712,\"h\":400.5,\"left\":364,\"right\":1076,\"vw\":640,\"vh\":360,\"box\":\"d-gvideo\"},{\"src\":\"https://i.gyazo.com/vidport.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"w\":405,\"h\":720,\"left\":517.5,\"right\":922.5,\"vw\":720,\"vh\":1280,\"box\":\"d-gvideo d-gvideo-portrait\"}],\"ifr\":[{\"src\":\"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ\",\"w\":712,\"h\":400.5},{\"src\":\"https://embed.nicovideo.jp/watch/sm9\",\"w\":712,\"h\":400.5}],\"previewW\":760,\"previewCW\":760,\"bodyW\":712,\"bodyLeft\":364,\"bodyRight\":1076,\"scrollW\":1440,\"innerW\":1440}"
+      },
+      {
+        "name": "プレビュー390: videoメタデータ2本",
+        "pass": true,
+        "detail": "[{\"w\":302,\"h\":169.875,\"left\":-387,\"right\":-85,\"vw\":640,\"vh\":360,\"ready\":4},{\"w\":302,\"h\":536.875,\"left\":-387,\"right\":-85,\"vw\":720,\"vh\":1280,\"ready\":4}]"
+      },
+      {
+        "name": "プレビュー390: 横長は本文幅",
+        "pass": true,
+        "detail": "{\"w\":302,\"h\":169.875,\"left\":-387,\"right\":-85,\"vw\":640,\"vh\":360,\"ready\":4}"
+      },
+      {
+        "name": "プレビュー390: 縦長ははみ出さず中央",
+        "pass": true,
+        "detail": "{\"w\":302,\"h\":536.875,\"left\":-387,\"right\":-85,\"vw\":720,\"vh\":1280,\"ready\":4}"
+      },
+      {
+        "name": "プレビュー390: はみ出しなし",
+        "pass": true,
+        "detail": "{\"vids\":[{\"w\":302,\"h\":169.875,\"left\":-387,\"right\":-85,\"vw\":640,\"vh\":360,\"ready\":4},{\"w\":302,\"h\":536.875,\"left\":-387,\"right\":-85,\"vw\":720,\"vh\":1280,\"ready\":4}],\"previewW\":350,\"previewCW\":350,\"bodyW\":302,\"bodyLeft\":-387,\"bodyRight\":-85}"
+      },
+      {
+        "name": "ページ例外0",
+        "pass": true,
+        "detail": "[]"
+      },
+      {
+        "name": "esm.shキャッシュミスなし",
+        "pass": true,
+        "detail": "[]"
+      },
+      {
+        "name": "モック外の外部通信なし(既存の埋め込みと画像を除く)",
+        "pass": true,
+        "detail": "[]"
+      }
+    ]
+  },
+  "nojs_test": {
+    "errors": [],
+    "info": [
+      {
+        "src": "https://i.gyazo.com/vidland.mp4",
+        "controls": true,
+        "playsInline": true,
+        "preload": "metadata",
+        "ready": 4,
+        "vw": 640,
+        "vh": 360,
+        "w": 712,
+        "h": 400.5
+      },
+      {
+        "src": "https://i.gyazo.com/vidport.mp4",
+        "controls": true,
+        "playsInline": true,
+        "preload": "metadata",
+        "ready": 4,
+        "vw": 720,
+        "vh": 1280,
+        "w": 712,
+        "h": 720
+      }
+    ]
+  },
+  "screenshots": {
+    "total": 23,
+    "passed": 23,
+    "pageErrors": [],
+    "results": [
+      {
+        "name": "記事 1440px: Gyazo動画2本が再生可能",
+        "pass": true,
+        "detail": "[{\"src\":\"https://i.gyazo.com/vidland.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"vw\":640,\"vh\":360,\"w\":712,\"h\":400.5,\"left\":364,\"right\":1076,\"box\":\"d-gvideo\"},{\"src\":\"https://i.gyazo.com/vidport.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"vw\":720,\"vh\":1280,\"w\":405,\"h\":720,\"left\":517.5,\"right\":922.5,\"box\":\"d-gvideo d-gvideo-portrait\"}]"
+      },
+      {
+        "name": "記事 1440px: 横長は本文幅・比率そのまま",
+        "pass": true,
+        "detail": "{\"src\":\"https://i.gyazo.com/vidland.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"vw\":640,\"vh\":360,\"w\":712,\"h\":400.5,\"left\":364,\"right\":1076,\"box\":\"d-gvideo\"}"
+      },
+      {
+        "name": "記事 1440px: 縦長は80vh以下・比率そのまま・中央",
+        "pass": true,
+        "detail": "{\"src\":\"https://i.gyazo.com/vidport.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"vw\":720,\"vh\":1280,\"w\":405,\"h\":720,\"left\":517.5,\"right\":922.5,\"box\":\"d-gvideo d-gvideo-portrait\"}"
+      },
+      {
+        "name": "記事 1440px: YouTube/ニコニコは16:9",
+        "pass": true,
+        "detail": "[{\"src\":\"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ\",\"w\":712,\"h\":400.5},{\"src\":\"https://embed.nicovideo.jp/watch/sm9\",\"w\":712,\"h\":400.5}]"
+      },
+      {
+        "name": "記事 1440px: はみ出しなし",
+        "pass": true,
+        "detail": "{\"sw\":1440,\"iw\":1440}"
+      },
+      {
+        "name": "記事 390px: Gyazo動画2本が再生可能",
+        "pass": true,
+        "detail": "[{\"src\":\"https://i.gyazo.com/vidland.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"vw\":640,\"vh\":360,\"w\":342,\"h\":192.375,\"left\":24,\"right\":366,\"box\":\"d-gvideo\"},{\"src\":\"https://i.gyazo.com/vidport.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"vw\":720,\"vh\":1280,\"w\":342,\"h\":608,\"left\":24,\"right\":366,\"box\":\"d-gvideo d-gvideo-portrait\"}]"
+      },
+      {
+        "name": "記事 390px: 横長は本文幅・比率そのまま",
+        "pass": true,
+        "detail": "{\"src\":\"https://i.gyazo.com/vidland.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"vw\":640,\"vh\":360,\"w\":342,\"h\":192.375,\"left\":24,\"right\":366,\"box\":\"d-gvideo\"}"
+      },
+      {
+        "name": "記事 390px: 縦長は80vh以下・比率そのまま・中央",
+        "pass": true,
+        "detail": "{\"src\":\"https://i.gyazo.com/vidport.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"vw\":720,\"vh\":1280,\"w\":342,\"h\":608,\"left\":24,\"right\":366,\"box\":\"d-gvideo d-gvideo-portrait\"}"
+      },
+      {
+        "name": "記事 390px: YouTube/ニコニコは16:9",
+        "pass": true,
+        "detail": "[{\"src\":\"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ\",\"w\":342,\"h\":192.375},{\"src\":\"https://embed.nicovideo.jp/watch/sm9\",\"w\":342,\"h\":192.375}]"
+      },
+      {
+        "name": "記事 390px: はみ出しなし",
+        "pass": true,
+        "detail": "{\"sw\":390,\"iw\":390}"
+      },
+      {
+        "name": "プレビュー 1440px: Gyazo動画2本が再生可能",
+        "pass": true,
+        "detail": "[{\"src\":\"https://i.gyazo.com/vidland.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"vw\":640,\"vh\":360,\"w\":712,\"h\":400.5,\"left\":364,\"right\":1076,\"box\":\"d-gvideo\"},{\"src\":\"https://i.gyazo.com/vidport.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"vw\":720,\"vh\":1280,\"w\":405,\"h\":720,\"left\":517.5,\"right\":922.5,\"box\":\"d-gvideo d-gvideo-portrait\"}]"
+      },
+      {
+        "name": "プレビュー 1440px: 横長は本文幅・比率そのまま",
+        "pass": true,
+        "detail": "{\"src\":\"https://i.gyazo.com/vidland.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"vw\":640,\"vh\":360,\"w\":712,\"h\":400.5,\"left\":364,\"right\":1076,\"box\":\"d-gvideo\"}"
+      },
+      {
+        "name": "プレビュー 1440px: 縦長は80vh以下・比率そのまま・中央",
+        "pass": true,
+        "detail": "{\"src\":\"https://i.gyazo.com/vidport.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"vw\":720,\"vh\":1280,\"w\":405,\"h\":720,\"left\":517.5,\"right\":922.5,\"box\":\"d-gvideo d-gvideo-portrait\"}"
+      },
+      {
+        "name": "プレビュー 1440px: YouTube/ニコニコは16:9",
+        "pass": true,
+        "detail": "[{\"src\":\"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ\",\"w\":712,\"h\":400.5},{\"src\":\"https://embed.nicovideo.jp/watch/sm9\",\"w\":712,\"h\":400.5}]"
+      },
+      {
+        "name": "プレビュー 1440px: プレビュー内にはみ出しなし",
+        "pass": true,
+        "detail": "{\"scrollW\":760,\"clientW\":760,\"scrollH\":2328,\"clientH\":2328}"
+      },
+      {
+        "name": "プレビュー 390px: Gyazo動画2本が再生可能",
+        "pass": true,
+        "detail": "[{\"src\":\"https://i.gyazo.com/vidland.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"vw\":640,\"vh\":360,\"w\":302,\"h\":169.875,\"left\":-387,\"right\":-85,\"box\":\"d-gvideo\"},{\"src\":\"https://i.gyazo.com/vidport.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"vw\":720,\"vh\":1280,\"w\":302,\"h\":536.875,\"left\":-387,\"right\":-85,\"box\":\"d-gvideo d-gvideo-portrait\"}]"
+      },
+      {
+        "name": "プレビュー 390px: 横長は本文幅・比率そのまま",
+        "pass": true,
+        "detail": "{\"src\":\"https://i.gyazo.com/vidland.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"vw\":640,\"vh\":360,\"w\":302,\"h\":169.875,\"left\":-387,\"right\":-85,\"box\":\"d-gvideo\"}"
+      },
+      {
+        "name": "プレビュー 390px: 縦長は80vh以下・比率そのまま・中央",
+        "pass": true,
+        "detail": "{\"src\":\"https://i.gyazo.com/vidport.mp4\",\"controls\":true,\"playsInline\":true,\"preload\":\"metadata\",\"autoplay\":false,\"loop\":false,\"ready\":4,\"vw\":720,\"vh\":1280,\"w\":302,\"h\":536.875,\"left\":-387,\"right\":-85,\"box\":\"d-gvideo d-gvideo-portrait\"}"
+      },
+      {
+        "name": "プレビュー 390px: YouTube/ニコニコは16:9",
+        "pass": true,
+        "detail": "[{\"src\":\"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ\",\"w\":302,\"h\":169.875},{\"src\":\"https://embed.nicovideo.jp/watch/sm9\",\"w\":302,\"h\":169.875}]"
+      },
+      {
+        "name": "プレビュー 390px: プレビュー内にはみ出しなし",
+        "pass": true,
+        "detail": "{\"scrollW\":350,\"clientW\":350,\"scrollH\":1582,\"clientH\":1582}"
+      },
+      {
+        "name": "エディタ1440: Gyazo動画2行とYouTube行に「動画」の札",
+        "pass": true,
+        "detail": "[\"動画\",\"動画\",\"動画\"]"
+      },
+      {
+        "name": "ページ例外0",
+        "pass": true,
+        "detail": "[]"
+      },
+      {
+        "name": "モック外の外部通信なし",
+        "pass": true,
+        "detail": "[]"
+      }
+    ],
+    "metrics": {
+      "article-1440": {
+        "vids": [
+          {
+            "src": "https://i.gyazo.com/vidland.mp4",
+            "controls": true,
+            "playsInline": true,
+            "preload": "metadata",
+            "autoplay": false,
+            "loop": false,
+            "ready": 4,
+            "vw": 640,
+            "vh": 360,
+            "w": 712,
+            "h": 400.5,
+            "left": 364,
+            "right": 1076,
+            "box": "d-gvideo"
+          },
+          {
+            "src": "https://i.gyazo.com/vidport.mp4",
+            "controls": true,
+            "playsInline": true,
+            "preload": "metadata",
+            "autoplay": false,
+            "loop": false,
+            "ready": 4,
+            "vw": 720,
+            "vh": 1280,
+            "w": 405,
+            "h": 720,
+            "left": 517.5,
+            "right": 922.5,
+            "box": "d-gvideo d-gvideo-portrait"
+          }
+        ],
+        "ifr": [
+          {
+            "src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+            "w": 712,
+            "h": 400.5
+          },
+          {
+            "src": "https://embed.nicovideo.jp/watch/sm9",
+            "w": 712,
+            "h": 400.5
+          }
+        ],
+        "bodyW": 712,
+        "bodyLeft": 364,
+        "bodyRight": 1076,
+        "docScrollW": 1440,
+        "innerW": 1440,
+        "preview": null
+      },
+      "article-390": {
+        "vids": [
+          {
+            "src": "https://i.gyazo.com/vidland.mp4",
+            "controls": true,
+            "playsInline": true,
+            "preload": "metadata",
+            "autoplay": false,
+            "loop": false,
+            "ready": 4,
+            "vw": 640,
+            "vh": 360,
+            "w": 342,
+            "h": 192.375,
+            "left": 24,
+            "right": 366,
+            "box": "d-gvideo"
+          },
+          {
+            "src": "https://i.gyazo.com/vidport.mp4",
+            "controls": true,
+            "playsInline": true,
+            "preload": "metadata",
+            "autoplay": false,
+            "loop": false,
+            "ready": 4,
+            "vw": 720,
+            "vh": 1280,
+            "w": 342,
+            "h": 608,
+            "left": 24,
+            "right": 366,
+            "box": "d-gvideo d-gvideo-portrait"
+          }
+        ],
+        "ifr": [
+          {
+            "src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+            "w": 342,
+            "h": 192.375
+          },
+          {
+            "src": "https://embed.nicovideo.jp/watch/sm9",
+            "w": 342,
+            "h": 192.375
+          }
+        ],
+        "bodyW": 342,
+        "bodyLeft": 24,
+        "bodyRight": 366,
+        "docScrollW": 390,
+        "innerW": 390,
+        "preview": null
+      },
+      "preview-1440": {
+        "vids": [
+          {
+            "src": "https://i.gyazo.com/vidland.mp4",
+            "controls": true,
+            "playsInline": true,
+            "preload": "metadata",
+            "autoplay": false,
+            "loop": false,
+            "ready": 4,
+            "vw": 640,
+            "vh": 360,
+            "w": 712,
+            "h": 400.5,
+            "left": 364,
+            "right": 1076,
+            "box": "d-gvideo"
+          },
+          {
+            "src": "https://i.gyazo.com/vidport.mp4",
+            "controls": true,
+            "playsInline": true,
+            "preload": "metadata",
+            "autoplay": false,
+            "loop": false,
+            "ready": 4,
+            "vw": 720,
+            "vh": 1280,
+            "w": 405,
+            "h": 720,
+            "left": 517.5,
+            "right": 922.5,
+            "box": "d-gvideo d-gvideo-portrait"
+          }
+        ],
+        "ifr": [
+          {
+            "src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+            "w": 712,
+            "h": 400.5
+          },
+          {
+            "src": "https://embed.nicovideo.jp/watch/sm9",
+            "w": 712,
+            "h": 400.5
+          }
+        ],
+        "bodyW": 712,
+        "bodyLeft": 364,
+        "bodyRight": 1076,
+        "docScrollW": 1440,
+        "innerW": 1440,
+        "preview": {
+          "scrollW": 760,
+          "clientW": 760,
+          "scrollH": 2328,
+          "clientH": 2328
+        }
+      },
+      "preview-390": {
+        "vids": [
+          {
+            "src": "https://i.gyazo.com/vidland.mp4",
+            "controls": true,
+            "playsInline": true,
+            "preload": "metadata",
+            "autoplay": false,
+            "loop": false,
+            "ready": 4,
+            "vw": 640,
+            "vh": 360,
+            "w": 302,
+            "h": 169.875,
+            "left": -387,
+            "right": -85,
+            "box": "d-gvideo"
+          },
+          {
+            "src": "https://i.gyazo.com/vidport.mp4",
+            "controls": true,
+            "playsInline": true,
+            "preload": "metadata",
+            "autoplay": false,
+            "loop": false,
+            "ready": 4,
+            "vw": 720,
+            "vh": 1280,
+            "w": 302,
+            "h": 536.875,
+            "left": -387,
+            "right": -85,
+            "box": "d-gvideo d-gvideo-portrait"
+          }
+        ],
+        "ifr": [
+          {
+            "src": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
+            "w": 302,
+            "h": 169.875
+          },
+          {
+            "src": "https://embed.nicovideo.jp/watch/sm9",
+            "w": 302,
+            "h": 169.875
+          }
+        ],
+        "bodyW": 302,
+        "bodyLeft": -387,
+        "bodyRight": -85,
+        "docScrollW": 887,
+        "innerW": 390,
+        "preview": {
+          "scrollW": 350,
+          "clientW": 350,
+          "scrollH": 1582,
+          "clientH": 1582
+        }
+      }
+    }
+  }
+}
