@@ -1280,6 +1280,26 @@
         height: 100%;
         border: 0;
       }
+      #preview .preview-body .d-gvideo {
+        display: flex;
+        justify-content: center;
+        margin: 0 0 1.4em;
+      }
+      #preview .preview-body .d-gvideo video {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-width: 100%;
+        max-height: 80vh;
+        margin: 0 auto;
+        border-radius: 6px;
+        background: #000;
+        object-fit: contain;
+      }
+      #preview .preview-body .d-gvideo.d-gvideo-portrait video {
+        width: auto;
+        height: auto;
+      }
       #preview .preview-body .d-embed {
         width: 100%;
         max-width: 100%;
@@ -1934,6 +1954,7 @@
                 <ul class="insert-services" aria-label="対応サービス">
                   <li><span class="svc-name">YouTube</span><span class="svc-desc">動画を再生</span></li>
                   <li><span class="svc-name">ニコニコ動画</span><span class="svc-desc">動画を再生</span></li>
+                  <li><span class="svc-name">Gyazo</span><span class="svc-desc">動画を再生</span></li>
                   <li><span class="svc-name">Adventar</span><span class="svc-desc">カレンダーを表示</span></li>
                   <li><span class="svc-name">Spotify</span><span class="svc-desc">曲・アルバム・プレイリスト</span></li>
                   <li><span class="svc-name">SoundCloud</span><span class="svc-desc">曲・セットを再生</span></li>
@@ -2483,6 +2504,115 @@
         return `p${Date.now().toString(36)}-${pendingSeq}`;
       }
 
+      /* ================= Gyazo の動画の確かめ ================= */
+      const gyazoProbes = new Set();
+      const GYAZO_PROBE_TIMEOUT_MS = 5000;
+      function parseGyazoPageUrl(raw) {
+        const text = String(raw || "").trim();
+        const m = text.match(/^https:\/\/gyazo\.com\/([A-Za-z0-9]+)\/?$/);
+        return m ? m[1] : "";
+      }
+      function gyazoVideoUrl(id) {
+        return `https://i.gyazo.com/${id}.mp4`;
+      }
+      function probeGyazoVideo(id) {
+        let cancel = () => {};
+        const promise = new Promise((resolve) => {
+          const video = document.createElement("video");
+          video.preload = "metadata";
+          let settled = false;
+          let timer = 0;
+          const finish = (ok) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            video.removeEventListener("loadedmetadata", onLoaded);
+            video.removeEventListener("error", onError);
+            try {
+              video.removeAttribute("src");
+              video.load();
+            } catch {}
+            resolve(ok);
+          };
+          const onLoaded = () => finish(true);
+          const onError = () => finish(false);
+          cancel = () => finish(false);
+          video.addEventListener("loadedmetadata", onLoaded);
+          video.addEventListener("error", onError);
+          timer = setTimeout(() => finish(false), GYAZO_PROBE_TIMEOUT_MS);
+          video.src = gyazoVideoUrl(id);
+          try { video.load(); } catch {}
+        });
+        return { promise, cancel };
+      }
+      function cancelGyazoProbes() {
+        for (const probe of Array.from(gyazoProbes)) {
+          gyazoProbes.delete(probe);
+          try { probe.cancel(); } catch {}
+        }
+      }
+      function mapGyazoProbes(u) {
+        if (!gyazoProbes.size) return;
+        const doc = u.state.doc;
+        for (const probe of Array.from(gyazoProbes)) {
+          const from = u.changes.mapPos(probe.from, 1);
+          const to = u.changes.mapPos(probe.to, -1);
+          probe.from = from;
+          probe.to = to;
+          let valid = false;
+          if (from <= to && to <= doc.length) {
+            const line = doc.lineAt(from);
+            if (line.from === from && line.to === to && line.text === probe.image) valid = true;
+          }
+          if (!valid) {
+            gyazoProbes.delete(probe);
+            try { probe.cancel(); } catch {}
+          }
+        }
+      }
+      function applyGyazoVideoReplacement(probe) {
+        if (!cmView || !cm) return;
+        const state = cmView.state;
+        const doc = state.doc;
+        if (probe.from < 0 || probe.to > doc.length) return;
+        const line = doc.lineAt(probe.from);
+        if (line.from !== probe.from || line.to !== probe.to || line.text !== probe.image) return;
+        const videoUrl = gyazoVideoUrl(probe.id);
+        const before = doc.sliceString(0, line.from);
+        const after = doc.sliceString(line.to);
+        const prefix = before.length ? (before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n") : "";
+        const suffix = !after.length ? "\n\n" : after.startsWith("\n\n") ? "" : after.startsWith("\n") ? "\n" : "\n\n";
+        const insert = prefix + videoUrl + suffix;
+        const spec = {
+          changes: { from: line.from, to: line.to, insert },
+          annotations: cm.cmd.isolateHistory.of("full"),
+        };
+        const ranges = state.selection.ranges;
+        if (ranges.length === 1) {
+          const main = ranges[0];
+          const map = (pos) => {
+            if (pos < line.from) return pos;
+            if (pos > line.to) return pos - (line.to - line.from) + insert.length;
+            if (pos === line.from) return line.from + prefix.length;
+            return line.from + prefix.length + videoUrl.length;
+          };
+          spec.selection = { anchor: map(main.anchor), head: map(main.head) };
+        }
+        cmView.dispatch(spec);
+        saveDraft();
+      }
+      function startGyazoPagePasteProbe(view, from, to, imageMarkdown, id) {
+        const handle = probeGyazoVideo(id);
+        const probe = { from, to, image: imageMarkdown, id, cancel: handle.cancel };
+        gyazoProbes.add(probe);
+        handle.promise.then((ok) => {
+          if (!gyazoProbes.has(probe)) return;
+          gyazoProbes.delete(probe);
+          if (!ok) return;
+          applyGyazoVideoReplacement(probe);
+        });
+      }
+
       function editorFallback(reason) {
         console.warn("CodeMirror を読み込めないため、本文は通常の入力欄にします。", reason);
         editorEl.innerHTML = "";
@@ -2508,6 +2638,7 @@
       }
       function setEditorText(text) {
         const t = text == null ? "" : String(text);
+        cancelGyazoProbes();
         if (!cmView) {
           pendingText = t;
           if (fallbackTa) {
@@ -3604,7 +3735,10 @@
           indentUnit.of("  "),
           EditorView.lineWrapping,
           EditorView.updateListener.of((u) => {
-            if (u.docChanged) saveDraft();
+            if (u.docChanged) {
+              mapGyazoProbes(u);
+              saveDraft();
+            }
             if (u.selectionSet || u.docChanged) updateFmtbar();
           }),
           mdDecoPlugin,
@@ -3648,17 +3782,26 @@
                 return true;
               }
               if (sel.empty && trimmed && !/[\r\n]/.test(trimmed)) {
+                const gyazoVideo = parseVideoUrl(trimmed);
+                if (gyazoVideo && gyazoVideo.provider === "gyazo") {
+                  event.preventDefault();
+                  insertBlockLines([gyazoVideo.src]);
+                  return true;
+                }
                 const page = trimmed.match(/^https:\/\/gyazo\.com\/([A-Za-z0-9]+)\/?$/);
                 const direct = trimmed.match(/^https:\/\/i\.gyazo\.com\/[A-Za-z0-9]+\.[A-Za-z0-9]+$/);
                 if (page || direct) {
                   event.preventDefault();
+                  const id = page ? page[1] : "";
                   const url = page ? `https://gyazo.com/${page[1]}/raw` : trimmed;
                   const repl = `![画像](${url})`;
+                  const from = sel.from;
                   view.dispatch({
-                    changes: { from: sel.from, to: sel.to, insert: repl },
-                    selection: { anchor: sel.from + repl.length },
+                    changes: { from, to: sel.to, insert: repl },
+                    selection: { anchor: from + repl.length },
                     userEvent: "input.paste",
                   });
+                  if (id) startGyazoPagePasteProbe(view, from, from + repl.length, repl, id);
                   return true;
                 }
               }
@@ -3906,6 +4049,12 @@
           const m = u.pathname.match(/^\/((?:sm|nm|so)\d+)$/);
           if (!m) return null;
           return { provider: "nicovideo", src: `https://embed.nicovideo.jp/watch/${m[1]}` };
+        }
+        if (host === "i.gyazo.com") {
+          if (u.search || u.hash) return null;
+          const m = u.pathname.match(/^\/([A-Za-z0-9]+)\.mp4$/);
+          if (!m) return null;
+          return { provider: "gyazo", src: `https://i.gyazo.com/${m[1]}.mp4` };
         }
         return null;
       }
@@ -4200,7 +4349,11 @@
               if (prevOk && nextOk) {
                 flush();
                 if (video) {
-                  out += '<div class="d-video" data-deco-video-src="' + escapePreviewHtml(video.src) + '"></div>';
+                  if (video.provider === "gyazo") {
+                    out += '<div class="d-gvideo"><video src="' + escapePreviewHtml(video.src) + '" controls playsinline preload="metadata"></video></div>';
+                  } else {
+                    out += '<div class="d-video" data-deco-video-src="' + escapePreviewHtml(video.src) + '"></div>';
+                  }
                 } else if (embed.kind === "iframe") {
                   out += '<div class="d-embed d-embed-' + embed.service + '"' +
                     ' data-deco-embed-service="' + escapePreviewHtml(embed.service) + '"' +
@@ -4261,7 +4414,24 @@
           bq.appendChild(footer);
         }
       }
+      function setupGyazoVideos(root) {
+        for (const video of Array.from(root.querySelectorAll('.d-gvideo video'))) {
+          const box = video.parentElement;
+          if (!box) continue;
+          const mark = () => {
+            if (video.videoWidth && video.videoHeight && video.videoHeight > video.videoWidth) {
+              box.classList.add('d-gvideo-portrait');
+            } else {
+              box.classList.remove('d-gvideo-portrait');
+            }
+          };
+          if (video.readyState >= 1) mark();
+          else video.addEventListener('loadedmetadata', mark, { once: true });
+        }
+      }
+
       function hydratePreviewVideos(root) {
+        setupGyazoVideos(root);
         for (const box of Array.from(root.querySelectorAll(".d-video[data-deco-video-src]"))) {
           const src = box.getAttribute("data-deco-video-src") || "";
           box.removeAttribute("data-deco-video-src");
@@ -5705,15 +5875,38 @@
         b.addEventListener("click", () => showInsertPanel(b.dataset.insert));
       });
       insertBack.addEventListener("click", showInsertList);
-      function submitInsertVideo() {
+      let insertVideoChecking = false;
+      async function submitInsertVideo() {
         const url = $("insert-video-url").value.trim();
-        if (!parseVideoUrl(url) && !parseEmbedServiceUrl(url)) {
+        const video = parseVideoUrl(url);
+        const gyazoId = !video ? parseGyazoPageUrl(url) : "";
+        const embed = !video && !gyazoId ? parseEmbedServiceUrl(url) : null;
+        if (!video && !gyazoId && !embed) {
           setInsertMsg("insert-video-msg", "対応している動画・音楽・SNS などの URL を入れてください");
           $("insert-video-url").focus();
           return;
         }
+        let line = url;
+        if (video && video.provider === "gyazo") line = video.src;
+        if (gyazoId) {
+          if (insertVideoChecking) return;
+          insertVideoChecking = true;
+          setInsertMsg("insert-video-msg", "確かめています…");
+          let ok = false;
+          try {
+            ok = await probeGyazoVideo(gyazoId).promise;
+          } finally {
+            insertVideoChecking = false;
+          }
+          if (!ok) {
+            setInsertMsg("insert-video-msg", "Gyazo の画像は、本文にそのまま貼ってください");
+            $("insert-video-url").focus();
+            return;
+          }
+          line = gyazoVideoUrl(gyazoId);
+        }
         closeInsertMenu();
-        insertBlockLines([url]);
+        insertBlockLines([line]);
         if (cmView) cmView.focus();
       }
       function submitInsertDownloadUrl() {
