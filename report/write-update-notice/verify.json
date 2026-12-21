@@ -1,0 +1,701 @@
+{
+  "generatedAt": "2026-12-21T07:09:46.145Z",
+  "branch": "z-prod",
+  "builtVersion": "mxwxpr6w",
+  "embeddedId": "mxwxpr6w",
+  "port": 65484,
+  "port_8950_used": false,
+  "realGithubApi": false,
+  "githubApiMockedWithPageRoute": true,
+  "push": false,
+  "total": 46,
+  "passed": 46,
+  "failed": 0,
+  "results": [
+    {
+      "name": "build: version.json shape",
+      "pass": true,
+      "detail": {
+        "builtVersion": "mxwxpr6w"
+      }
+    },
+    {
+      "name": "build: declaration has ID",
+      "pass": true,
+      "detail": {
+        "embeddedId": "mxwxpr6w",
+        "builtVersion": "mxwxpr6w"
+      }
+    },
+    {
+      "name": "build: declaration marker replaced",
+      "pass": true,
+      "detail": {
+        "markerDeclarationLeft": false
+      }
+    },
+    {
+      "name": "build: dev guard marker still present",
+      "pass": true
+    },
+    {
+      "name": "build: version.json keys only v",
+      "pass": true,
+      "detail": {
+        "v": "mxwxpr6w"
+      }
+    },
+    {
+      "name": "same ID: bar hidden",
+      "pass": true,
+      "detail": {
+        "hidden": true
+      }
+    },
+    {
+      "name": "same ID: version checked once on open",
+      "pass": true,
+      "detail": {
+        "count": 1,
+        "urls": [
+          "http://127.0.0.1:65484/write/version.json?t=1797836974391"
+        ]
+      }
+    },
+    {
+      "name": "same ID: fetch url has t and cache no-store",
+      "pass": true,
+      "detail": {
+        "url": "http://127.0.0.1:65484/write/version.json?t=1797836974391",
+        "log": [
+          {
+            "url": "/write/version.json?t=1797836974391",
+            "cache": "no-store",
+            "method": "GET"
+          }
+        ]
+      }
+    },
+    {
+      "name": "same ID: no page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "same ID: no external requests",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "1440: bar visible and exact texts",
+      "pass": true,
+      "detail": {
+        "hidden": false,
+        "text": "新しい書く画面があります。",
+        "reloadText": "読み直す",
+        "closeText": "×"
+      }
+    },
+    {
+      "name": "1440: colors",
+      "pass": true,
+      "detail": {
+        "bg": "rgb(13, 79, 140)",
+        "color": "rgb(255, 255, 255)",
+        "reloadBg": "rgb(255, 255, 255)",
+        "reloadColor": "rgb(13, 79, 140)",
+        "closeBg": "rgb(255, 255, 255)",
+        "closeColor": "rgb(13, 79, 140)"
+      }
+    },
+    {
+      "name": "1440: one line",
+      "pass": true,
+      "detail": {
+        "height": 30.8,
+        "sameLine": true,
+        "whiteSpace": "nowrap",
+        "msgWhiteSpace": "nowrap"
+      }
+    },
+    {
+      "name": "1440: below header row, above main without covering",
+      "pass": true,
+      "detail": {
+        "barRect": {
+          "top": 57,
+          "bottom": 87.8,
+          "height": 30.8,
+          "left": 0,
+          "right": 1440,
+          "width": 1440
+        },
+        "barInRect": {
+          "top": 0,
+          "bottom": 57,
+          "height": 57
+        },
+        "headerRect": {
+          "top": 0,
+          "bottom": 88.8,
+          "height": 88.8
+        },
+        "mainRect": {
+          "top": 88.8,
+          "bottom": 1022.5
+        },
+        "titleRect": {
+          "top": 189.8,
+          "bottom": 237.4
+        },
+        "editorRect": {
+          "top": 331.6,
+          "bottom": 709.6
+        },
+        "titleTopAtPoint": "title",
+        "editorTopIsEditor": true
+      }
+    },
+    {
+      "name": "1440: band itself does not overflow or widen the page",
+      "pass": true,
+      "detail": {
+        "innerWidth": 1440,
+        "docScrollWidth": 1440,
+        "docScrollWidthWithoutBar": 1440,
+        "bodyScrollWidth": 1440,
+        "bodyScrollWidthWithoutBar": 1440,
+        "barScrollWidth": 1440,
+        "barClientWidth": 1440,
+        "msgOverflow": false,
+        "barRect": {
+          "top": 57,
+          "bottom": 87.8,
+          "height": 30.8,
+          "left": 0,
+          "right": 1440,
+          "width": 1440
+        },
+        "msgRect": {
+          "top": 63.3,
+          "bottom": 81.5,
+          "left": 16,
+          "right": 1312
+        },
+        "reloadRect": {
+          "top": 61,
+          "bottom": 83.8,
+          "left": 1320,
+          "right": 1388
+        },
+        "closeRect": {
+          "top": 61,
+          "bottom": 83.8,
+          "left": 1396,
+          "right": 1424
+        }
+      }
+    },
+    {
+      "name": "1440: no page errors",
+      "pass": true,
+      "detail": {
+        "pageErrors": [],
+        "external": []
+      }
+    },
+    {
+      "name": "390: bar visible and exact texts",
+      "pass": true,
+      "detail": {
+        "hidden": false,
+        "text": "新しい書く画面があります。",
+        "reloadText": "読み直す",
+        "closeText": "×"
+      }
+    },
+    {
+      "name": "390: colors",
+      "pass": true,
+      "detail": {
+        "bg": "rgb(13, 79, 140)",
+        "color": "rgb(255, 255, 255)",
+        "reloadBg": "rgb(255, 255, 255)",
+        "reloadColor": "rgb(13, 79, 140)",
+        "closeBg": "rgb(255, 255, 255)",
+        "closeColor": "rgb(13, 79, 140)"
+      }
+    },
+    {
+      "name": "390: one line",
+      "pass": true,
+      "detail": {
+        "height": 30.8,
+        "sameLine": true,
+        "whiteSpace": "nowrap",
+        "msgWhiteSpace": "nowrap"
+      }
+    },
+    {
+      "name": "390: below header row, above main without covering",
+      "pass": true,
+      "detail": {
+        "barRect": {
+          "top": 57,
+          "bottom": 87.8,
+          "height": 30.8,
+          "left": 0,
+          "right": 390,
+          "width": 390
+        },
+        "barInRect": {
+          "top": 0,
+          "bottom": 57,
+          "height": 57
+        },
+        "headerRect": {
+          "top": 0,
+          "bottom": 88.8,
+          "height": 88.8
+        },
+        "mainRect": {
+          "top": 88.8,
+          "bottom": 1261.4
+        },
+        "titleRect": {
+          "top": 255.8,
+          "bottom": 293.6
+        },
+        "editorRect": {
+          "top": 416.2,
+          "bottom": 770.6
+        },
+        "titleTopAtPoint": "title",
+        "editorTopIsEditor": true
+      }
+    },
+    {
+      "name": "390: band itself does not overflow or widen the page",
+      "pass": true,
+      "detail": {
+        "innerWidth": 390,
+        "docScrollWidth": 887,
+        "docScrollWidthWithoutBar": 887,
+        "bodyScrollWidth": 887,
+        "bodyScrollWidthWithoutBar": 887,
+        "barScrollWidth": 390,
+        "barClientWidth": 390,
+        "msgOverflow": false,
+        "barRect": {
+          "top": 57,
+          "bottom": 87.8,
+          "height": 30.8,
+          "left": 0,
+          "right": 390,
+          "width": 390
+        },
+        "msgRect": {
+          "top": 63.3,
+          "bottom": 81.5,
+          "left": 16,
+          "right": 262
+        },
+        "reloadRect": {
+          "top": 61,
+          "bottom": 83.8,
+          "left": 270,
+          "right": 338
+        },
+        "closeRect": {
+          "top": 61,
+          "bottom": 83.8,
+          "left": 346,
+          "right": 374
+        }
+      }
+    },
+    {
+      "name": "390: no page errors",
+      "pass": true,
+      "detail": {
+        "pageErrors": [],
+        "external": []
+      }
+    },
+    {
+      "name": "reload: navigates to /write/?v=<new ID>",
+      "pass": true,
+      "detail": "http://127.0.0.1:65484/write/?v=newversion42"
+    },
+    {
+      "name": "reload: draft title and body survive",
+      "pass": true,
+      "detail": {
+        "title": "読み直し前のタイトル",
+        "body": "読み直しても残る本文テスト"
+      }
+    },
+    {
+      "name": "reload: draft stored in localStorage",
+      "pass": true,
+      "detail": {
+        "stored": "{\"v\":1,\"current\":\"mxwxpt6l-0fvvf0\",\"items\":[{\"id\":\"mxwxpt6l-0fvvf0\",\"title\":\"読み直し前のタイトル\",\"date\":\"2026-12-21\",\"desc\":\"\",\"image\":\"\",\"tags\":[],\"body\":\"読み直しても残る本文テスト\",\"editingPath\":null,\"updatedAt\":1797836976544}]}"
+      }
+    },
+    {
+      "name": "reload: no page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "close: bar hidden after ×",
+      "pass": true,
+      "detail": {
+        "hiddenAfterClose": true
+      }
+    },
+    {
+      "name": "close: visibility within 60s does not re-check",
+      "pass": true,
+      "detail": {
+        "before": 1,
+        "afterImmediate": 1
+      }
+    },
+    {
+      "name": "close: same ID never shows again after re-check",
+      "pass": true,
+      "detail": {
+        "hidden": true,
+        "requests": 2,
+        "before": 1
+      }
+    },
+    {
+      "name": "close: same ID stays dismissed after reload in same tab",
+      "pass": true,
+      "detail": {
+        "hidden": true
+      }
+    },
+    {
+      "name": "close: no page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "visibility: initial check only same ID hidden",
+      "pass": true,
+      "detail": {
+        "count0": 1
+      }
+    },
+    {
+      "name": "visibility: under 60s does not re-check",
+      "pass": true,
+      "detail": {
+        "count0": 1,
+        "count59": 1
+      }
+    },
+    {
+      "name": "visibility: at 60s re-checks and shows bar",
+      "pass": true,
+      "detail": {
+        "count60": 2,
+        "visible": true
+      }
+    },
+    {
+      "name": "visibility: hidden=true does not check",
+      "pass": true,
+      "detail": {
+        "count": 2,
+        "count60": 2
+      }
+    },
+    {
+      "name": "visibility: no page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "failure 404: no bar, no error UI, no page exception",
+      "pass": true,
+      "detail": {
+        "state": {
+          "hidden": true,
+          "status": "",
+          "tokenStatus": "",
+          "tagStatus": "",
+          "listStatus": ""
+        },
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "failure network error: no bar, no error UI, no page exception",
+      "pass": true,
+      "detail": {
+        "state": {
+          "hidden": true,
+          "status": "",
+          "tokenStatus": "",
+          "tagStatus": "",
+          "listStatus": ""
+        },
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "failure broken JSON: no bar, no error UI, no page exception",
+      "pass": true,
+      "detail": {
+        "state": {
+          "hidden": true,
+          "status": "",
+          "tokenStatus": "",
+          "tagStatus": "",
+          "listStatus": ""
+        },
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "failure wrong shape number: no bar, no error UI, no page exception",
+      "pass": true,
+      "detail": {
+        "state": {
+          "hidden": true,
+          "status": "",
+          "tokenStatus": "",
+          "tagStatus": "",
+          "listStatus": ""
+        },
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "failure wrong shape array: no bar, no error UI, no page exception",
+      "pass": true,
+      "detail": {
+        "state": {
+          "hidden": true,
+          "status": "",
+          "tokenStatus": "",
+          "tagStatus": "",
+          "listStatus": ""
+        },
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "failure wrong shape null: no bar, no error UI, no page exception",
+      "pass": true,
+      "detail": {
+        "state": {
+          "hidden": true,
+          "status": "",
+          "tokenStatus": "",
+          "tagStatus": "",
+          "listStatus": ""
+        },
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "failure empty v: no bar, no error UI, no page exception",
+      "pass": true,
+      "detail": {
+        "state": {
+          "hidden": true,
+          "status": "",
+          "tokenStatus": "",
+          "tagStatus": "",
+          "listStatus": ""
+        },
+        "pageErrors": []
+      }
+    },
+    {
+      "name": "upload: pending line exists during upload",
+      "pass": true,
+      "detail": {
+        "before": {
+          "href": "http://127.0.0.1:65484/write/",
+          "body": "![アップロード中…](pending:pmxwxpzr7-1)",
+          "status": "アップロードしています…"
+        }
+      }
+    },
+    {
+      "name": "upload: reload blocked, status message shown, stays on same page",
+      "pass": true,
+      "detail": {
+        "after": {
+          "href": "http://127.0.0.1:65484/write/",
+          "body": "![アップロード中…](pending:pmxwxpzr7-1)",
+          "status": "アップロードが終わってから読み直してください",
+          "barHidden": false
+        },
+        "beforeHref": "http://127.0.0.1:65484/write/"
+      }
+    },
+    {
+      "name": "upload: no page errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "shaBuild": {
+    "sha": "abcdef1234567890",
+    "versionJson": {
+      "v": "abcdef123456"
+    },
+    "embeddedConst": "const WRITE_BUILD_ID = \"abcdef123456\";",
+    "guard": "WRITE_BUILD_ID === \"__WRITE_BUILD_ID__\"",
+    "result": "一致"
+  },
+  "devMode": {
+    "port": 65443,
+    "port_8950_used": false,
+    "url": "http://127.0.0.1:65443/write/index.html",
+    "up": true,
+    "pageErrors": [],
+    "versionRequests": [],
+    "external": [],
+    "state": {
+      "hasConstMarker": true,
+      "barHidden": true,
+      "status": "",
+      "editorMode": "codemirror"
+    },
+    "result": "PASS"
+  },
+  "layout": {
+    "width1440": {
+      "barRect": {
+        "top": 57,
+        "bottom": 87.8,
+        "height": 30.8,
+        "left": 0,
+        "right": 1440,
+        "width": 1440
+      },
+      "barInRect": {
+        "top": 0,
+        "bottom": 57,
+        "height": 57
+      },
+      "headerRect": {
+        "top": 0,
+        "bottom": 88.8,
+        "height": 88.8
+      },
+      "mainRect": {
+        "top": 88.8,
+        "bottom": 1022.5
+      },
+      "titleRect": {
+        "top": 189.8,
+        "bottom": 237.4
+      },
+      "editorRect": {
+        "top": 331.6,
+        "bottom": 709.6
+      },
+      "bg": "rgb(13, 79, 140)",
+      "color": "rgb(255, 255, 255)",
+      "reloadBg": "rgb(255, 255, 255)",
+      "reloadColor": "rgb(13, 79, 140)",
+      "docScrollWidth": 1440,
+      "docScrollWidthWithoutBar": 1440,
+      "msgRect": {
+        "top": 63.3,
+        "bottom": 81.5,
+        "left": 16,
+        "right": 1312
+      },
+      "reloadRect": {
+        "top": 61,
+        "bottom": 83.8,
+        "left": 1320,
+        "right": 1388
+      },
+      "closeRect": {
+        "top": 61,
+        "bottom": 83.8,
+        "left": 1396,
+        "right": 1424
+      },
+      "titleTopAtPoint": "title",
+      "editorTopIsEditor": true
+    },
+    "width390": {
+      "barRect": {
+        "top": 57,
+        "bottom": 87.8,
+        "height": 30.8,
+        "left": 0,
+        "right": 390,
+        "width": 390
+      },
+      "barInRect": {
+        "top": 0,
+        "bottom": 57,
+        "height": 57
+      },
+      "headerRect": {
+        "top": 0,
+        "bottom": 88.8,
+        "height": 88.8
+      },
+      "mainRect": {
+        "top": 88.8,
+        "bottom": 1261.4
+      },
+      "titleRect": {
+        "top": 255.8,
+        "bottom": 293.6
+      },
+      "editorRect": {
+        "top": 416.2,
+        "bottom": 770.6
+      },
+      "bg": "rgb(13, 79, 140)",
+      "color": "rgb(255, 255, 255)",
+      "reloadBg": "rgb(255, 255, 255)",
+      "reloadColor": "rgb(13, 79, 140)",
+      "docScrollWidth": 887,
+      "docScrollWidthWithoutBar": 887,
+      "msgRect": {
+        "top": 63.3,
+        "bottom": 81.5,
+        "left": 16,
+        "right": 262
+      },
+      "reloadRect": {
+        "top": 61,
+        "bottom": 83.8,
+        "left": 270,
+        "right": 338
+      },
+      "closeRect": {
+        "top": 61,
+        "bottom": 83.8,
+        "left": 346,
+        "right": 374
+      },
+      "titleTopAtPoint": "title",
+      "editorTopIsEditor": true,
+      "preExistingHeaderDocScrollWidth": 887
+    }
+  },
+  "changedFiles": [
+    "astro.config.mjs",
+    "public/write/index.html"
+  ],
+  "dependenciesAdded": false,
+  "token": "test-token (dummy)",
+  "external": "https://api.github.com/** は page.route でモック、https://esm.sh/** はリポジトリ外キャッシュ、フォントは abort。モック外への通信なし。"
+}
