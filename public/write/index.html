@@ -60,6 +60,36 @@
       button.primary { background: var(--blue); color: #fff; }
       button:disabled { opacity: 0.45; cursor: default; }
       button.ghost { border-color: var(--line); color: var(--sub); font-weight: 400; }
+      #write-update-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 16px;
+        background: #0d4f8c;
+        color: #fff;
+        font-size: 13px;
+        line-height: 1.4;
+        white-space: nowrap;
+      }
+      #write-update-bar[hidden] { display: none; }
+      #write-update-bar .update-msg {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #write-update-bar button {
+        flex: none;
+        padding: 3px 10px;
+        border: none;
+        border-radius: 4px;
+        background: #fff;
+        color: #0d4f8c;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.4;
+      }
+      #write-update-bar .update-close { padding: 3px 8px; }
       main {
         max-width: 800px;
         margin: 0 auto;
@@ -1733,6 +1763,11 @@
         <button class="ghost" id="token-open" type="button">接続設定</button>
         <button class="primary" id="publish" type="button">公開する</button>
       </div>
+      <div id="write-update-bar" hidden>
+        <span class="update-msg" aria-live="polite">新しい書く画面があります。</span>
+        <button type="button" id="write-update-reload">読み直す</button>
+        <button type="button" id="write-update-close" class="update-close" aria-label="閉じる" title="閉じる">×</button>
+      </div>
     </header>
     <main>
       <section id="token-panel" hidden>
@@ -2075,8 +2110,10 @@
       const TAG_FALLBACK = ["音声", "映像", "ソフト紹介", "ブラウザ拡張", "VST", "作り方"];
       const TAGS_PATH = "public/write/tags.json";
       const TOKEN_KEY = "mcw-token";
+      const WRITE_BUILD_ID = "__WRITE_BUILD_ID__";
       const DRAFTS_KEY = "mcw-drafts";
       const LEGACY_DRAFT_KEY = "mcw-draft";
+      const UPDATE_DISMISSED_KEY = "mcw-write-update-dismissed";
 
       const $ = (id) => document.getElementById(id);
       const titleEl = $("title"), dateEl = $("date"), descEl = $("desc");
@@ -7029,8 +7066,83 @@
         }
       });
 
+      /* ================= 新しい書く画面の案内 ================= */
+      let lastVersionCheckedAt = 0;
+      let updateCheckSeq = 0;
+      let pendingUpdateId = null;
+
+      function readDismissedUpdateIds() {
+        try {
+          const raw = sessionStorage.getItem(UPDATE_DISMISSED_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed.filter((v) => typeof v === "string") : [];
+        } catch {
+          return [];
+        }
+      }
+      function rememberDismissedUpdateId(id) {
+        const ids = readDismissedUpdateIds();
+        if (!ids.includes(id)) ids.push(id);
+        try { sessionStorage.setItem(UPDATE_DISMISSED_KEY, JSON.stringify(ids)); } catch {}
+      }
+      function hideWriteUpdateBar() {
+        $("write-update-bar").hidden = true;
+      }
+      function hasPendingUpload() {
+        return /\]\(pending:[^)]*\)/.test(getEditorText());
+      }
+      function checkWriteUpdate() {
+        if (!WRITE_BUILD_ID || WRITE_BUILD_ID === "__WRITE_BUILD_ID__") return;
+        lastVersionCheckedAt = Date.now();
+        const seq = ++updateCheckSeq;
+        fetch("/write/version.json?t=" + Date.now(), { cache: "no-store" })
+          .then((res) => {
+            if (!res.ok) return null;
+            return res.json().catch(() => null);
+          })
+          .then((data) => {
+            if (seq !== updateCheckSeq) return;
+            if (!data || typeof data !== "object" || Array.isArray(data)) return;
+            if (typeof data.v !== "string" || !data.v) return;
+            const latestId = data.v;
+            if (latestId === WRITE_BUILD_ID) {
+              pendingUpdateId = null;
+              hideWriteUpdateBar();
+              return;
+            }
+            if (readDismissedUpdateIds().includes(latestId)) {
+              if (pendingUpdateId === latestId) pendingUpdateId = null;
+              return;
+            }
+            pendingUpdateId = latestId;
+            $("write-update-bar").hidden = false;
+          })
+          .catch(() => {});
+      }
+      $("write-update-close").addEventListener("click", () => {
+        if (pendingUpdateId) rememberDismissedUpdateId(pendingUpdateId);
+        pendingUpdateId = null;
+        hideWriteUpdateBar();
+      });
+      $("write-update-reload").addEventListener("click", () => {
+        if (!pendingUpdateId) return;
+        if (hasPendingUpload()) {
+          setStatus("アップロードが終わってから読み直してください");
+          return;
+        }
+        const nextId = pendingUpdateId;
+        flushDraft();
+        location.replace("/write/?v=" + nextId);
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) return;
+        if (Date.now() - lastVersionCheckedAt < 60000) return;
+        checkWriteUpdate();
+      });
+
       attachUploadButtons();
       loadDraft();
+      checkWriteUpdate();
       window.__tagsReady = loadTags();
       window.__editorReady = initEditor();
       window.__previewReady = initPreview();
