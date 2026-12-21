@@ -1,0 +1,420 @@
+{
+  "commitTested": "13da715",
+  "build": {
+    "command": "npm run build",
+    "pages": 10,
+    "ok": true
+  },
+  "searchJson": {
+    "bytes": 609189,
+    "kib": 594.9,
+    "gzipBytes": 117731,
+    "gzipKib": 115,
+    "items": 3336,
+    "counts": {
+      "p": 3,
+      "v": 12,
+      "s": 3321
+    },
+    "maxBodyChars": 230
+  },
+  "browserTests": {
+    "total": 74,
+    "passed": 74,
+    "failed": 0,
+    "pageErrors": 0,
+    "externalRequests": "すべて page.route で差し替え（fonts は空応答、その他は abort）。GitHub API・トークンへの接続なし。"
+  },
+  "sizes": {
+    "headerUnchanged": [
+      1280,
+      1440,
+      1920,
+      2560,
+      390
+    ],
+    "searchPageOverflowChecked": [
+      1280,
+      1440,
+      1920,
+      2560,
+      390
+    ],
+    "boundaryChecked": [
+      761,
+      760
+    ]
+  },
+  "results": [
+    {
+      "name": "正規化: 3表記が同じ",
+      "ok": true,
+      "detail": "がーる,がーる,がーる"
+    },
+    {
+      "name": "markTitle: 一致部分をmark",
+      "ok": true,
+      "detail": "電脳狂愛<mark>ｶﾞｰﾙ</mark>"
+    },
+    {
+      "name": "本文プレーン: 装飾を外す",
+      "ok": true,
+      "detail": "見出し 大事なメモ 太字と印と漢字 かんじとCtrl+Cと音です。 項目 画像"
+    },
+    {
+      "name": "並び順: 記事(タイトル→新しい順) 動画 SB",
+      "ok": true,
+      "detail": "/p3,/p2,/p1,/v,/s"
+    },
+    {
+      "name": "AND: 2語すべて含むものだけ",
+      "ok": true,
+      "detail": "/p3"
+    },
+    {
+      "name": "バー/ロゴ不変 works/ 1280px",
+      "ok": true,
+      "detail": "{\"now\":{\"header\":{\"x\":0,\"y\":0,\"w\":1280,\"h\":104},\"logo\":{\"x\":609.5,\"y\":14,\"w\":61,\"h\":76},\"menu\":{\"x\":1208,\"y\":30,\"w\":44,\"h\":44},\"scrollWidth\":1280,\"innerWidth\":1280},\"old\":{\"header\":{\"x\":0,\"y\":0,\"w\":1280,\"h\":104,\"right\":1280,\"bottom\":104},\"l"
+    },
+    {
+      "name": "バー/ロゴ不変 works/ 1440px",
+      "ok": true,
+      "detail": "{\"now\":{\"header\":{\"x\":0,\"y\":0,\"w\":1440,\"h\":104},\"logo\":{\"x\":689.5,\"y\":14,\"w\":61,\"h\":76},\"menu\":{\"x\":1368,\"y\":30,\"w\":44,\"h\":44},\"scrollWidth\":1440,\"innerWidth\":1440},\"old\":{\"header\":{\"x\":0,\"y\":0,\"w\":1440,\"h\":104,\"right\":1440,\"bottom\":104},\"l"
+    },
+    {
+      "name": "バー/ロゴ不変 works/ 1920px",
+      "ok": true,
+      "detail": "{\"now\":{\"header\":{\"x\":0,\"y\":0,\"w\":1920,\"h\":104},\"logo\":{\"x\":929.5,\"y\":14,\"w\":61,\"h\":76},\"menu\":{\"x\":1848,\"y\":30,\"w\":44,\"h\":44},\"scrollWidth\":1920,\"innerWidth\":1920},\"old\":{\"header\":{\"x\":0,\"y\":0,\"w\":1920,\"h\":104,\"right\":1920,\"bottom\":104},\"l"
+    },
+    {
+      "name": "バー/ロゴ不変 works/ 2560px",
+      "ok": true,
+      "detail": "{\"now\":{\"header\":{\"x\":0,\"y\":0,\"w\":2560,\"h\":104},\"logo\":{\"x\":1249.5,\"y\":14,\"w\":61,\"h\":76},\"menu\":{\"x\":2488,\"y\":30,\"w\":44,\"h\":44},\"scrollWidth\":2560,\"innerWidth\":2560},\"old\":{\"header\":{\"x\":0,\"y\":0,\"w\":2560,\"h\":104,\"right\":2560,\"bottom\":104},\""
+    },
+    {
+      "name": "バー/ロゴ不変 works/ 390px",
+      "ok": true,
+      "detail": "{\"now\":{\"header\":{\"x\":0,\"y\":0,\"w\":390,\"h\":104},\"logo\":{\"x\":164.5,\"y\":14,\"w\":61,\"h\":76},\"menu\":{\"x\":332,\"y\":30,\"w\":44,\"h\":44},\"scrollWidth\":390,\"innerWidth\":390},\"old\":{\"header\":{\"x\":0,\"y\":0,\"w\":390,\"h\":104,\"right\":390,\"bottom\":104},\"logo\":{"
+    },
+    {
+      "name": "バー/ロゴ不変 top 1280px",
+      "ok": true,
+      "detail": "{\"now\":{\"header\":{\"x\":0,\"y\":0,\"w\":1280,\"h\":83.171875},\"logo\":{\"x\":615.59375,\"y\":11.1875,\"w\":48.796875,\"h\":60.796875},\"menu\":{\"x\":1222.421875,\"y\":23.984375,\"w\":35.1875,\"h\":35.1875},\"scrollWidth\":1280,\"innerWidth\":1280},\"old\":{\"header\":{\"x\":0"
+    },
+    {
+      "name": "バー/ロゴ不変 top 1440px",
+      "ok": true,
+      "detail": "{\"now\":{\"header\":{\"x\":0,\"y\":0,\"w\":1440,\"h\":83.171875},\"logo\":{\"x\":695.59375,\"y\":11.1875,\"w\":48.796875,\"h\":60.796875},\"menu\":{\"x\":1382.421875,\"y\":23.984375,\"w\":35.1875,\"h\":35.1875},\"scrollWidth\":1440,\"innerWidth\":1440},\"old\":{\"header\":{\"x\":0"
+    },
+    {
+      "name": "バー/ロゴ不変 top 1920px",
+      "ok": true,
+      "detail": "{\"now\":{\"header\":{\"x\":0,\"y\":0,\"w\":1920,\"h\":83.171875},\"logo\":{\"x\":935.59375,\"y\":11.1875,\"w\":48.796875,\"h\":60.796875},\"menu\":{\"x\":1862.421875,\"y\":23.984375,\"w\":35.1875,\"h\":35.1875},\"scrollWidth\":1920,\"innerWidth\":1920},\"old\":{\"header\":{\"x\":0"
+    },
+    {
+      "name": "バー/ロゴ不変 top 2560px",
+      "ok": true,
+      "detail": "{\"now\":{\"header\":{\"x\":0,\"y\":0,\"w\":2560,\"h\":83.171875},\"logo\":{\"x\":1255.59375,\"y\":11.1875,\"w\":48.796875,\"h\":60.796875},\"menu\":{\"x\":2502.421875,\"y\":23.984375,\"w\":35.1875,\"h\":35.1875},\"scrollWidth\":2560,\"innerWidth\":2560},\"old\":{\"header\":{\"x\":"
+    },
+    {
+      "name": "バー/ロゴ不変 top 390px",
+      "ok": true,
+      "detail": "{\"now\":{\"header\":{\"x\":0,\"y\":0,\"w\":390,\"h\":104},\"logo\":{\"x\":164.5,\"y\":14,\"w\":61,\"h\":76},\"menu\":{\"x\":332,\"y\":30,\"w\":44,\"h\":44},\"scrollWidth\":390,\"innerWidth\":390},\"old\":{\"header\":{\"x\":0,\"y\":0,\"w\":390,\"h\":104,\"right\":390,\"bottom\":104},\"logo\":{"
+    },
+    {
+      "name": "バー検査 例外0/外部0",
+      "ok": true,
+      "detail": "{\"pageErrors\":[],\"consoleErrors\":[\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR"
+    },
+    {
+      "name": "開いただけでは /search.json を読まない",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "focus で1回だけ読む",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "2回目の focus では読まない",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "lazy 例外0/外部0",
+      "ok": true,
+      "detail": "{\"pageErrors\":[],\"consoleErrors\":[\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR"
+    },
+    {
+      "name": "読み込み中…を出す",
+      "ok": true,
+      "detail": "読み込み中…"
+    },
+    {
+      "name": "読み込み後に候補",
+      "ok": true,
+      "detail": "動画\nローリンガール/篠澤広\nScrapbox\n電脳狂愛ガール\nScrapbox\nイヤガール\nScrapbox\n肉まんガール\nScrapbox\n/エポックメイド"
+    },
+    {
+      "name": "遅延 例外0/外部0",
+      "ok": true,
+      "detail": "{\"pageErrors\":[],\"consoleErrors\":[\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR"
+    },
+    {
+      "name": "PC検索欄: 位置・形",
+      "ok": true,
+      "detail": "{\"box\":{\"x\":1076,\"y\":32,\"w\":280,\"h\":40,\"right\":1356,\"bottom\":72},\"menu\":{\"x\":1368,\"y\":30,\"w\":44,\"h\":44,\"right\":1412,\"bottom\":74},\"logo\":{\"x\":689.5,\"y\":14,\"w\":61,\"h\":76,\"right\":750.5,\"bottom\":90},\"field\":\"ref: <Node>\",\"cs\":{\"bg\":\"rgb(255, 25"
+    },
+    {
+      "name": "PC候補: 最大8件・箱の形",
+      "ok": true,
+      "detail": "{\"open\":true,\"bg\":\"rgb(255, 255, 255)\",\"border\":\"2px solid rgb(20, 35, 63)\",\"shadow\":\"rgb(20, 35, 63) 4px 4px 0px 0px\",\"count\":8,\"more\":\"「ガール」の結果をすべて見る(17件) →\",\"moreHref\":\"/search/?q=%E3%82%AC%E3%83%BC%E3%83%AB\",\"kinds\":[\"動画\",\"Scrapbox\",\"Sc"
+    },
+    {
+      "name": "PC候補: すべて見る表記",
+      "ok": true,
+      "detail": "「ガール」の結果をすべて見る(17件) → / /search/?q=%E3%82%AC%E3%83%BC%E3%83%AB"
+    },
+    {
+      "name": "PC候補: 札の色/一致の印",
+      "ok": true,
+      "detail": "{\"sbBg\":\"rgb(43, 114, 181)\",\"vBg\":\"rgb(82, 106, 130)\",\"mark\":\"ガール\",\"markBg\":\"rgb(253, 229, 138)\"}"
+    },
+    {
+      "name": "記事の札色",
+      "ok": true,
+      "detail": "{\"記事\":\"rgb(13, 79, 140)\",\"Scrapbox\":\"rgb(43, 114, 181)\"}"
+    },
+    {
+      "name": "動画の札色",
+      "ok": true,
+      "detail": "{\"text\":\"動画\",\"bg\":\"rgb(82, 106, 130)\"}"
+    },
+    {
+      "name": "0件の案内",
+      "ok": true,
+      "detail": "「zzzzzz」は見つかりませんでした"
+    },
+    {
+      "name": "Escで候補を閉じる",
+      "ok": true,
+      "detail": "open"
+    },
+    {
+      "name": "外を押して候補を閉じる",
+      "ok": true,
+      "detail": "open"
+    },
+    {
+      "name": "PC検索 例外0/外部0",
+      "ok": true,
+      "detail": "{\"pageErrors\":[],\"consoleErrors\":[\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR"
+    },
+    {
+      "name": "最初は何も選ばない",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "未選択Enterで検索ページ",
+      "ok": true,
+      "detail": "http://127.0.0.1:55942/search/?q=test"
+    },
+    {
+      "name": "keyboard(Enter) 例外0/外部0",
+      "ok": true,
+      "detail": "{\"pageErrors\":[],\"consoleErrors\":[\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR"
+    },
+    {
+      "name": "矢印で候補を選ぶ",
+      "ok": true,
+      "detail": "{\"href\":\"/posts/2026-12-20-test/\",\"text\":\"記事test\"}"
+    },
+    {
+      "name": "矢印Upで末尾へ戻る",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "選択Enterで記事を開く",
+      "ok": true,
+      "detail": "http://127.0.0.1:55942/posts/2026-12-20-test/"
+    },
+    {
+      "name": "keyboard(arrow) 例外0/外部0",
+      "ok": true,
+      "detail": "{\"pageErrors\":[],\"consoleErrors\":[\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR"
+    },
+    {
+      "name": "ガール/がーる/ｶﾞｰﾙ 同じ結果",
+      "ok": true,
+      "detail": "{\"g\":17,\"h\":17,\"k\":17}"
+    },
+    {
+      "name": "2語ANDで絞り込み",
+      "ok": true,
+      "detail": "[\"電脳狂愛ガール\"]"
+    },
+    {
+      "name": "本文の言葉で記事が出る",
+      "ok": true,
+      "detail": "{\"title\":\"テストページ（表示確認用）\",\"heading\":\"記事 (1件)\",\"cards\":1}"
+    },
+    {
+      "name": "タグの言葉で記事が出る",
+      "ok": true,
+      "detail": "{\"title\":\"テストページ（表示確認用）\",\"cards\":1}"
+    },
+    {
+      "name": "検索(正規化など) 例外0/外部0",
+      "ok": true,
+      "detail": "{\"pageErrors\":[],\"consoleErrors\":[],\"external\":[],\"searchRequests\":6}"
+    },
+    {
+      "name": "検索ページ qなし: 欄だけ",
+      "ok": true,
+      "detail": "{\"input\":true,\"placeholder\":\"サイト内を探す\",\"resultsHidden\":true,\"resultsHtml\":\"\",\"sections\":0,\"searchRequests\":0}"
+    },
+    {
+      "name": "検索ページ qなし: 開いただけでは読まない",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "検索ページ 入力で結果とURL",
+      "ok": true,
+      "detail": "{\"q\":\"test\",\"sections\":[\"記事 (1件)\",\"Scrapbox (1件)\"]}"
+    },
+    {
+      "name": "検索ページ 空で欄だけ",
+      "ok": true,
+      "detail": "{\"q\":null,\"hidden\":true,\"sections\":0}"
+    },
+    {
+      "name": "検索ページ qあり: 件数見出し",
+      "ok": true,
+      "detail": "[\"動画 (1件)\",\"Scrapbox (16件)\"] rows=17 exp=[\"動画 (1件)\",\"Scrapbox (16件)\"]"
+    },
+    {
+      "name": "Scrapboxは新しいタブ",
+      "ok": true,
+      "detail": "{\"title\":\"ローリンガール/篠澤広\",\"date\":\"2026年6月5日\",\"target\":\"_blank\",\"rel\":\"noopener\"}"
+    },
+    {
+      "name": "検索ページ 段の順序 記事→動画→Scrapbox",
+      "ok": true,
+      "detail": "[\"記事 (1件)\",\"動画 (2件)\",\"Scrapbox (466件)\"]"
+    },
+    {
+      "name": "記事カードの形",
+      "ok": true,
+      "detail": "{\"title\":\"aaaaaaaaaa\",\"hasThumb\":true,\"date\":true}"
+    },
+    {
+      "name": "動画は新しいタブ",
+      "ok": true,
+      "detail": "{\"t\":\"_blank\",\"r\":\"noopener\"}"
+    },
+    {
+      "name": "Scrapbox 最初の50件+もっと見る",
+      "ok": true,
+      "detail": "{\"rows\":50,\"more\":true}"
+    },
+    {
+      "name": "もっと見るで増える",
+      "ok": true,
+      "detail": "{\"sbRows\":100,\"more\":true}"
+    },
+    {
+      "name": "検索ページ 0件表示",
+      "ok": true,
+      "detail": "「zzzzzz」は見つかりませんでした"
+    },
+    {
+      "name": "検索ページ 例外0/外部0",
+      "ok": true,
+      "detail": "{\"pageErrors\":[],\"consoleErrors\":[],\"external\":[],\"searchRequests\":4}"
+    },
+    {
+      "name": "スマホ閉: 虫めがねボタンのみ",
+      "ok": true,
+      "detail": "{\"open\":{\"x\":280,\"y\":30,\"w\":44,\"h\":44,\"right\":324},\"openDisplay\":\"flex\",\"boxDisplay\":\"none\",\"menu\":{\"x\":332,\"y\":30,\"w\":44,\"h\":44,\"right\":376},\"logoVis\":\"visible\",\"scrollWidth\":390,\"innerWidth\":390}"
+    },
+    {
+      "name": "スマホ開: バーいっぱいに欄/ロゴとメニューを隠す",
+      "ok": true,
+      "detail": "{\"sp\":true,\"box\":{\"x\":14,\"y\":30,\"w\":362,\"h\":44,\"right\":376},\"boxDisplay\":\"flex\",\"logoVis\":\"hidden\",\"menuVis\":\"hidden\",\"openVis\":\"hidden\",\"closeDisplay\":\"flex\",\"focused\":true,\"expanded\":\"true\",\"headerH\":104,\"scrollWidth\":390,\"innerWidth\":390"
+    },
+    {
+      "name": "スマホ候補: 欄の下に幅いっぱい",
+      "ok": true,
+      "detail": "{\"count\":8,\"more\":\"「ガール」の結果をすべて見る(17件) →\",\"pop\":{\"x\":14,\"right\":326,\"w\":312},\"field\":{\"x\":14,\"right\":326,\"w\":312},\"scrollWidth\":390,\"innerWidth\":390,\"cancelDisplay\":\"block\",\"inputAppearance\":\"none\"}"
+    },
+    {
+      "name": "スマホ: ネイティブの消しボタンを隠す",
+      "ok": true,
+      "detail": "{\"cancelDisplay\":\"block\",\"appearance\":\"none\"}"
+    },
+    {
+      "name": "スマホ Escで欄も閉じる",
+      "ok": true,
+      "detail": "{\"sp\":false,\"boxDisplay\":\"none\",\"openVis\":\"flex\",\"popOpen\":false,\"logoVis\":\"visible\"}"
+    },
+    {
+      "name": "スマホ × で閉じる",
+      "ok": true,
+      "detail": "{\"sp\":false,\"boxDisplay\":\"none\",\"openVis\":\"visible\"}"
+    },
+    {
+      "name": "スマホ 例外0/外部0",
+      "ok": true,
+      "detail": "{\"pageErrors\":[],\"consoleErrors\":[\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR_FAILED\",\"Failed to load resource: net::ERR"
+    },
+    {
+      "name": "検索ページ 横はみ出しなし 1280px",
+      "ok": true,
+      "detail": "{\"sw\":1280,\"iw\":1280,\"headerH\":104}"
+    },
+    {
+      "name": "検索ページ 横はみ出しなし 1440px",
+      "ok": true,
+      "detail": "{\"sw\":1440,\"iw\":1440,\"headerH\":104}"
+    },
+    {
+      "name": "検索ページ 横はみ出しなし 1920px",
+      "ok": true,
+      "detail": "{\"sw\":1920,\"iw\":1920,\"headerH\":104}"
+    },
+    {
+      "name": "検索ページ 横はみ出しなし 2560px",
+      "ok": true,
+      "detail": "{\"sw\":2560,\"iw\":2560,\"headerH\":104}"
+    },
+    {
+      "name": "検索ページ 横はみ出しなし 390px",
+      "ok": true,
+      "detail": "{\"sw\":390,\"iw\":390,\"headerH\":104}"
+    },
+    {
+      "name": "境界 761px で重なりなし",
+      "ok": true,
+      "detail": "{\"box\":{\"x\":436,\"right\":677,\"w\":241,\"display\":\"block\"},\"open\":{\"x\":0,\"right\":0,\"w\":0,\"display\":\"none\"},\"logo\":{\"x\":350,\"right\":411,\"w\":61,\"display\":\"block\"},\"menu\":{\"x\":689,\"right\":733,\"w\":44,\"display\":\"flex\"},\"sw\":761,\"iw\":761}"
+    },
+    {
+      "name": "境界 760px で重なりなし",
+      "ok": true,
+      "detail": "{\"box\":{\"x\":0,\"right\":0,\"w\":0,\"display\":\"none\"},\"open\":{\"x\":650,\"right\":694,\"w\":44,\"display\":\"flex\"},\"logo\":{\"x\":349.5,\"right\":410.5,\"w\":61,\"display\":\"block\"},\"menu\":{\"x\":702,\"right\":746,\"w\":44,\"display\":\"flex\"},\"sw\":760,\"iw\":760}"
+    },
+    {
+      "name": "追加レイアウト 例外0",
+      "ok": true,
+      "detail": "{\"pageErrors\":[]}"
+    },
+    {
+      "name": "/write/ に検索を付けない",
+      "ok": true,
+      "detail": "write html"
+    }
+  ]
+}
