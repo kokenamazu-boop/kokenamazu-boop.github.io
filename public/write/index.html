@@ -1872,7 +1872,8 @@
           </div>
           <div class="fmt-row" data-row="block">
             <button type="button" data-act="h2">大見出し</button>
-            <button type="button" data-act="h3">小見出し</button>
+            <button type="button" data-act="h3">中見出し</button>
+            <button type="button" data-act="h4">小見出し</button>
             <button type="button" data-act="quote">引用</button>
             <button type="button" data-act="list">箇条書き</button>
             <button type="button" data-act="fence">コードブロック</button>
@@ -1992,8 +1993,8 @@
         </div>
         <p class="toolbar-note">置いたファイルは公開リポジトリに残り、誰でも落とせます。秘密のもの、他人のソフトの再配布は置かないでください</p>
         <p class="note">
-          本文は Scrapbox と同じで、打った行がその場で姿を変えます。## で見出し、- で箇条書き、**文字** で太字、&gt; で引用です。
-          文字を選ぶと装飾バーが出ます。ショートカットは、太字 Ctrl+B／リンク Ctrl+K／取消線 Ctrl+Shift+X、選択して [ や * のキーでも装飾できます。
+          本文は Scrapbox と同じで、打った行がその場で姿を変えます。見出しは ## 大、### 中、#### 小の3段で、- で箇条書き、**文字** で太字、&gt; で引用です。
+          文字を選ぶと装飾バーが出ます。ショートカットは、太字 Ctrl+B／リンク Ctrl+K／取消線 Ctrl+Shift+X、見出し Ctrl+Alt+2/3/4(大・中・小)、選択して [ や * のキーでも装飾できます。
           下書きは自動でこのブラウザに保存されます。「公開する」を押すと記事がサイトに送られ、数分で反映されます。
           過去の記事は上の「過去の記事」から検索・並べ替えして開いて直せます。記事の削除も一覧の「削除」からできます。
         </p>
@@ -2787,7 +2788,7 @@
         if (!cmView) return;
         const state = cmView.state;
         const { first, last } = selectedLineRange(state);
-        const want = kind === "h2" ? "## " : kind === "h3" ? "### " : kind === "quote" ? "> " : kind === "list" ? "- " : "";
+        const want = kind === "h2" ? "## " : kind === "h3" ? "### " : kind === "h4" ? "#### " : kind === "quote" ? "> " : kind === "list" ? "- " : "";
         const edits = [];
         for (let n = first; n <= last; n++) {
           const line = state.doc.line(n);
@@ -3706,6 +3707,7 @@
               if (event.ctrlKey && event.altKey) {
                 if (event.key === "2") { event.preventDefault(); setLinePrefix("h2"); return true; }
                 if (event.key === "3") { event.preventDefault(); setLinePrefix("h3"); return true; }
+                if (event.key === "4") { event.preventDefault(); setLinePrefix("h4"); return true; }
                 if (event.key === "0") { event.preventDefault(); setLinePrefix(""); return true; }
               }
               if (!mod && !event.altKey && !sel.empty) {
@@ -5589,7 +5591,7 @@
           else if (act === "row") applyRow();
           else if (act === "cite") applyCite();
           else if (act === "checklist") applyChecklist();
-          else if (act === "h2" || act === "h3" || act === "quote" || act === "list") { setLinePrefix(act); updateFmtbar(); }
+          else if (act === "h2" || act === "h3" || act === "h4" || act === "quote" || act === "list") { setLinePrefix(act); updateFmtbar(); }
           if (act !== "color") hideColorPop();
           if (act !== "box") hideBoxPop();
           if (act !== "size") hideSizePop();
