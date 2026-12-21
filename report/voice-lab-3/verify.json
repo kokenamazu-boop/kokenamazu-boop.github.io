@@ -1,0 +1,143 @@
+{
+  "pageUrl": "http://127.0.0.1:<port>/index.html",
+  "browser": "Microsoft Edge (headless)",
+  "layout1440": {
+    "viewportWidth": 1440,
+    "documentWidth": 1425,
+    "documentHeight": 7035,
+    "canvases": 7,
+    "issues": []
+  },
+  "layout390": {
+    "viewportWidth": 390,
+    "documentWidth": 390,
+    "documentHeight": 8432,
+    "canvases": 7,
+    "issues": []
+  },
+  "interactions": {
+    "firstPlay": {
+      "materials": 7,
+      "playing": "audio/real1_original.wav",
+      "playingOffset": 0,
+      "customLoaded": false,
+      "customFlattenReady": false,
+      "customFreezeReady": false,
+      "customFile": null
+    },
+    "secondPlay": {
+      "materials": 7,
+      "playing": "audio/real2_original.wav",
+      "playingOffset": 0,
+      "customLoaded": false,
+      "customFlattenReady": false,
+      "customFreezeReady": false,
+      "customFile": null
+    },
+    "firstButtonTextAfterSecond": "再生",
+    "secondButtonText": "停止",
+    "stopped": {
+      "materials": 7,
+      "playing": null,
+      "playingOffset": null,
+      "customLoaded": false,
+      "customFlattenReady": false,
+      "customFreezeReady": false,
+      "customFile": null
+    },
+    "thirdPlay": {
+      "materials": 7,
+      "playing": "audio/real3_original.wav",
+      "playingOffset": 0,
+      "customLoaded": false,
+      "customFlattenReady": false,
+      "customFreezeReady": false,
+      "customFile": null
+    },
+    "stopAll": {
+      "materials": 7,
+      "playing": null,
+      "playingOffset": null,
+      "customLoaded": false,
+      "customFlattenReady": false,
+      "customFreezeReady": false,
+      "customFile": null
+    },
+    "earSpots": [
+      {
+        "spot": "real2",
+        "playing": "audio/real2_flat100.wav",
+        "offset": 2.48,
+        "stoppedAfterSecondClick": true
+      },
+      {
+        "spot": "real7",
+        "playing": "audio/real7_flat100.wav",
+        "offset": 0.08500000000000002,
+        "stoppedAfterSecondClick": true
+      },
+      {
+        "spot": "real5",
+        "playing": "audio/real5_flat100.wav",
+        "offset": 2.9499999999999997,
+        "stoppedAfterSecondClick": true
+      }
+    ],
+    "customLoaded": {
+      "materials": 7,
+      "playing": null,
+      "playingOffset": null,
+      "customLoaded": true,
+      "customFlattenReady": true,
+      "customFreezeReady": true,
+      "customFile": "test-drop.wav"
+    },
+    "customCanvasPainted": true,
+    "customStatus": "平らにした音を作りました。",
+    "customRows": {
+      "original": "元の音（test-drop.wav）",
+      "flatten": "平らにした音（目標 D#4 (63)・強さ 100%・サイトの設定）",
+      "flattenMetrics": "目標差 -0.11 cent・10c以内 100.0%・音量 +0.0 dB・2.50 秒",
+      "freeze": "フリーズした音（位置 1.251 秒・長さ 2.00 秒・取り込み幅 60 ms）",
+      "freezeMetrics": "目標差 —・音量 +0.1 dB・2.00 秒・位置 1.251 秒",
+      "meta": "test-drop.wav・2.50 秒・48000 Hz・1 チャンネル・検出できました・いちばん近い音 D#4 (63)・有声 492 フレーム・自信の低い所 0 フレーム"
+    },
+    "customOriginalPlay": {
+      "materials": 7,
+      "playing": "custom-original",
+      "playingOffset": 0,
+      "customLoaded": true,
+      "customFlattenReady": true,
+      "customFreezeReady": true,
+      "customFile": "test-drop.wav"
+    },
+    "customFlattenPlay": {
+      "materials": 7,
+      "playing": "custom-flatten",
+      "playingOffset": 0,
+      "customLoaded": true,
+      "customFlattenReady": true,
+      "customFreezeReady": true,
+      "customFile": "test-drop.wav"
+    },
+    "customFreezePlay": {
+      "materials": 7,
+      "playing": "custom-freeze",
+      "playingOffset": 0,
+      "customLoaded": true,
+      "customFlattenReady": true,
+      "customFreezeReady": true,
+      "customFile": "test-drop.wav"
+    },
+    "vstFlattenLabel": "平らにした音（目標 D#4 (63)・強さ 100%・VST の設定）",
+    "strength50Label": "平らにした音（目標 D#4 (63)・強さ 50%・VST の設定）",
+    "note60Label": "平らにした音（目標 C4 (60)・強さ 50%・VST の設定）",
+    "seconds1Label": "フリーズした音（位置 1.251 秒・長さ 1.00 秒・取り込み幅 60 ms）",
+    "position05Label": "フリーズした音（位置 0.500 秒・長さ 1.00 秒・取り込み幅 60 ms）"
+  },
+  "exceptions": [],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "requestCount": 12,
+  "externalRequests": []
+}
