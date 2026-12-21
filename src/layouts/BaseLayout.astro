@@ -13,6 +13,7 @@ const siteName = 'みみっちファンクラブ';
 
 import '../styles/wave-masks.css';
 import { menuGroups } from '../lib/menu';
+import SiteSearch from '../components/SiteSearch.astro';
 
 const visibleMenuGroups = menuGroups.filter((group) => group.items.length > 0);
 ---
@@ -505,6 +506,7 @@ const visibleMenuGroups = menuGroups.filter((group) => group.items.length > 0);
           <img src="/images/logo.webp?v=2" alt={siteName} width="122" height="152" />
         </a>
       </div>
+      <SiteSearch />
       <button
         type="button"
         class="menu-toggle"
