@@ -133,3 +133,68 @@ export function fmt(n, digits = 3) {
   if (!Number.isFinite(n)) return '—';
   return Number(n).toFixed(digits);
 }
+
+export function writeWavInt24(file, samples, sampleRate = 48000) {
+  const frames = samples.length;
+  const dataBytes = frames * 3;
+  const buf = Buffer.alloc(44 + dataBytes);
+  buf.write('RIFF', 0, 'ascii');
+  buf.writeUInt32LE(36 + dataBytes, 4);
+  buf.write('WAVE', 8, 'ascii');
+  buf.write('fmt ', 12, 'ascii');
+  buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20); // PCM
+  buf.writeUInt16LE(1, 22);
+  buf.writeUInt32LE(sampleRate, 24);
+  buf.writeUInt32LE(sampleRate * 3, 28);
+  buf.writeUInt16LE(3, 32);
+  buf.writeUInt16LE(24, 34);
+  buf.write('data', 36, 'ascii');
+  buf.writeUInt32LE(dataBytes, 40);
+  let p = 44;
+  for (let i = 0; i < frames; ++i) {
+    const v = Math.max(-1, Math.min(1, Number.isFinite(samples[i]) ? samples[i] : 0));
+    const iv = Math.round(v * 8388607);
+    buf.writeIntLE(iv, p, 3);
+    p += 3;
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, buf);
+}
+
+export function readWavInt24(file) {
+  const b = fs.readFileSync(file);
+  if (b.toString('ascii', 0, 4) !== 'RIFF' || b.toString('ascii', 8, 12) !== 'WAVE') {
+    throw new Error(`not RIFF/WAVE: ${file}`);
+  }
+  let pos = 12;
+  let fmt = null;
+  let data = null;
+  while (pos + 8 <= b.length) {
+    const id = b.toString('ascii', pos, pos + 4);
+    const size = b.readUInt32LE(pos + 4);
+    const body = pos + 8;
+    if (id === 'fmt ') {
+      let format = b.readUInt16LE(body);
+      if (format === 0xfffe && size >= 40) format = b.readUInt16LE(body + 24);
+      fmt = {
+        format,
+        channels: b.readUInt16LE(body + 2),
+        sampleRate: b.readUInt32LE(body + 4),
+        bits: b.readUInt16LE(body + 14),
+      };
+    } else if (id === 'data') {
+      data = b.subarray(body, body + Math.min(size, b.length - body));
+      break;
+    }
+    pos = body + size + (size & 1);
+  }
+  if (!fmt || !data) throw new Error(`missing fmt/data: ${file}`);
+  if (fmt.format !== 1 || fmt.bits !== 24 || fmt.channels !== 1) {
+    throw new Error(`expected 24bit mono PCM WAV: ${file}`);
+  }
+  const n = Math.floor(data.length / 3);
+  const samples = new Float32Array(n);
+  for (let i = 0; i < n; ++i) samples[i] = data.readIntLE(i * 3, 3) / 8388608;
+  return { sampleRate: fmt.sampleRate, samples };
+}
