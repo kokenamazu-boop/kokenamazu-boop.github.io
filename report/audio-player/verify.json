@@ -1,0 +1,29 @@
+{
+  "branch": "z-prod",
+  "token": "test-token (dummy in localStorage)",
+  "network": "https://api.github.com/** はすべて page.route でモック。esm.sh はリポジトリ外のキャッシュから返し、それ以外の外部 URL は abort。モック外への外部通信 0 件。",
+  "servers": "127.0.0.1 の OS 自動割り当てポートのみ（終了時に停止）",
+  "port_8950_used": false,
+  "push": false,
+  "repo_test_artifacts": "なし（一時コピー Temp/opencode/audio-player/site-copy で実施し、確認後に削除）",
+  "commits": {
+    "article": "daf256e",
+    "write": "bcbe689"
+  },
+  "checks": {
+    "site_and_preview": 50,
+    "passed": 50,
+    "failed": 0
+  },
+  "page_errors": 0,
+  "github_mock": {
+    "requests": 11,
+    "puts": 5,
+    "real_api_calls": 0
+  },
+  "build": {
+    "command": "npm run build",
+    "pages": 9,
+    "result": "成功"
+  }
+}
