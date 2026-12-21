@@ -811,7 +811,8 @@ const GAP_CONTAINER_NAMES = new Set(['memo', 'warn', 'danger', 'fold', 'center']
 
 /**
  * 続けて入れた空行（2つ目以降）を、本文1行ぶんの空きの印に変える remark プラグイン。
- * 元の本文の行を数え、コードブロックの中と本文の最初・最後の空行は数えない。
+ * 元の本文の行を数え、コードブロックの中と本文の最後の空行は数えない。
+ * 本文の先頭の空行は、前の段落がないので1行目から数える。
  * 印は空の段落 <p class="d-gap" aria-hidden="true"></p> で、高さは deco.css で本文1行ぶんにする。
  */
 export function remarkBlankLines() {
@@ -837,14 +838,18 @@ export function remarkBlankLines() {
       const lastBlankLine = j;
       const atStart = i === 0;
       const atEnd = j >= lines.length;
-      if (!atStart && !atEnd) {
+      if (!atEnd) {
         const overlapsCode = codeRanges.some(([start, end]) => !(lastBlankLine < start || firstBlankLine > end));
         if (!overlapsCode) {
-          runs.push({
-            prevLine: i,
-            nextLine: j + 1,
-            extra: (j - i) - 1,
-          });
+          const extra = atStart ? (j - i) : (j - i) - 1;
+          if (extra > 0) {
+            runs.push({
+              prevLine: i,
+              nextLine: j + 1,
+              extra,
+              atStart,
+            });
+          }
         }
       }
       i = j;
@@ -873,6 +878,14 @@ export function remarkBlankLines() {
       for (const child of node.children) process(child);
       const insertions = new Map();
       for (const run of runs) {
+        if (run.atStart) {
+          if (node.type !== 'root') continue;
+          const first = node.children[0];
+          if (hasPosition(first) && first.position.start.line >= run.nextLine) {
+            insertions.set(0, (insertions.get(0) || 0) + run.extra);
+          }
+          continue;
+        }
         for (let k = 0; k < node.children.length - 1; k++) {
           const before = node.children[k];
           const after = node.children[k + 1];

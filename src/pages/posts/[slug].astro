@@ -5,6 +5,7 @@ import { tagLabels, postTagHref } from '../../lib/postTags';
 import { postThumb, MIMI_THUMB } from '../../lib/postThumb';
 import { makePostDescription } from '../../lib/postDescription';
 import { postOgImage } from '../../lib/ogImage';
+import { countLeadingBlankLinesInFile } from '../../lib/leadingBlankLines';
 import '../../styles/deco.css';
 
 export async function getStaticPaths() {
@@ -29,6 +30,9 @@ const formatDate = (d: Date) =>
 // 記事ページの上には、専用の欄で選んだ画像（front matter の image）だけを出す
 const eyecatch = typeof post.data.image === 'string' ? post.data.image.trim() : '';
 
+// Astro が本文の前後の空きを切り落とすので、元のファイルから先頭の空行の数を数える
+const leadingBlankLines = countLeadingBlankLinesInFile(post.filePath);
+
 // カード用の説明文と画像（サムネイルが無ければ共通の default 画像にまかせる）
 const description = makePostDescription(post) || post.data.title;
 const cardImage = await postOgImage(post);
@@ -51,6 +55,9 @@ const cardImage = await postOgImage(post);
       <h1>{post.data.title}</h1>
       {eyecatch && <img class="eyecatch" src={eyecatch} alt="" onerror="this.style.display='none'" />}
       <div class="body">
+        {Array.from({ length: leadingBlankLines }, () => (
+          <p class="d-gap" aria-hidden="true"></p>
+        ))}
         <Content />
       </div>
       <p class="back"><a href="/">← トップへ戻る</a></p>
