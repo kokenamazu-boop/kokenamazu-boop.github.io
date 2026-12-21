@@ -23,6 +23,12 @@ const visibleMenuGroups = menuGroups.filter((group) => group.items.length > 0);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} | {siteName}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap"
+    />
     <link rel="icon" type="image/png" href="/favicon.png?v=2" />
     {description && <meta name="description" content={description} />}
     <style is:global>
@@ -65,8 +71,8 @@ const visibleMenuGroups = menuGroups.filter((group) => group.items.length > 0);
         flex-direction: column;
         min-height: 100vh;
         overflow-x: clip;
-        font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans',
-          'Noto Sans JP', sans-serif;
+        font-family: 'IBM Plex Sans JP', 'Hiragino Kaku Gothic ProN',
+          'Hiragino Sans', 'Noto Sans JP', sans-serif;
         line-height: 1.8;
       }
 
