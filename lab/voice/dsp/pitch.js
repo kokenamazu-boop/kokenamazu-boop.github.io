@@ -863,8 +863,9 @@ function f0AtFrom(times, f0, seconds) {
   return f32(f0[i - 1] + (f0[i] - f0[i - 1]) * a);
 }
 
-function analyze(x, numSamples, sr, inputType = 3) {
+function analyze(x, numSamples, sr, inputType = 3, options = {}) {
   const sampleRate = sr;
+  const raiseCorrections = options.raiseCorrections !== false;
   const hopSeconds = 0.005;
   const type = clampInt(inputType | 0, 0, 4);
   const win = winByType[type];
@@ -938,8 +939,8 @@ function analyze(x, numSamples, sr, inputType = 3) {
     }
   }
 
-  // 低 f0 ガード
-  {
+  // 低 f0 ガード (raiseCorrections=false の時は呼ばない)
+  if (raiseCorrections) {
     let lastGuardRaw = 0.0, lastGuardCorrected = 0.0;
     const transitionHoldFrames = Math.max(1, cppRound(0.040 * sr / hop));
     let holdUntil = -1;
@@ -1034,9 +1035,11 @@ function analyze(x, numSamples, sr, inputType = 3) {
   rejectShortLowF0(f0, hop, sr);
   for (let i = 0; i < frames; ++i) if (f0[i] !== beforeShort[i]) shortLow[i] = 1;
 
-  const beforeComp = new Float64Array(f0);
-  complementAnalysis(x, numSamples, sr, win, hop, fmin, fmax, f0);
-  for (let i = 0; i < frames; ++i) if (f0[i] !== beforeComp[i]) complement[i] = 1;
+  if (raiseCorrections) {
+    const beforeComp = new Float64Array(f0);
+    complementAnalysis(x, numSamples, sr, win, hop, fmin, fmax, f0);
+    for (let i = 0; i < frames; ++i) if (f0[i] !== beforeComp[i]) complement[i] = 1;
+  }
 
   const period = new Float64Array(frames);
   for (let i = 0; i < frames; ++i) {
@@ -1255,7 +1258,8 @@ function analyzeFlattenCore(mono, numSamples, sr, options) {
   };
   if (mono == null || numSamples <= 0) return result;
 
-  const wide = analyze(mono, numSamples, rate, 3);
+  const raiseCorrections = opts.raiseCorrections !== false;
+  const wide = analyze(mono, numSamples, rate, 3, { raiseCorrections });
   const wideVoiced = [];
   for (const f of wide.f0) if (f > 0.0 && Number.isFinite(f)) wideVoiced.push(f);
   const initialMedian = medianOfFloats(wideVoiced);
@@ -1268,7 +1272,7 @@ function analyzeFlattenCore(mono, numSamples, sr, options) {
   }
   result.inputType = type;
 
-  const analysis = (type === 3) ? wide : analyze(mono, numSamples, rate, type);
+  const analysis = (type === 3) ? wide : analyze(mono, numSamples, rate, type, { raiseCorrections });
   const timesF = Float32Array.from(analysis.times);
   const f0F = Float32Array.from(analysis.f0);
   const analysisLike = { f0At: (t) => f0AtFrom(timesF, f0F, t) };
@@ -1351,15 +1355,18 @@ function analyzeFlattenCore(mono, numSamples, sr, options) {
   return result;
 }
 
-function analyzeFlatten(mono, numSamples, sr) {
-  return analyzeFlattenCore(mono, numSamples, sr, {});
+function analyzeFlatten(mono, numSamples, sr, options = {}) {
+  return analyzeFlattenCore(mono, numSamples, sr, options);
 }
 
 // 短い音声用: 前後に無音 (既定 0.1 秒ずつ) を足して測り、0.2 秒の制限を外す。
 // 既定の analyzeFlatten の決まりは変えていない。結果は元の音声の時間に合わせる。
 function analyzeShort(mono, sampleRate, options = {}) {
   const rate = (Number.isFinite(sampleRate) && sampleRate >= 8000.0) ? sampleRate : 48000.0;
-  if (!mono || mono.length <= 0) return analyzeFlattenCore(mono, mono ? mono.length : 0, rate, {});
+  const raiseCorrections = options.raiseCorrections !== false;
+  if (!mono || mono.length <= 0) {
+    return analyzeFlattenCore(mono, mono ? mono.length : 0, rate, { raiseCorrections });
+  }
   const padSeconds = options.padSeconds != null ? options.padSeconds : 0.1;
   const padSamples = Math.max(1, cppRound(padSeconds * rate));
   const n = mono.length;
@@ -1370,6 +1377,7 @@ function analyzeShort(mono, sampleRate, options = {}) {
     clipSamples: n,
     minVoicedSeconds: options.minVoicedSeconds != null ? options.minVoicedSeconds : 0.0,
     shiftOnsets: padSamples / rate,
+    raiseCorrections,
   });
   result.padSeconds = padSamples / rate;
   return result;
