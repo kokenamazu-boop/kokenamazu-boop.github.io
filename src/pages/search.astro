@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_DESCRIPTIONS } from '../lib/site';
 ---
 
-<BaseLayout title="検索">
+<BaseLayout title="検索" description={SITE_DESCRIPTIONS.search}>
   <section class="sp-section">
     <div class="wrap sp-wrap">
       <form class="sp-form" id="sp-form" role="search">

@@ -1,19 +1,44 @@
 ---
+import '../styles/wave-masks.css';
+import { menuGroups } from '../lib/menu';
+import { SITE_NAME } from '../lib/site';
+import { OG_HEIGHT, OG_WIDTH, findOgImagePath } from '../lib/ogImage';
+import SiteSearch from '../components/SiteSearch.astro';
+
 interface Props {
   title: string;
   description?: string;
+  /** カード画像。絶対 URL、またはサイト内のパス。未指定なら共通の default 画像を使う。 */
+  image?: string | null;
+  imageAlt?: string;
+  type?: 'website' | 'article';
   /** トップページだけ波なしのベタ。ほかのページは今までどおり波。 */
   footer?: 'wave' | 'plain';
   /** トップページの PC 幅だけ、全体を 80% に縮小して表示する。 */
   zoom?: boolean;
 }
 
-const { title, description, footer = 'wave', zoom = false } = Astro.props;
-const siteName = 'みみっちファンクラブ';
+const {
+  title,
+  description,
+  image,
+  imageAlt,
+  type = 'website',
+  footer = 'wave',
+  zoom = false,
+} = Astro.props;
+const siteName = SITE_NAME;
 
-import '../styles/wave-masks.css';
-import { menuGroups } from '../lib/menu';
-import SiteSearch from '../components/SiteSearch.astro';
+const site = Astro.site ?? new URL('https://kokenamazu-boop.github.io');
+const canonicalUrl = new URL(Astro.url.pathname, site).href;
+
+// image が未指定（undefined）の時だけ共通の default 画像を探す。null や空文字は画像なし。
+const imageSource = image === undefined ? findOgImagePath('default') : image;
+const absoluteImage = imageSource
+  ? /^https?:\/\//i.test(imageSource)
+    ? imageSource
+    : new URL(imageSource, site).href
+  : null;
 
 const visibleMenuGroups = menuGroups.filter((group) => group.items.length > 0);
 ---
@@ -24,6 +49,25 @@ const visibleMenuGroups = menuGroups.filter((group) => group.items.length > 0);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} | {siteName}</title>
+    {description && <meta name="description" content={description} />}
+    <meta property="og:title" content={title} />
+    <meta property="og:site_name" content={siteName} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonicalUrl} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="twitter:card" content={absoluteImage ? 'summary_large_image' : 'summary'} />
+    {
+      absoluteImage && (
+        <>
+          <meta property="og:image" content={absoluteImage} />
+          <meta name="twitter:image" content={absoluteImage} />
+          <meta property="og:image:width" content={String(OG_WIDTH)} />
+          <meta property="og:image:height" content={String(OG_HEIGHT)} />
+          <meta property="og:image:alt" content={imageAlt ?? title} />
+        </>
+      )
+    }
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -31,7 +75,6 @@ const visibleMenuGroups = menuGroups.filter((group) => group.items.length > 0);
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap"
     />
     <link rel="icon" type="image/png" href="/favicon.png?v=2" />
-    {description && <meta name="description" content={description} />}
     <style is:global>
       :root {
         /* みみっちモチーフの青白（Gemini装飾案の配色ルール） */

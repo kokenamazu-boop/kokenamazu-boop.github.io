@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { tagLabels, cleanPostTags, collectPostTagCounts } from '../../lib/postTags';
 import { postThumb, MIMI_THUMB } from '../../lib/postThumb';
+import { SITE_DESCRIPTIONS } from '../../lib/site';
 import tagsJson from '../../../public/write/tags.json';
 
 const posts = (await getCollection('posts')).sort(
@@ -27,7 +28,7 @@ const formatDate = (d: Date) => {
 const isNew = (d: Date) => d.getTime() > Date.now() - 7 * 24 * 3600 * 1000;
 ---
 
-<BaseLayout title="記事">
+<BaseLayout title="記事" description={SITE_DESCRIPTIONS.posts}>
   <section class="section">
     <div class="wrap">
       <div class="page-head">

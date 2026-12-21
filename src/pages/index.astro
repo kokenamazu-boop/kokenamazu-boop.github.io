@@ -6,6 +6,8 @@ import { getNicoVideos, nicoUrl, type NicoVideo } from '../lib/nico';
 import { getSbPages, sbUrl } from '../lib/scrapbox';
 import { tagLabels } from '../lib/postTags';
 import { postThumb, MIMI_THUMB } from '../lib/postThumb';
+import { SITE_DESCRIPTIONS } from '../lib/site';
+import { findOgImagePath } from '../lib/ogImage';
 
 const posts = (await getCollection('posts')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
@@ -92,7 +94,7 @@ const floatsSp = (right: string, left: string) => [
 ];
 ---
 
-<BaseLayout title="トップ" footer="plain" zoom>
+<BaseLayout title="トップ" description={SITE_DESCRIPTIONS.top} image={findOgImagePath('top')} footer="plain" zoom>
   {
     heroItems.length > 0 && (
       <section class="hero">

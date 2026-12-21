@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getAllSbPages, sbUrl } from '../lib/scrapbox';
+import { SITE_DESCRIPTIONS } from '../lib/site';
 
 const pages = await getAllSbPages();
 const formatDate = (d: Date) => {
@@ -16,7 +17,7 @@ const formatDate = (d: Date) => {
 const isNew = (d: Date) => d.getTime() > Date.now() - 7 * 24 * 3600 * 1000;
 ---
 
-<BaseLayout title="Scrapbox">
+<BaseLayout title="Scrapbox" description={SITE_DESCRIPTIONS.scrapbox}>
   <section class="section">
     <div class="wrap">
       <div class="page-head"><h2>Scrapbox</h2><span class="ph-line"></span><img class="ph-char" src="/images/deco-head-sb.png" alt="" /></div>
