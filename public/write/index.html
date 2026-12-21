@@ -2687,7 +2687,7 @@
         return pendingText;
       }
       function setEditorText(text) {
-        const t = text == null ? "" : String(text);
+        const t = text == null ? "" : String(text).replace(/\r\n?/g, "\n");
         cancelGyazoProbes();
         if (!cmView) {
           pendingText = t;
@@ -4338,7 +4338,7 @@
           }
           return null;
         };
-        const renderLines = (arr, allowGaps = true) => {
+        const renderLines = (arr, allowGaps = true, allowLeadingGaps = false) => {
           let out = "";
           const buf = [];
           const flush = () => {
@@ -4354,6 +4354,12 @@
               let j = i;
               while (j < arr.length && isPreviewBlankLine(arr[j])) j++;
               const runLength = j - i;
+              if (allowLeadingGaps && i === 0 && j < arr.length) {
+                flush();
+                for (let k = 0; k < runLength; k++) out += gapHtml;
+                i = j;
+                continue;
+              }
               if (i > 0 && j < arr.length && runLength >= 2) {
                 const prev = arr[i - 1];
                 const next = arr[j];
@@ -4445,7 +4451,7 @@
           flush();
           return out;
         };
-        return renderLines(lines);
+        return renderLines(lines, true, true);
       }
       function applyPreviewTaskLists(root) {
         for (const li of Array.from(root.querySelectorAll("li"))) {
@@ -6492,10 +6498,12 @@
         $("publish").textContent = path ? "更新する" : "公開する";
       }
       function parsePost(text) {
-        const m = text.match(/^---\n([\s\S]*?)\n---\n?/);
+        const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
         if (!m) return { title: "", date: "", desc: "", image: "", tags: [], body: text };
         const fm = m[1];
-        const body = text.slice(m[0].length).replace(/^\n+/, "");
+        let body = text.slice(m[0].length);
+        // 空行だけの本文は空として扱う
+        if (/^(?:[ \t]*(?:\r\n|\r|\n))*[ \t]*$/.test(body)) body = "";
         const get = (k) => {
           const mm = fm.match(new RegExp(`^${k}:\\s*(.+)$`, "m"));
           return mm ? mm[1].trim() : "";
@@ -6510,8 +6518,8 @@
           tags = [...inline[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
           if (!tags.length) tags = inline[1].split(",").map((s) => s.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
         } else {
-          const block = fm.match(/^tags:\s*\n((?:\s*-\s*.+(?:\n|$))+)/m);
-          if (block) tags = block[1].split("\n").map((l) => l.replace(/^\s*-\s*/, "").trim().replace(/^["']|["']$/g, "")).filter(Boolean);
+          const block = fm.match(/^tags:\s*\r?\n((?:\s*-\s*.+(?:\r?\n|$))+)/m);
+          if (block) tags = block[1].split(/\r?\n/).map((l) => l.replace(/^\s*-\s*/, "").trim().replace(/^["']|["']$/g, "")).filter(Boolean);
         }
         return { title: unq(get("title")), date: get("date"), desc: unq(get("description")), image: unq(get("image")), tags, body };
       }
@@ -7248,7 +7256,7 @@
         const tags = orderedSelectedTags();
         fm.push(`tags: [${tags.map((t) => JSON.stringify(t)).join(", ")}]`);
         fm.push("---", "");
-        return fm.join("\n") + getEditorText().trim() + "\n";
+        return fm.join("\n") + getEditorText().trimEnd() + "\n";
       }
       function removePublishedDraft() {
         clearTimeout(saveTimer);
