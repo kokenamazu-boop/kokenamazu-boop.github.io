@@ -1,0 +1,500 @@
+{
+  "generatedAt": "2026-12-21T08:05:21.301Z",
+  "branch": "z-prod",
+  "port": 55781,
+  "port_8950_used": false,
+  "realGithubApi": false,
+  "githubApiMockedWithPageRoute": true,
+  "push": false,
+  "newDependencies": false,
+  "total": 47,
+  "passed": 47,
+  "failed": 0,
+  "results": [
+    {
+      "name": "audio PUT hang / not delivered: pending line removed, no real line",
+      "pass": true,
+      "detail": {
+        "body": "\n"
+      }
+    },
+    {
+      "name": "audio PUT hang / not delivered: status guidance",
+      "pass": true
+    },
+    {
+      "name": "audio PUT hang / not delivered: one PUT with signal/timeout and one verify GET no-store",
+      "pass": true,
+      "detail": {
+        "putLog": {
+          "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/downloads/voice.ogg",
+          "method": "PUT",
+          "hasSignal": true,
+          "t": 160.40000000596046,
+          "abortedAt": 239.1000000089407
+        },
+        "verifyLog": {
+          "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/downloads/voice.ogg?ref=main",
+          "cache": "no-store",
+          "method": "GET",
+          "hasSignal": true,
+          "t": 239.29999999701977
+        },
+        "verifyReq": {
+          "path": "public/downloads/voice.ogg",
+          "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/downloads/voice.ogg?ref=main",
+          "method": "GET"
+        },
+        "elapsed": 164
+      }
+    },
+    {
+      "name": "audio PUT hang / not delivered: no page errors, no external",
+      "pass": true,
+      "detail": {
+        "pageErrors": [],
+        "external": []
+      }
+    },
+    {
+      "name": "image PUT hang / not delivered: pending line removed, no real line",
+      "pass": true,
+      "detail": {
+        "body": ""
+      }
+    },
+    {
+      "name": "image PUT hang / not delivered: status guidance",
+      "pass": true
+    },
+    {
+      "name": "image PUT hang / not delivered: one PUT with signal and one verify GET no-store",
+      "pass": true,
+      "detail": {
+        "putLog": {
+          "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/images/posts/2026-12-21-1.png",
+          "method": "PUT",
+          "hasSignal": true,
+          "t": 202.59999999403954,
+          "abortedAt": 285.69999998807907
+        },
+        "verifyLog": {
+          "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/images/posts/2026-12-21-1.png?ref=main",
+          "cache": "no-store",
+          "method": "GET",
+          "hasSignal": true,
+          "t": 285.79999999701977
+        },
+        "puts": [
+          {
+            "path": "public/images/posts/2026-12-21-1.png",
+            "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/images/posts/2026-12-21-1.png",
+            "size": 70,
+            "body": {
+              "message": "画像を追加: 2026-12-21-1.png",
+              "content": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+              "branch": "main"
+            }
+          }
+        ],
+        "gets": [
+          {
+            "path": "public/images/posts/2026-12-21-1.png",
+            "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/images/posts/2026-12-21-1.png?ref=main",
+            "method": "GET"
+          }
+        ]
+      }
+    },
+    {
+      "name": "image PUT hang / not delivered: no page errors, no external",
+      "pass": true,
+      "detail": {
+        "pageErrors": [],
+        "external": []
+      }
+    },
+    {
+      "name": "audio PUT hang / delivered: replaced with real line once, no pending",
+      "pass": true,
+      "detail": {
+        "body": "::audio[voice.ogg](/downloads/voice.ogg)\n\n",
+        "audioLines": [
+          "::audio[voice.ogg](/downloads/voice.ogg)"
+        ],
+        "name": "voice.ogg"
+      }
+    },
+    {
+      "name": "audio PUT hang / delivered: verify GET once with expected size, success status",
+      "pass": true,
+      "detail": {
+        "gets": [
+          {
+            "path": "public/downloads/voice.ogg",
+            "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/downloads/voice.ogg?ref=main",
+            "method": "GET"
+          }
+        ],
+        "status": "ファイルを追加しました"
+      }
+    },
+    {
+      "name": "audio PUT hang / delivered: no page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "image PUT hang / delivered: replaced with real line once, no pending",
+      "pass": true,
+      "detail": {
+        "body": "![画像](/images/posts/2026-12-21-1.png)",
+        "imgLines": [
+          "![画像](/images/posts/2026-12-21-1.png)"
+        ],
+        "name": "2026-12-21-1.png"
+      }
+    },
+    {
+      "name": "image PUT hang / delivered: verify GET once with expected size, success status",
+      "pass": true,
+      "detail": {
+        "gets": [
+          {
+            "path": "public/images/posts/2026-12-21-1.png",
+            "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/images/posts/2026-12-21-1.png?ref=main",
+            "method": "GET"
+          }
+        ],
+        "status": "画像を追加しました"
+      }
+    },
+    {
+      "name": "image PUT hang / delivered: no page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "verify size mismatch: treated as not delivered, pending removed, guidance",
+      "pass": true,
+      "detail": {
+        "body": "\n"
+      }
+    },
+    {
+      "name": "verify GET hang: pending removed, guidance shown",
+      "pass": true,
+      "detail": {
+        "body": "\n"
+      }
+    },
+    {
+      "name": "verify GET hang: verify GET had 20s timeout signal and cache no-store",
+      "pass": true,
+      "detail": {
+        "verifyLog": {
+          "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/downloads/voice.ogg?ref=main",
+          "cache": "no-store",
+          "method": "GET",
+          "hasSignal": true,
+          "t": 194.79999999701977,
+          "abortedAt": 215.59999999403954
+        },
+        "gets": [
+          {
+            "path": "public/downloads/voice.ogg",
+            "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/downloads/voice.ogg?ref=main",
+            "method": "GET"
+          }
+        ]
+      }
+    },
+    {
+      "name": "verify GET hang: no page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "audio list hang: pending removed, guidance shown, PUT not sent",
+      "pass": true,
+      "detail": {
+        "body": "\n",
+        "puts": 0
+      }
+    },
+    {
+      "name": "audio list hang: listing GET has signal and cache no-store, aborts at scaled 20s (200ms)",
+      "pass": true,
+      "detail": {
+        "listLog": {
+          "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/downloads?ref=main",
+          "cache": "no-store",
+          "method": "GET",
+          "hasSignal": true,
+          "t": 110.40000000596046,
+          "abortedAt": 313.20000000298023
+        },
+        "listAbortElapsed": 203,
+        "elapsed": 222
+      }
+    },
+    {
+      "name": "audio list hang: no page errors, no external",
+      "pass": true,
+      "detail": {
+        "pageErrors": [],
+        "external": []
+      }
+    },
+    {
+      "name": "image list hang: pending removed, guidance shown, PUT not sent",
+      "pass": true,
+      "detail": {
+        "body": "",
+        "puts": 0
+      }
+    },
+    {
+      "name": "image list hang: listing GET has signal and cache no-store",
+      "pass": true,
+      "detail": {
+        "listLog": {
+          "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/images/posts?ref=main",
+          "cache": "no-store",
+          "method": "GET",
+          "hasSignal": true,
+          "t": 119.69999998807907,
+          "abortedAt": 331.8999999910593
+        }
+      }
+    },
+    {
+      "name": "image list hang: no page errors, no external",
+      "pass": true,
+      "detail": {
+        "pageErrors": [],
+        "external": []
+      }
+    },
+    {
+      "name": "audio two consecutive: second listing request contains first file and names differ",
+      "pass": true,
+      "detail": {
+        "names": [
+          "file-2026-12-21-1.ogg",
+          "file-2026-12-21-2.ogg"
+        ],
+        "listLogs": [
+          {
+            "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/downloads?ref=main",
+            "cache": "no-store",
+            "method": "GET",
+            "hasSignal": true,
+            "t": 115.90000000596046
+          },
+          {
+            "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/downloads?ref=main",
+            "cache": "no-store",
+            "method": "GET",
+            "hasSignal": true,
+            "t": 130.70000000298023
+          }
+        ],
+        "body": "::audio[音声.ogg](/downloads/file-2026-12-21-1.ogg)\n\n::audio[音声.ogg](/downloads/file-2026-12-21-2.ogg)\n\n"
+      }
+    },
+    {
+      "name": "audio two consecutive: no page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "image two consecutive: names differ, listing GET uses cache no-store",
+      "pass": true,
+      "detail": {
+        "names": [
+          "2026-12-21-1.png",
+          "2026-12-21-2.png"
+        ],
+        "listLogs": [
+          {
+            "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/images/posts?ref=main",
+            "cache": "no-store",
+            "method": "GET",
+            "hasSignal": true,
+            "t": 120.70000000298023
+          }
+        ]
+      }
+    },
+    {
+      "name": "image two consecutive: no page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "draft cleanup: pending lines removed from editor",
+      "pass": true,
+      "detail": {
+        "body": "はじめの行\nおわりの行"
+      }
+    },
+    {
+      "name": "draft cleanup: guidance shown",
+      "pass": true,
+      "detail": {
+        "status": "前回アップロード中だった行を消しました。もう一度入れてください"
+      }
+    },
+    {
+      "name": "draft cleanup: draft saved again without pending lines",
+      "pass": true,
+      "detail": {
+        "storedBody": "はじめの行\nおわりの行",
+        "stored": {
+          "v": 1,
+          "current": "d1",
+          "items": [
+            {
+              "id": "d1",
+              "title": "下書きタイトル",
+              "date": "2026-12-21",
+              "desc": "",
+              "image": "",
+              "tags": [
+                "音声"
+              ],
+              "body": "はじめの行\nおわりの行",
+              "editingPath": null,
+              "updatedAt": 1797840310317
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "draft cleanup: no page errors",
+      "pass": true,
+      "detail": {
+        "pageErrors": [],
+        "external": []
+      }
+    },
+    {
+      "name": "draft without pending: body untouched and no cleanup message",
+      "pass": true,
+      "detail": {
+        "body": "普通の本文\n二行目",
+        "status": ""
+      }
+    },
+    {
+      "name": "audio progress: shows 1/2 then 2/2, stays during autosave",
+      "pass": true,
+      "detail": {
+        "statusLog": [
+          "",
+          "アップロード中… 1/2",
+          "ファイルを追加しました",
+          "アップロード中… 2/2"
+        ],
+        "midStatus": "アップロード中… 1/2"
+      }
+    },
+    {
+      "name": "audio progress: no page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "image progress: shows 1/2 then 2/2",
+      "pass": true,
+      "detail": {
+        "statusLog": [
+          "",
+          "アップロード中… 1/2",
+          "画像を追加しました",
+          "アップロード中… 2/2",
+          "画像を追加しました"
+        ]
+      }
+    },
+    {
+      "name": "image progress: no page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "single audio progress: keeps アップロードしています… and no 1/1",
+      "pass": true,
+      "detail": {
+        "statusLog": [
+          "",
+          "アップロードしています…",
+          "ファイルを追加しました"
+        ]
+      }
+    },
+    {
+      "name": "normal audio: real line inserted, no verify GET, status success",
+      "pass": true,
+      "detail": {
+        "body": "::audio[voice.ogg](/downloads/voice.ogg)\n\n",
+        "gets": []
+      }
+    },
+    {
+      "name": "normal audio: no page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "normal image: real line inserted, no verify GET, status success",
+      "pass": true,
+      "detail": {
+        "body": "![画像](/images/posts/2026-12-21-1.png)",
+        "name": "2026-12-21-1.png",
+        "gets": []
+      }
+    },
+    {
+      "name": "normal image: no page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "normal zip: real download line inserted, status success",
+      "pass": true,
+      "detail": {
+        "body": "::download[archive.zip](/downloads/archive.zip)\n\n"
+      }
+    },
+    {
+      "name": "normal zip: no page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "PUT timeout small file aborts at 70s scaled (3500ms) before 4200ms response",
+      "pass": true,
+      "detail": {
+        "abortAfter": 3501,
+        "smallElapsed": 3532
+      }
+    },
+    {
+      "name": "PUT timeout 1.1MB file allows 80s scaled (4000ms): 3700ms response succeeds",
+      "pass": true,
+      "detail": {
+        "size": 1153438,
+        "expected": 1153438,
+        "status": "ファイルを追加しました"
+      }
+    },
+    {
+      "name": "PUT timeout size test: no page errors",
+      "pass": true,
+      "detail": []
+    }
+  ]
+}
