@@ -496,6 +496,19 @@
         background: var(--blue);
         margin-right: 8px;
       }
+      #editor .cm-line.cm-center { text-align: center; }
+      #editor .cm-line.cm-center.h2 {
+        padding-left: 0;
+      }
+      #editor .cm-line.cm-center.h2::before { display: none; }
+      #editor .cm-line.cm-center.h2::after {
+        content: "";
+        display: block;
+        width: 48px;
+        height: 4px;
+        margin: 8px auto 0;
+        background: var(--blue);
+      }
       #editor .cm-line.quote {
         position: relative;
         isolation: isolate;
@@ -868,6 +881,41 @@
         height: 8px;
         background: var(--blue);
         margin-right: 8px;
+      }
+      #preview .preview-body .d-center { text-align: center; }
+      #preview .preview-body .d-center img {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      #preview .preview-body .d-center > h2 {
+        border-left: 0;
+        padding-left: 0;
+      }
+      #preview .preview-body .d-center > h2::after {
+        content: '';
+        display: block;
+        width: 48px;
+        height: 4px;
+        margin: 8px auto 0;
+        background: var(--blue);
+      }
+      #preview .preview-body .d-center > ul,
+      #preview .preview-body .d-center > ol,
+      #preview .preview-body .d-center > blockquote,
+      #preview .preview-body .d-center > table,
+      #preview .preview-body .d-center > pre,
+      #preview .preview-body .d-center > figure.d-code,
+      #preview .preview-body .d-center > .d-box,
+      #preview .preview-body .d-center > .d-steps,
+      #preview .preview-body .d-center > .d-fold,
+      #preview .preview-body .d-center > .d-compare,
+      #preview .preview-body .d-center > .d-video,
+      #preview .preview-body .d-center > .d-gvideo,
+      #preview .preview-body .d-center > .d-embed,
+      #preview .preview-body .d-center > .d-audio,
+      #preview .preview-body .d-center > .d-download,
+      #preview .preview-body .d-center > a.d-card {
+        text-align: left;
       }
       #preview .preview-body code {
         background: #eef3f8;
@@ -1912,6 +1960,7 @@
             <button type="button" data-act="row">横並び</button>
             <button type="button" data-act="cite">出典</button>
             <button type="button" data-act="checklist">チェックリスト</button>
+            <button type="button" data-act="center">真ん中</button>
           </div>
           <div class="fmt-row fmt-input-row" data-input="link" hidden>
             <input id="link-url" type="url" placeholder="https://...">
@@ -2016,6 +2065,7 @@
         <p class="note">
           本文は Scrapbox と同じで、打った行がその場で姿を変えます。見出しは ## 大、### 中、#### 小の3段で、- で箇条書き、**文字** で太字、&gt; で引用です。
           文字を選ぶと装飾バーが出ます。ショートカットは、太字 Ctrl+B／リンク Ctrl+K／取消線 Ctrl+Shift+X、見出し Ctrl+Alt+2/3/4(大・中・小)、選択して [ や * のキーでも装飾できます。
+          文字を真ん中に置きたい時は、装飾バーの「真ん中」で :::center と ::: に挟みます。
           下書きは自動でこのブラウザに保存されます。「公開する」を押すと記事がサイトに送られ、数分で反映されます。
           過去の記事は上の「過去の記事」から検索・並べ替えして開いて直せます。記事の削除も一覧の「削除」からできます。
         </p>
@@ -2731,9 +2781,21 @@
         const mk = (from, to) => deco.push(Decoration.mark({ class: "mk" }).range(from, to));
         let inCode = false;
         let inRow = false;
+        const containerStack = [];
         for (let n = 1; n <= lastLineNeeded; n++) {
           const line = doc.line(n);
           const raw = line.text;
+          if (!inCode && !/^```/.test(raw)) {
+            const closeM = raw.match(/^(:{3,})\s*$/);
+            if (closeM) {
+              if (containerStack.length && containerStack[containerStack.length - 1].colons <= closeM[1].length) {
+                containerStack.pop();
+              }
+            } else {
+              const openM = raw.match(/^(:{3,})([A-Za-z][A-Za-z0-9_-]*)(?:\[[^\]]*\])?\s*$/);
+              if (openM) containerStack.push({ colons: openM[1].length, name: openM[2].toLowerCase() });
+            }
+          }
           if (!inCode) {
             if (/^:{3,}row(?:\[[^\]]*\])?\s*$/.test(raw)) inRow = true;
             else if (/^:{3,}\s*$/.test(raw)) inRow = false;
@@ -2745,7 +2807,7 @@
           else if (/^:{3,}memo(?:\[[^\]]*\])?\s*$/.test(raw)) kind = "cm-block-memo";
           else if (/^:{3,}warn(?:\[[^\]]*\])?\s*$/.test(raw)) kind = "cm-block-warn";
           else if (/^:{3,}danger(?:\[[^\]]*\])?\s*$/.test(raw)) kind = "cm-block-danger";
-          else if (/^:{3,}(steps|fold|compare|row)(?:\[[^\]]*\])?\s*$/.test(raw)) kind = "cm-block-plain";
+          else if (/^:{3,}(steps|fold|compare|row|center)(?:\[[^\]]*\])?\s*$/.test(raw)) kind = "cm-block-plain";
           else if (/^::(?:download|audio)\[[^\]]*\]\([^)\s]+\)\s*$/.test(raw)) kind = "cm-block-download";
           else if (/^::card\[[^\]]*\]\([^)\s]+\)\s*$/.test(raw)) kind = "cm-block-card";
           else if (/^\s*-\s+\[[ xX]\]\s+/.test(raw)) kind = "task";
@@ -2770,7 +2832,13 @@
           if (!visibleLines.has(n)) continue;
           const active = selRanges.some((r) => r.from <= line.to && r.to >= line.from);
           const cls = kind === "fence" ? "code" : kind === "task" ? "" : kind;
-          if (cls) deco.push(Decoration.line({ class: cls }).range(line.from));
+          const inCenter = containerStack.length > 0 && containerStack[containerStack.length - 1].name === "center";
+          const isTableLine = /^\s*\|/.test(raw);
+          const centeredBlock = !kind.startsWith("cm-block-") &&
+            kind !== "task" && kind !== "quote" && kind !== "list" &&
+            kind !== "code" && kind !== "fence" && !isTableLine;
+          const lineCls = [cls, inCenter && centeredBlock ? "cm-center" : ""].filter(Boolean).join(" ");
+          if (lineCls) deco.push(Decoration.line({ class: lineCls }).range(line.from));
           if (kind === "task") {
             const m = raw.match(/^(\s*)-\s+\[([ xX])\]\s+/);
             if (m) {
@@ -4130,7 +4198,7 @@
       }
       function renderDecoPreviewMarkdown(src, lib) {
         const lines = String(src || "").replace(/\r\n?/g, "\n").split("\n");
-        const knownContainers = new Set(["memo", "warn", "danger", "steps", "fold", "compare", "row"]);
+        const knownContainers = new Set(["memo", "warn", "danger", "steps", "fold", "compare", "row", "center"]);
         const boxTitles = { memo: "メモ", warn: "注意", danger: "警告" };
         const parsePlain = (text) => {
           try { return lib.parse(text, { gfm: true, breaks: true }); } catch { return escapePreviewHtml(text); }
@@ -4242,6 +4310,9 @@
               '</div><div class="d-after"><span class="d-tag">' +
               escapePreviewHtml(afterLabel) + '</span>' + renderLines(content.slice(sep + 1), false) +
               '</div></div>';
+          }
+          if (name === "center") {
+            return '<div class="d-center">' + renderLines(content) + '</div>';
           }
           if (name === "row") {
             const images = [];
@@ -5684,6 +5755,64 @@
         dispatchBlockLines(state, first, last, newLines, { start: 0, end: newLines.length - 1 });
         cmView.focus();
       }
+      function findCenterWrapper(state, first, last) {
+        const doc = state.doc;
+        const frames = [];
+        const stack = [];
+        let inCode = false;
+        for (let n = 1; n <= doc.lines; n++) {
+          const raw = doc.line(n).text;
+          if (/^```/.test(raw)) { inCode = !inCode; continue; }
+          if (inCode) continue;
+          const op = parseWrapperOpener(raw);
+          if (op) {
+            stack.push({ op, openLine: n });
+            continue;
+          }
+          const close = raw.match(/^(:{3,})\s*$/);
+          if (close && stack.length) {
+            const top = stack[stack.length - 1];
+            if (top.op.colons <= close[1].length) {
+              stack.pop();
+              if (top.op.name === "center") frames.push({ op: top.op, openLine: top.openLine, closeLine: n });
+            }
+          }
+        }
+        let best = null;
+        for (const frame of frames) {
+          const selectedWhole = frame.openLine === first && frame.closeLine === last;
+          const surrounds = frame.openLine < first && frame.closeLine > last;
+          if (!selectedWhole && !surrounds) continue;
+          if (!best || frame.openLine > best.openLine) best = frame;
+        }
+        if (!best) return null;
+        const selected = best.openLine === first && best.closeLine === last;
+        return {
+          mode: selected ? "selected" : "surrounded",
+          op: best.op,
+          openLine: best.openLine,
+          closeLine: best.closeLine,
+          contentFirst: best.openLine + 1,
+          contentLast: best.closeLine - 1,
+        };
+      }
+      function applyCenter() {
+        if (!cmView) return;
+        clearFmtMsg();
+        const state = cmView.state;
+        const { first, last } = selectedLineRange(state);
+        const centerWrapper = findCenterWrapper(state, first, last);
+        if (centerWrapper) {
+          unwrapWrapper(state, centerWrapper);
+          cmView.focus();
+          return;
+        }
+        const rawLines = getBlockLines(state, first, last);
+        const colons = wrappingColons(rawLines);
+        const newLines = [":".repeat(colons) + "center", ...rawLines, ":".repeat(colons)];
+        dispatchBlockLines(state, first, last, newLines, { start: 1, end: newLines.length - 2 });
+        cmView.focus();
+      }
 
       function showFmtbar(rectArg) {
         if (previewActive || !cmView) return;
@@ -5761,6 +5890,7 @@
           else if (act === "row") applyRow();
           else if (act === "cite") applyCite();
           else if (act === "checklist") applyChecklist();
+          else if (act === "center") applyCenter();
           else if (act === "h2" || act === "h3" || act === "h4" || act === "quote" || act === "list") { setLinePrefix(act); updateFmtbar(); }
           if (act !== "color") hideColorPop();
           if (act !== "box") hideBoxPop();
