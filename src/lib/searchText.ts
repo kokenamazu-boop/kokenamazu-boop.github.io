@@ -27,9 +27,9 @@ export function markdownToPlain(markdown: string): string {
 
     let line = raw;
 
-    // :::memo[見出し] ... ::: の囲み
-    if (/^\s*:::\s*$/.test(line)) continue;
-    const container = line.match(/^\s*:::\s*([A-Za-z0-9_-]+)\s*(?:\[([\s\S]*?)\])?\s*$/);
+    // :::memo[見出し] ... ::: の囲み（入れ子でコロンが4つ以上になる時も含む）
+    if (/^\s*:{3,}\s*$/.test(line)) continue;
+    const container = line.match(/^\s*:{3,}\s*([A-Za-z0-9_-]+)\s*(?:\[([\s\S]*?)\])?\s*$/);
     if (container) {
       if (container[2]) out.push(container[2].replace(/］/g, ']'));
       continue;
@@ -72,7 +72,7 @@ export function markdownToPlain(markdown: string): string {
   let plain = out.join('\n');
 
   // 行の途中に書かれた装飾の書き方も外す
-  plain = plain.replace(/:::[A-Za-z0-9_-]+\s*(?:\[([^\]\n]*)\])?/g, '$1');
+  plain = plain.replace(/:{3,}[A-Za-z0-9_-]+\s*(?:\[([^\]\n]*)\])?/g, '$1');
   plain = plain.replace(/::[A-Za-z0-9_-]+\s*\[([^\]\n]*)\]\s*\([^)]*\)/g, '$1');
   plain = plain.replace(/::[A-Za-z0-9_-]+\s*\[([^\]\n]*)\]/g, '$1');
 

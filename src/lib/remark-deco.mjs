@@ -10,7 +10,7 @@ const COLOR_NAMES = new Set(['pink', 'blue', 'gray']);
 const SIZE_NAMES = new Set(['tiny', 'small', 'big', 'bigger', 'huge']);
 const IMAGE_SIZE_CLASSES = { '小': 'd-img-s', '中': 'd-img-m', '大': 'd-img-l' };
 const BOX_TITLES = { memo: 'メモ', warn: '注意', danger: '警告' };
-const CONTAINER_NAMES = new Set(['memo', 'warn', 'danger', 'steps', 'fold', 'compare', 'row']);
+const CONTAINER_NAMES = new Set(['memo', 'warn', 'danger', 'steps', 'fold', 'compare', 'row', 'center']);
 const LEAF_NAMES = new Set(['download', 'card', 'audio']);
 const AUDIO_EXTS = new Set(['mp3', 'ogg', 'm4a', 'wav', 'oga', 'opus']);
 const SITE_ORIGIN = 'https://kokenamazu-boop.github.io';
@@ -595,6 +595,9 @@ function transformContainer(node, name, source) {
       ]),
     ]);
   }
+  if (name === 'center') {
+    return hEl('div', { className: ['d-center'] }, rest);
+  }
   if (name === 'row') {
     const images = [];
     let valid = true;
@@ -804,7 +807,7 @@ function transformInlineText(value) {
   return nodes.length ? nodes : [{ type: 'text', value }];
 }
 
-const GAP_CONTAINER_NAMES = new Set(['memo', 'warn', 'danger', 'fold']);
+const GAP_CONTAINER_NAMES = new Set(['memo', 'warn', 'danger', 'fold', 'center']);
 
 /**
  * 続けて入れた空行（2つ目以降）を、本文1行ぶんの空きの印に変える remark プラグイン。
