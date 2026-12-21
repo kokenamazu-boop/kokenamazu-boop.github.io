@@ -1,0 +1,395 @@
+{
+  "branch": "z-prod",
+  "port": 4491,
+  "port_8950_used": false,
+  "push": false,
+  "token": "test-token (dummy, localStorage mcw-token)",
+  "network": "ローカル 127.0.0.1 以外はすべて page.route で差し替え。api.github.com はモック 404、esm.sh はローカルキャッシュから返却、fonts.googleapis.com は空 CSS、その他は abort。",
+  "esm_cache_hits": 162,
+  "esm_cache_misses": [],
+  "api_github_calls": [
+    "GET https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main",
+    "GET https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main",
+    "GET https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+  ],
+  "blocked_external": [],
+  "total_checks": 41,
+  "passed": 41,
+  "failed": 0,
+  "page_errors": [],
+  "layout": {
+    "390": {
+      "display": "flex",
+      "bar": {
+        "left": 8,
+        "right": 382,
+        "top": 229.546875,
+        "bottom": 391.546875,
+        "width": 374,
+        "height": 162,
+        "scrollW": 374,
+        "clientW": 374,
+        "scrollH": 162,
+        "clientH": 162
+      },
+      "rowRects": [
+        {
+          "name": "text",
+          "left": 12,
+          "right": 378,
+          "top": 233.546875,
+          "bottom": 293.546875,
+          "width": 366,
+          "height": 60,
+          "scrollW": 366,
+          "clientW": 366
+        },
+        {
+          "name": "block",
+          "left": 12,
+          "right": 378,
+          "top": 296.546875,
+          "bottom": 387.546875,
+          "width": 366,
+          "height": 91,
+          "scrollW": 366,
+          "clientW": 366
+        }
+      ],
+      "button_count": 22,
+      "block_button_acts": [
+        "h2",
+        "h3",
+        "h4",
+        "quote",
+        "list",
+        "fence",
+        "box",
+        "steps",
+        "fold",
+        "compare",
+        "row",
+        "cite",
+        "checklist"
+      ],
+      "button_lines": 5,
+      "overlaps": [],
+      "inside_viewport": true,
+      "no_overflow": true,
+      "buttons": [
+        "bold",
+        "strike",
+        "code",
+        "link",
+        "mark",
+        "color",
+        "size",
+        "ruby",
+        "keys",
+        "h2",
+        "h3",
+        "h4",
+        "quote",
+        "list",
+        "fence",
+        "box",
+        "steps",
+        "fold",
+        "compare",
+        "row",
+        "cite",
+        "checklist"
+      ]
+    },
+    "1440": {
+      "display": "flex",
+      "bar": {
+        "left": 60.421875,
+        "right": 933.421875,
+        "top": 235.953125,
+        "bottom": 304.953125,
+        "width": 873,
+        "height": 69,
+        "scrollW": 873,
+        "clientW": 873,
+        "scrollH": 69,
+        "clientH": 69
+      },
+      "rowRects": [
+        {
+          "name": "text",
+          "left": 64.421875,
+          "right": 929.421875,
+          "top": 239.953125,
+          "bottom": 268.953125,
+          "width": 865,
+          "height": 29,
+          "scrollW": 865,
+          "clientW": 865
+        },
+        {
+          "name": "block",
+          "left": 64.421875,
+          "right": 929.421875,
+          "top": 271.953125,
+          "bottom": 300.953125,
+          "width": 865,
+          "height": 29,
+          "scrollW": 865,
+          "clientW": 865
+        }
+      ],
+      "button_count": 22,
+      "block_button_acts": [
+        "h2",
+        "h3",
+        "h4",
+        "quote",
+        "list",
+        "fence",
+        "box",
+        "steps",
+        "fold",
+        "compare",
+        "row",
+        "cite",
+        "checklist"
+      ],
+      "button_lines": 2,
+      "overlaps": [],
+      "inside_viewport": true,
+      "no_overflow": true,
+      "buttons": [
+        "bold",
+        "strike",
+        "code",
+        "link",
+        "mark",
+        "color",
+        "size",
+        "ruby",
+        "keys",
+        "h2",
+        "h3",
+        "h4",
+        "quote",
+        "list",
+        "fence",
+        "box",
+        "steps",
+        "fold",
+        "compare",
+        "row",
+        "cite",
+        "checklist"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "name": "装飾バーのボタン順",
+      "pass": true,
+      "detail": "[{\"act\":\"h2\",\"label\":\"大見出し\"},{\"act\":\"h3\",\"label\":\"中見出し\"},{\"act\":\"h4\",\"label\":\"小見出し\"},{\"act\":\"quote\",\"label\":\"引用\"},{\"act\":\"list\",\"label\":\"箇条書き\"},{\"act\":\"fence\",\"label\":\"コードブロック\"},{\"act\":\"box\",\"label\":\"囲み\"},{\"act\":\"steps\",\"label\":\"手順\"},{\"act\":\"fold\",\"label\":\"折りたたみ\"},{\"act\":\"compare\",\"label\":\"比較\"},{\"act\":\"row\",\"label\":\"横並び\"},{\"act\":\"cite\",\"label\":\"出典\"},{\"act\":\"checklist\",\"label\":\"チェックリスト\"}]"
+    },
+    {
+      "name": "見出し3ボタンの名前",
+      "pass": true,
+      "detail": "[{\"act\":\"h2\",\"label\":\"大見出し\"},{\"act\":\"h3\",\"label\":\"中見出し\"},{\"act\":\"h4\",\"label\":\"小見出し\"}]"
+    },
+    {
+      "name": "他のボタンの名前が変わっていない",
+      "pass": true,
+      "detail": "大見出し,中見出し,小見出し,引用,箇条書き,コードブロック,囲み,手順,折りたたみ,比較,横並び,出典,チェックリスト"
+    },
+    {
+      "name": "使い方の説明に見出し3段",
+      "pass": true,
+      "detail": "本文は Scrapbox と同じで、打った行がその場で姿を変えます。見出しは ## 大、### 中、#### 小の3段で、- で箇条書き、**文字** で太字、> で引用です。 文字を選ぶと装飾バーが出ます。ショートカットは、太字 Ctrl+B／リンク Ctrl+K／取消線 Ctrl+Shift+X、見出し Ctrl+"
+    },
+    {
+      "name": "使い方の説明にショートカット",
+      "pass": true,
+      "detail": "本文は Scrapbox と同じで、打った行がその場で姿を変えます。見出しは ## 大、### 中、#### 小の3段で、- で箇条書き、**文字** で太字、> で引用です。 文字を選ぶと装飾バーが出ます。ショートカットは、太字 Ctrl+B／リンク Ctrl+K／取消線 Ctrl+Shift+X、見出し Ctrl+Alt+2/3/4(大・中・小)、選択して [ や * のキーでも装飾できます。 下書きは自動でこのブラウザに保存されます。「公開する」を押すと記事がサイトに送られ、数分で反映されます。 過去の記事は上の「過去の記事」から検索・並べ替えして開いて直せます。記事の削除も一覧の「削除」からできます。"
+    },
+    {
+      "name": "h2 ボタンで行頭に ## ",
+      "pass": true,
+      "detail": "\"## 見出し\""
+    },
+    {
+      "name": "h2 ボタンをもう一度で外れる",
+      "pass": true,
+      "detail": "\"見出し\""
+    },
+    {
+      "name": "h3 ボタンで行頭に ### ",
+      "pass": true,
+      "detail": "\"### 見出し\""
+    },
+    {
+      "name": "h3 ボタンをもう一度で外れる",
+      "pass": true,
+      "detail": "\"見出し\""
+    },
+    {
+      "name": "h4 ボタンで行頭に #### ",
+      "pass": true,
+      "detail": "\"#### 見出し\""
+    },
+    {
+      "name": "h4 ボタンをもう一度で外れる",
+      "pass": true,
+      "detail": "\"見出し\""
+    },
+    {
+      "name": "## 大 を h4 で付け替え",
+      "pass": true,
+      "detail": "\"#### 大\""
+    },
+    {
+      "name": "### 中 を h2 で付け替え",
+      "pass": true,
+      "detail": "\"## 中\""
+    },
+    {
+      "name": "#### 小 を h3 で付け替え",
+      "pass": true,
+      "detail": "\"### 小\""
+    },
+    {
+      "name": "> 引用 を h4 で付け替え",
+      "pass": true,
+      "detail": "\"#### 引用\""
+    },
+    {
+      "name": "- 項目 を h3 で付け替え",
+      "pass": true,
+      "detail": "\"### 項目\""
+    },
+    {
+      "name": "> 引用 を h2 で付け替え",
+      "pass": true,
+      "detail": "\"## 引用\""
+    },
+    {
+      "name": "複数行を h4 に付け替え",
+      "pass": true,
+      "detail": "\"#### A\\n#### B\\n#### C\""
+    },
+    {
+      "name": "複数行を h4 もう一度で外れる",
+      "pass": true,
+      "detail": "\"A\\nB\\nC\""
+    },
+    {
+      "name": "選択が次の行頭で終わるときは次の行を変えない",
+      "pass": true,
+      "detail": "\"#### 一行目\\n二行目\""
+    },
+    {
+      "name": "Ctrl+Alt+2 で ##",
+      "pass": true,
+      "detail": "\"## 行1\\n行2\\n行3\""
+    },
+    {
+      "name": "Ctrl+Alt+3 で ###",
+      "pass": true,
+      "detail": "\"### 行1\\n行2\\n行3\""
+    },
+    {
+      "name": "Ctrl+Alt+4 で ####",
+      "pass": true,
+      "detail": "\"#### 行1\\n行2\\n行3\""
+    },
+    {
+      "name": "Ctrl+Alt+4 もう一度で外れる",
+      "pass": true,
+      "detail": "\"行1\\n行2\\n行3\""
+    },
+    {
+      "name": "Ctrl+Alt+0 は今のまま外す",
+      "pass": true,
+      "detail": "\"行1\\n行2\\n行3\""
+    },
+    {
+      "name": "ショートカットも複数行に効く",
+      "pass": true,
+      "detail": "\"#### 行1\\n#### 行2\\n行3\""
+    },
+    {
+      "name": "エディタでボタン適用行に h4 クラスが付く",
+      "pass": true,
+      "detail": "{\"cls\":\"cm-line h4\",\"fontSize\":\"16.5px\",\"fontWeight\":\"900\",\"beforeContent\":\"\\\"\\\"\",\"beforeW\":\"8px\",\"beforeH\":\"8px\",\"beforeBg\":\"rgb(13, 79, 140)\",\"beforeDisplay\":\"inline-block\"}"
+    },
+    {
+      "name": "エディタの h4 は手打ち #### と同じ見た目",
+      "pass": true,
+      "detail": "{\"typedStyle\":{\"cls\":\"cm-line h4\",\"fontSize\":\"16.5px\",\"fontWeight\":\"900\",\"beforeContent\":\"\\\"\\\"\",\"beforeW\":\"8px\",\"beforeH\":\"8px\",\"beforeBg\":\"rgb(13, 79, 140)\",\"beforeDisplay\":\"inline-block\"},\"buttonStyle\":{\"cls\":\"cm-line h4\",\"fontSize\":\"16.5px\",\"fontWeight\":\"900\",\"beforeContent\":\"\\\"\\\"\",\"beforeW\":\"8px\",\"beforeH\":\"8px\",\"beforeBg\":\"rgb(13, 79, 140)\",\"beforeDisplay\":\"inline-block\"}}"
+    },
+    {
+      "name": "プレビューで小見出しが h4 として 16px・青い四角",
+      "pass": true,
+      "detail": "{\"generated\":\"#### 小見出しボタン\",\"prev\":{\"text\":\"小見出しボタン\",\"fontSize\":\"16px\",\"fontWeight\":\"900\",\"beforeContent\":\"\\\"\\\"\",\"beforeW\":\"8px\",\"beforeH\":\"8px\",\"beforeBg\":\"rgb(13, 79, 140)\",\"h2Size\":null,\"h3Size\":null}}"
+    },
+    {
+      "name": "1440px 装飾バーが表示される",
+      "pass": true,
+      "detail": "{\"display\":\"flex\",\"n\":22}"
+    },
+    {
+      "name": "1440px 装飾バーが画面内に収まる",
+      "pass": true,
+      "detail": "{\"left\":60.421875,\"right\":933.421875,\"top\":235.953125,\"bottom\":304.953125,\"width\":873,\"height\":69,\"scrollW\":873,\"clientW\":873,\"scrollH\":69,\"clientH\":69}"
+    },
+    {
+      "name": "1440px 装飾バーにはみ出しがない",
+      "pass": true,
+      "detail": "{\"bar\":{\"left\":60.421875,\"right\":933.421875,\"top\":235.953125,\"bottom\":304.953125,\"width\":873,\"height\":69,\"scrollW\":873,\"clientW\":873,\"scrollH\":69,\"clientH\":69},\"rowRects\":[{\"name\":\"text\",\"left\":64.421875,\"right\":929.421875,\"top\":239.953125,\"bottom\":268.953125,\"width\":865,\"height\":29,\"scrollW\":865,\"clientW\":865},{\"name\":\"block\",\"left\":64.421875,\"right\":929.421875,\"top\":271.953125,\"bottom\":300.953125,\"width\":865,\"height\":29,\"scrollW\":865,\"clientW\":865}]}"
+    },
+    {
+      "name": "1440px ボタンが重ならない",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "1440px 見出し3ボタンが左から並ぶ",
+      "pass": true,
+      "detail": "h2,h3,h4,quote"
+    },
+    {
+      "name": "390px 装飾バーが表示される",
+      "pass": true,
+      "detail": "{\"display\":\"flex\",\"n\":22}"
+    },
+    {
+      "name": "390px 装飾バーが画面内に収まる",
+      "pass": true,
+      "detail": "{\"left\":8,\"right\":382,\"top\":229.546875,\"bottom\":391.546875,\"width\":374,\"height\":162,\"scrollW\":374,\"clientW\":374,\"scrollH\":162,\"clientH\":162}"
+    },
+    {
+      "name": "390px 装飾バーにはみ出しがない",
+      "pass": true,
+      "detail": "{\"bar\":{\"left\":8,\"right\":382,\"top\":229.546875,\"bottom\":391.546875,\"width\":374,\"height\":162,\"scrollW\":374,\"clientW\":374,\"scrollH\":162,\"clientH\":162},\"rowRects\":[{\"name\":\"text\",\"left\":12,\"right\":378,\"top\":233.546875,\"bottom\":293.546875,\"width\":366,\"height\":60,\"scrollW\":366,\"clientW\":366},{\"name\":\"block\",\"left\":12,\"right\":378,\"top\":296.546875,\"bottom\":387.546875,\"width\":366,\"height\":91,\"scrollW\":366,\"clientW\":366}]}"
+    },
+    {
+      "name": "390px ボタンが重ならない",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "name": "390px 見出し3ボタンが左から並ぶ",
+      "pass": true,
+      "detail": "h2,h3,h4,quote"
+    },
+    {
+      "name": "本物の GitHub API 呼び出しなし（すべてモック応答）",
+      "pass": true,
+      "detail": "{\"esm_cache_hits\":162,\"esm_cache_misses\":[],\"api_github_calls\":[\"GET https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main\",\"GET https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main\",\"GET https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main\"],\"fonts_google\":3,\"blocked\":[]}"
+    },
+    {
+      "name": "ページ例外 0 件",
+      "pass": true,
+      "detail": "[]"
+    }
+  ]
+}
