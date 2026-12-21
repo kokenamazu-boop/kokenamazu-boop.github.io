@@ -1311,6 +1311,102 @@
         line-height: 1.5;
         box-shadow: 3px 3px 0 #14233F;
       }
+      #preview .preview-body .d-audio {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0 0 1.4em;
+        padding: 12px 16px 12px 14px;
+        border: 1px solid #b9d2ea;
+        border-radius: 6px;
+        background: #fff;
+        color: #14233f;
+        line-height: 1.5;
+      }
+      #preview .preview-body .d-audio:not(.d-au-ready) .d-au-play,
+      #preview .preview-body .d-audio:not(.d-au-ready) .d-au-main { display: none; }
+      #preview .preview-body .d-audio audio { max-width: 100%; }
+      #preview .preview-body .d-au-play {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border: 0;
+        border-radius: 50%;
+        background: #0d4f8c;
+        box-shadow: 3px 3px 0 #14233F;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        padding: 0;
+      }
+      #preview .preview-body .d-au-play:active {
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0 #14233F;
+      }
+      #preview .preview-body .d-au-play svg {
+        width: 18px;
+        height: 18px;
+        fill: #fff;
+      }
+      #preview .preview-body .d-au-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      #preview .preview-body .d-au-name {
+        font-weight: 700;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #preview .preview-body .d-au-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      #preview .preview-body .d-au-seek {
+        flex: 1;
+        -webkit-appearance: none;
+        appearance: none;
+        height: 6px;
+        border-radius: 3px;
+        background: linear-gradient(#0d4f8c, #0d4f8c) 0/var(--p, 0%) 100% no-repeat, #d0e0ee;
+        cursor: pointer;
+        margin: 0;
+      }
+      #preview .preview-body .d-au-seek::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #fff;
+        border: 2px solid #0d4f8c;
+      }
+      #preview .preview-body .d-au-seek::-moz-range-thumb {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #fff;
+        border: 2px solid #0d4f8c;
+      }
+      #preview .preview-body .d-au-time {
+        flex: none;
+        font-size: 12px;
+        color: #526a82;
+        font-variant-numeric: tabular-nums;
+      }
+      @media (max-width: 560px) {
+        #preview .preview-body .d-au-name {
+          white-space: normal;
+          overflow-wrap: anywhere;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+        }
+      }
       #preview .preview-body a.d-card {
         position: relative;
         display: flex;
@@ -2478,7 +2574,7 @@
           else if (/^:{3,}warn(?:\[[^\]]*\])?\s*$/.test(raw)) kind = "cm-block-warn";
           else if (/^:{3,}danger(?:\[[^\]]*\])?\s*$/.test(raw)) kind = "cm-block-danger";
           else if (/^:{3,}(steps|fold|compare|row)(?:\[[^\]]*\])?\s*$/.test(raw)) kind = "cm-block-plain";
-          else if (/^::download\[[^\]]*\]\([^)\s]+\)\s*$/.test(raw)) kind = "cm-block-download";
+          else if (/^::(?:download|audio)\[[^\]]*\]\([^)\s]+\)\s*$/.test(raw)) kind = "cm-block-download";
           else if (/^::card\[[^\]]*\]\([^)\s]+\)\s*$/.test(raw)) kind = "cm-block-card";
           else if (/^\s*-\s+\[[ xX]\]\s+/.test(raw)) kind = "task";
           else if (/^#{1,2}\s/.test(raw)) kind = "h2";
@@ -3172,6 +3268,22 @@
         const m = String(name || "").match(/\.([A-Za-z0-9]+)$/);
         return m ? m[1].toLowerCase() : "";
       }
+      const AUDIO_EXTS = new Set(["mp3", "ogg", "m4a", "wav", "oga", "opus"]);
+      function isAudioFile(file) {
+        if (!file) return false;
+        const type = (file.type || "").toLowerCase();
+        if (type.startsWith("audio/")) return true;
+        return AUDIO_EXTS.has(downloadExtension(file.name));
+      }
+      function isAudioUrl(url) {
+        const raw = String(url || "").trim();
+        if (!raw || /\s/.test(raw)) return false;
+        const m = raw.match(/^\/downloads\/[^?#]+\.([A-Za-z0-9]+)(?:[?#].*)?$/);
+        return !!m && AUDIO_EXTS.has(m[1].toLowerCase());
+      }
+      function escapeDownloadLabel(name) {
+        return String(name || "").replace(/\]/g, "］");
+      }
       function sanitizeDownloadName(name) {
         const raw = String(name || "file");
         const dot = raw.lastIndexOf(".");
@@ -3205,7 +3317,7 @@
         return names;
       }
       async function processDownloadTask(task) {
-        const { id, file } = task;
+        const { id, file, audio } = task;
         try {
           const info = sanitizeDownloadName(file.name);
           const existing = await fetchDownloadNames();
@@ -3263,7 +3375,10 @@
             throw userError(`アップロードできませんでした（HTTP ${res.status}）`);
           }
           rememberDownloadSize(finalName, file.size);
-          replacePendingLine(cmView, id, `::download[${finalName}](/downloads/${finalName})`, false);
+          const line = audio
+            ? `::audio[${escapeDownloadLabel(file.name || finalName)}](/downloads/${finalName})`
+            : `::download[${finalName}](/downloads/${finalName})`;
+          replacePendingLine(cmView, id, line, false);
           setStatus("ファイルを追加しました");
         } catch (err) {
           removePendingLine(cmView, id);
@@ -3291,7 +3406,15 @@
             continue;
           }
           const id = newPendingId();
-          tasks.push({ id, file, line: `::download[アップロード中…](pending:${id})` });
+          const audio = isAudioFile(file);
+          tasks.push({
+            id,
+            file,
+            audio,
+            line: audio
+              ? `::audio[アップロード中…](pending:${id})`
+              : `::download[アップロード中…](pending:${id})`,
+          });
         }
         if (!tasks.length) return;
         const at = pos == null ? cmView.state.selection.main.from : pos;
@@ -3365,6 +3488,12 @@
                   handleImageFiles(imgs, view.state.selection.main.from);
                   return true;
                 }
+                const audios = Array.from(files).filter(isAudioFile);
+                if (audios.length) {
+                  event.preventDefault();
+                  handleDownloadFiles(audios, view.state.selection.main.from);
+                  return true;
+                }
               }
               const text = event.clipboardData ? event.clipboardData.getData("text/plain") : null;
               if (text == null) return false;
@@ -3408,6 +3537,13 @@
                   event.preventDefault();
                   const pos = view.posAtCoords({ x: event.clientX, y: event.clientY });
                   handleImageFiles(imgs, pos == null ? view.state.selection.main.from : pos);
+                  return true;
+                }
+                const audios = Array.from(files).filter(isAudioFile);
+                if (audios.length) {
+                  event.preventDefault();
+                  const pos = view.posAtCoords({ x: event.clientX, y: event.clientY });
+                  handleDownloadFiles(audios, pos == null ? view.state.selection.main.from : pos);
                   return true;
                 }
               }
@@ -3767,6 +3903,20 @@
             (meta ? '<span class="d-dl-meta">' + escapePreviewHtml(meta) + '</span>' : '') +
             '<span class="d-dl-btn">ダウンロード</span></a>';
         };
+        const previewAudioHtml = (name, url) =>
+          '<div class="d-audio">' +
+            '<button type="button" class="d-au-play" aria-label="再生">' +
+              '<svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M5 2.5v13l11-6.5z"></path></svg>' +
+            '</button>' +
+            '<div class="d-au-main">' +
+              '<span class="d-au-name">' + escapePreviewHtml(name) + '</span>' +
+              '<div class="d-au-bar">' +
+                '<input type="range" class="d-au-seek" min="0" max="1000" step="1" value="0" aria-label="再生位置">' +
+                '<span class="d-au-time">0:00 / 0:00</span>' +
+              '</div>' +
+            '</div>' +
+            '<audio src="' + escapePreviewHtml(url) + '" preload="metadata" controls></audio>' +
+          '</div>';
         const previewCardHtml = (title, url) => {
           const internal = String(url || "").trim().startsWith("/");
           const domain = previewCardDomain(url);
@@ -3890,13 +4040,18 @@
                 continue;
               }
             }
-            const leaf = line.match(/^::(download|card)\[([^\]]*)\]\(([^)\s]+)\)\s*$/);
+            const leaf = line.match(/^::(download|card|audio)\[([^\]]*)\]\(([^)\s]+)\)\s*$/);
             if (leaf) {
-              flush();
               const kind = leaf[1];
               const label = leaf[2];
               const url = leaf[3];
-              out += kind === "download" ? previewDownloadHtml(label, url) : previewCardHtml(label, url);
+              if (kind === "audio" && !isAudioUrl(url)) {
+                buf.push(line);
+                i++;
+                continue;
+              }
+              flush();
+              out += kind === "audio" ? previewAudioHtml(label, url) : kind === "download" ? previewDownloadHtml(label, url) : previewCardHtml(label, url);
               i++;
               continue;
             }
@@ -4042,6 +4197,92 @@
         return `${Number(m[1])}年${Number(m[2])}月${Number(m[3])}日`;
       }
 
+      const AUDIO_PLAY_ICON = '<svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M5 2.5v13l11-6.5z"></path></svg>';
+      const AUDIO_PAUSE_ICON = '<svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M4 2.5h4v13H4zM10 2.5h4v13h-4z"></path></svg>';
+      function formatAudioTime(seconds, round) {
+        let n = Number(seconds);
+        if (!Number.isFinite(n) || n < 0) n = 0;
+        const total = round ? Math.round(n) : Math.floor(n);
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        const ss = String(s).padStart(2, "0");
+        return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+      }
+      function setupAudioPlayers(root) {
+        const scope = root || document;
+        const boxes = Array.from(scope.querySelectorAll(".d-audio"));
+        if (!boxes.length) return;
+        for (const box of boxes) {
+          if (box.dataset.auReady === "1") continue;
+          const audio = box.querySelector("audio");
+          const playBtn = box.querySelector(".d-au-play");
+          const seek = box.querySelector(".d-au-seek");
+          const time = box.querySelector(".d-au-time");
+          if (!audio || !playBtn || !seek || !time) continue;
+          box.dataset.auReady = "1";
+          box.classList.add("d-au-ready");
+          audio.removeAttribute("controls");
+          let seeking = false;
+          const duration = () => {
+            const d = audio.duration;
+            return Number.isFinite(d) && d > 0 ? d : 0;
+          };
+          const setPlayIcon = (playing) => {
+            playBtn.innerHTML = playing ? AUDIO_PAUSE_ICON : AUDIO_PLAY_ICON;
+            playBtn.setAttribute("aria-label", playing ? "一時停止" : "再生");
+          };
+          const paint = () => {
+            const d = duration();
+            const cur = Number.isFinite(audio.currentTime) ? Math.max(0, audio.currentTime) : 0;
+            const ratio = d ? Math.min(1, Math.max(0, cur / d)) : 0;
+            if (!seeking) seek.value = String(Math.round(ratio * 1000));
+            const pct = Math.min(100, Math.max(0, (Number(seek.value) || 0) / 10));
+            seek.style.setProperty("--p", `${pct}%`);
+            time.textContent = `${formatAudioTime(cur, false)} / ${formatAudioTime(d, true)}`;
+          };
+          playBtn.addEventListener("click", () => {
+            if (audio.paused) {
+              if (audio.ended) audio.currentTime = 0;
+              const p = audio.play();
+              if (p && typeof p.catch === "function") p.catch(() => setPlayIcon(false));
+            } else {
+              audio.pause();
+            }
+          });
+          audio.addEventListener("play", () => {
+            for (const other of document.querySelectorAll(".d-audio audio")) {
+              if (other !== audio && !other.paused) other.pause();
+            }
+            setPlayIcon(true);
+          });
+          const stop = () => setPlayIcon(false);
+          audio.addEventListener("pause", stop);
+          audio.addEventListener("ended", () => { stop(); paint(); });
+          audio.addEventListener("loadedmetadata", paint);
+          audio.addEventListener("durationchange", paint);
+          audio.addEventListener("timeupdate", paint);
+          audio.addEventListener("seeked", paint);
+          seek.addEventListener("pointerdown", () => { seeking = true; });
+          const endSeek = () => { seeking = false; paint(); };
+          window.addEventListener("pointerup", () => { if (seeking) endSeek(); });
+          window.addEventListener("pointercancel", () => { if (seeking) endSeek(); });
+          seek.addEventListener("input", () => {
+            const d = duration();
+            if (d > 0) {
+              const next = (Number(seek.value) / 1000) * d;
+              if (Number.isFinite(next)) audio.currentTime = Math.min(d, Math.max(0, next));
+            } else {
+              seek.value = "0";
+            }
+            paint();
+          });
+          seek.addEventListener("change", endSeek);
+          setPlayIcon(false);
+          paint();
+        }
+      }
+
       function buildPreviewContent() {
         const prev = $("preview");
         prev.innerHTML = "";
@@ -4100,6 +4341,7 @@
         applyPreviewCites(body);
         hydratePreviewVideos(body);
         applyPreviewMedia(body);
+        setupAudioPlayers(body);
         article.appendChild(body);
         prev.appendChild(article);
       }
@@ -4128,6 +4370,9 @@
 
       function exitPreview(options) {
         if (!previewActive) return;
+        for (const audio of Array.from($("preview").querySelectorAll("audio"))) {
+          try { audio.pause(); } catch {}
+        }
         const saved = previewSavedScroll;
         previewActive = false;
         $("preview").hidden = true;
