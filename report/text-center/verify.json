@@ -1,0 +1,452 @@
+{
+  "article1440": {
+    "centers": 10,
+    "bodyAlignH2": "center",
+    "h2BorderLeftWidth": "0px",
+    "h2PaddingLeft": "0px",
+    "h2AfterWidth": "48px",
+    "h2AfterHeight": "4px",
+    "h2AfterBg": "rgb(13, 79, 140)",
+    "h2AfterDisplay": "block",
+    "h2AfterMarginLeft": "332px",
+    "h2AfterMarginRight": "332px",
+    "longH2Height": 84,
+    "longH2TextAlign": "center",
+    "longLineMarginLeft": "332px",
+    "longLineMarginRight": "332px",
+    "longLineCenterDiff": 0,
+    "h3Align": "center",
+    "h3BorderBottom": "solid",
+    "h4Align": "center",
+    "h4BeforeDisplay": "inline-block",
+    "h4BeforeWidth": "8px",
+    "h4BeforeBg": "rgb(13, 79, 140)",
+    "listAlign": "left",
+    "imgWidth": "237.328px",
+    "imgMarginLeft": "237.328px",
+    "imgMarginRight": "237.344px",
+    "memoCenterAlign": "center",
+    "gapHeight": "32.1719px",
+    "scrollWidth": 1440,
+    "innerWidth": 1440
+  },
+  "article390": {
+    "h2Height": 192,
+    "h2Width": 342,
+    "h2Align": "center",
+    "afterWidth": "48px",
+    "afterHeight": "4px",
+    "lineMarginLeft": "147px",
+    "lineMarginRight": "147px",
+    "lineCenterDiff": 0,
+    "scrollWidth": 390,
+    "innerWidth": 390
+  },
+  "checkArticle": {
+    "ul": "left",
+    "ol": "left",
+    "task": "left",
+    "quote": "left",
+    "code": "left",
+    "table": "left",
+    "box": "left",
+    "boxText": "left",
+    "video": "left",
+    "audio": "left",
+    "download": "left",
+    "card": "left",
+    "embed": "left",
+    "imgSizes": [
+      {
+        "cls": "d-img-s",
+        "alt": "小",
+        "display": "block",
+        "width": "237.328px",
+        "marginLeft": "237.328px",
+        "marginRight": "237.344px",
+        "centerDiff": 0.0078125
+      },
+      {
+        "cls": "d-img-m",
+        "alt": "中",
+        "display": "block",
+        "width": "356px",
+        "marginLeft": "178px",
+        "marginRight": "178px",
+        "centerDiff": 0
+      },
+      {
+        "cls": "d-img-l",
+        "alt": "大",
+        "display": "block",
+        "width": "534px",
+        "marginLeft": "89px",
+        "marginRight": "89px",
+        "centerDiff": 0
+      },
+      {
+        "cls": "",
+        "alt": "指定なし",
+        "display": "inline",
+        "width": "608px",
+        "marginLeft": "0px",
+        "marginRight": "0px",
+        "centerDiff": 0
+      }
+    ],
+    "outsideH2Border": "6px",
+    "outsideH3Align": "start",
+    "outsideH4Align": "start",
+    "memoCenterTextAlign": "center",
+    "foldCenterTextAlign": "center",
+    "scrollWidth": 1440,
+    "innerWidth": 1440
+  },
+  "unclosedArticle": {
+    "center": {
+      "html": " <div class=\"d-center\"><p>閉じない真ん中の囲み<br>\nこの行も中です。</p></div> ",
+      "hasRawCenter": false,
+      "hasRawMemo": false,
+      "centerCount": 1,
+      "memoCount": 0,
+      "text": "閉じない真ん中の囲み この行も中です。"
+    },
+    "memo": {
+      "html": " <aside class=\"d-box d-memo\"><div class=\"d-box-title\">メモ</div><div class=\"d-box-body\"><p>閉じないメモの囲み<br>\nこの行も中です。</p></div></aside> ",
+      "hasRawCenter": false,
+      "hasRawMemo": false,
+      "centerCount": 0,
+      "memoCount": 1,
+      "text": "メモ閉じないメモの囲み この行も中です。"
+    }
+  },
+  "centerButton": {
+    "position": {
+      "centerExists": true,
+      "centerText": "真ん中",
+      "sameRow": true,
+      "centerAfterChecklist": true,
+      "nextElement": true
+    },
+    "singleWrap": ":::center\n真ん中の行\n:::",
+    "singleWrapSelection": "真ん中の行",
+    "singleUnwrap": "真ん中の行",
+    "multiWrap": ":::center\n一行目\n二行目\n三行目\n:::",
+    "multiUnwrap": "一行目\n二行目\n三行目",
+    "nestedWrap": "::::center\n:::memo\n中身\n:::\n::::",
+    "nestedUnwrap": ":::memo\n中身\n:::",
+    "insideMemoWrap": "::::memo\n:::center\n中の行\n:::\n::::",
+    "insideMemoUnwrap": "::::memo\n中の行\n::::",
+    "middleToggle": "一行目\n二行目\n三行目"
+  },
+  "editorLines": [
+    {
+      "text": ":::center",
+      "classes": [
+        "cm-line",
+        "cm-block-plain"
+      ],
+      "align": "start",
+      "h2Before": "inline",
+      "h2AfterW": "auto"
+    },
+    {
+      "text": "真ん中の文字",
+      "classes": [
+        "cm-line",
+        "cm-center"
+      ],
+      "align": "center",
+      "h2Before": "inline",
+      "h2AfterW": "auto"
+    },
+    {
+      "text": "## 真ん中の大見出し",
+      "classes": [
+        "cm-line",
+        "cm-center"
+      ],
+      "align": "center",
+      "h2Before": "none",
+      "h2AfterW": "48px"
+    },
+    {
+      "text": "### 真ん中の中見出し",
+      "classes": [
+        "cm-line",
+        "cm-center"
+      ],
+      "align": "center",
+      "h2Before": "inline",
+      "h2AfterW": "auto"
+    },
+    {
+      "text": "#### 真ん中の小見出し",
+      "classes": [
+        "cm-line",
+        "cm-center"
+      ],
+      "align": "center",
+      "h2Before": "inline-block",
+      "h2AfterW": "auto"
+    },
+    {
+      "text": "- 箇条書き",
+      "classes": [
+        "cm-line"
+      ],
+      "align": "start",
+      "h2Before": "inline",
+      "h2AfterW": "auto"
+    },
+    {
+      "text": ":::",
+      "classes": [
+        "cm-line",
+        "cm-block-close"
+      ],
+      "align": "start",
+      "h2Before": "inline",
+      "h2AfterW": "auto"
+    },
+    {
+      "text": ":::memo",
+      "classes": [
+        "cm-line",
+        "cm-block-memo"
+      ],
+      "align": "start",
+      "h2Before": "inline",
+      "h2AfterW": "auto"
+    },
+    {
+      "text": "メモ",
+      "classes": [
+        "cm-line"
+      ],
+      "align": "start",
+      "h2Before": "inline",
+      "h2AfterW": "auto"
+    },
+    {
+      "text": ":::",
+      "classes": [
+        "cm-line",
+        "cm-block-close"
+      ],
+      "align": "start",
+      "h2Before": "inline",
+      "h2AfterW": "auto"
+    }
+  ],
+  "editorNested": [
+    {
+      "text": "::::memo",
+      "classes": [
+        "cm-line",
+        "cm-block-memo"
+      ],
+      "align": "start"
+    },
+    {
+      "text": ":::center",
+      "classes": [
+        "cm-line",
+        "cm-block-plain"
+      ],
+      "align": "start"
+    },
+    {
+      "text": "中の真ん中",
+      "classes": [
+        "cm-line",
+        "cm-center"
+      ],
+      "align": "center"
+    },
+    {
+      "text": ":::",
+      "classes": [
+        "cm-line",
+        "cm-block-close"
+      ],
+      "align": "start"
+    },
+    {
+      "text": "::::",
+      "classes": [
+        "cm-line",
+        "cm-block-close"
+      ],
+      "align": "start"
+    }
+  ],
+  "preview1440": {
+    "centers": 10,
+    "h2Align": "center",
+    "h2BorderLeftWidth": "0px",
+    "h2PaddingLeft": "0px",
+    "h2AfterWidth": "48px",
+    "h2AfterHeight": "4px",
+    "h2AfterBg": "rgb(13, 79, 140)",
+    "h2AfterMarginLeft": "332px",
+    "h3Align": "center",
+    "h4Align": "center",
+    "h4BeforeDisplay": "inline-block",
+    "listAlign": "left",
+    "gapHeight": "32.1719px",
+    "memoCenterAlign": "center",
+    "bodyScrollWidth": 712,
+    "bodyClientWidth": 712,
+    "docScrollWidth": 1440,
+    "innerWidth": 1440
+  },
+  "preview390": {
+    "h2Height": 192,
+    "h2Width": 302,
+    "h2Align": "center",
+    "afterWidth": "48px",
+    "afterHeight": "4px",
+    "lineMarginLeft": "127px",
+    "lineMarginRight": "127px",
+    "lineCenterDiff": 0,
+    "bodyScrollWidth": 302,
+    "bodyClientWidth": 302,
+    "docScrollWidth": 887,
+    "innerWidth": 390
+  },
+  "checkPreview": {
+    "ul": "left",
+    "ol": "left",
+    "quote": "left",
+    "code": "left",
+    "table": "left",
+    "box": "left",
+    "video": "left",
+    "audio": "left",
+    "download": "left",
+    "card": "left",
+    "embed": "left",
+    "memoCenter": "center",
+    "foldCenter": "center",
+    "imgSizes": [
+      {
+        "cls": "d-img-s",
+        "alt": "小",
+        "display": "block",
+        "width": "237.328px",
+        "marginLeft": "237.328px",
+        "marginRight": "237.344px"
+      },
+      {
+        "cls": "d-img-m",
+        "alt": "中",
+        "display": "block",
+        "width": "356px",
+        "marginLeft": "178px",
+        "marginRight": "178px"
+      },
+      {
+        "cls": "d-img-l",
+        "alt": "大",
+        "display": "block",
+        "width": "534px",
+        "marginLeft": "89px",
+        "marginRight": "89px"
+      },
+      {
+        "cls": "",
+        "alt": "指定なし",
+        "display": "inline",
+        "width": "608px",
+        "marginLeft": "0px",
+        "marginRight": "0px"
+      }
+    ]
+  },
+  "unclosedPreview": {
+    "center": {
+      "html": "<p>:::center<br>閉じない真ん中の囲み<br>この行も中です。</p>\n",
+      "hasRaw": true,
+      "centerCount": 0,
+      "memoCount": 0,
+      "text": ":::center閉じない真ん中の囲みこの行も中です。"
+    },
+    "memo": {
+      "html": "<p>:::memo<br>閉じないメモの囲み<br>この行も中です。</p>\n",
+      "hasRaw": true,
+      "centerCount": 0,
+      "memoCount": 0,
+      "text": ":::memo閉じないメモの囲みこの行も中です。"
+    }
+  },
+  "toolbar1440": {
+    "bar": {
+      "left": 8,
+      "right": 938.5,
+      "top": 203.78125,
+      "bottom": 272.78125,
+      "width": 930.5,
+      "height": 69
+    },
+    "buttonsCount": 23,
+    "center": {
+      "act": "center",
+      "left": 879,
+      "right": 934.5,
+      "top": 239.78125,
+      "bottom": 268.78125,
+      "visible": true
+    },
+    "outOfBar": [],
+    "rowWraps": 2,
+    "hasHorizontalScroll": false,
+    "barScroll": {
+      "sw": 931,
+      "cw": 931
+    }
+  },
+  "toolbar390": {
+    "bar": {
+      "left": 8,
+      "right": 382,
+      "top": 197.375,
+      "bottom": 359.375,
+      "width": 374,
+      "height": 162
+    },
+    "buttonsCount": 23,
+    "center": {
+      "act": "center",
+      "left": 222,
+      "right": 277.5,
+      "top": 326.375,
+      "bottom": 355.375,
+      "visible": true
+    },
+    "outOfBar": [],
+    "rowWraps": 5,
+    "hasHorizontalScroll": true,
+    "barScroll": {
+      "sw": 374,
+      "cw": 374
+    }
+  },
+  "pageErrors": [],
+  "external": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "https://www.youtube-nocookie.com/embed/abcdefghijk",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "github:GET:https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main",
+    "https://www.youtube-nocookie.com/embed/abcdefghijk",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "github:GET:https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "github:GET:https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+  ],
+  "unhandled": []
+}
