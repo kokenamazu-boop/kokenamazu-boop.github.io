@@ -1,0 +1,1281 @@
+{
+  "summary": {
+    "checks": 93,
+    "failed": 0,
+    "pageErrors": 0,
+    "externalBlocked": 0,
+    "apiCalls": 19,
+    "apiPuts": 4,
+    "beforeAfterSame": true
+  },
+  "screenshots": [
+    {
+      "file": "2026-12-08-test-page-1440.png",
+      "beforeSha256": "fdeb17c1a9d6fd952a8e501fb3ad75b1d36c73eac38c7c2d99f4aaabbf647892",
+      "afterSha256": "fdeb17c1a9d6fd952a8e501fb3ad75b1d36c73eac38c7c2d99f4aaabbf647892",
+      "sameBytes": true,
+      "samePixels": true,
+      "gapCount": 0,
+      "bodyHeight": 453,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    {
+      "file": "2026-12-08-test-page-390.png",
+      "beforeSha256": "60070960bb4a59b18ff12684a337bd1025827ca87ef3f3c69ef5454003ff6760",
+      "afterSha256": "60070960bb4a59b18ff12684a337bd1025827ca87ef3f3c69ef5454003ff6760",
+      "sameBytes": true,
+      "samePixels": true,
+      "gapCount": 0,
+      "bodyHeight": 646,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    {
+      "file": "2026-12-09-aaaaaaaaaa-1440.png",
+      "beforeSha256": "d97d045a3576e856c8260372e97b28b054ec299a14b5c8baa323f323c7f83db9",
+      "afterSha256": "d97d045a3576e856c8260372e97b28b054ec299a14b5c8baa323f323c7f83db9",
+      "sameBytes": true,
+      "samePixels": true,
+      "gapCount": 0,
+      "bodyHeight": 32,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    {
+      "file": "2026-12-09-aaaaaaaaaa-390.png",
+      "beforeSha256": "bf7fc853d7127391f281b345f0c8dee85b6200acd020b727fba0f998179b20c1",
+      "afterSha256": "bf7fc853d7127391f281b345f0c8dee85b6200acd020b727fba0f998179b20c1",
+      "sameBytes": true,
+      "samePixels": true,
+      "gapCount": 0,
+      "bodyHeight": 32,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    {
+      "file": "2026-12-20-test-1440.png",
+      "beforeSha256": "e020b7b2d075cf314440c19f187e4a6f58567a099ea64e82217b1f61c890894f",
+      "afterSha256": "e020b7b2d075cf314440c19f187e4a6f58567a099ea64e82217b1f61c890894f",
+      "sameBytes": true,
+      "samePixels": true,
+      "gapCount": 0,
+      "bodyHeight": 478,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    {
+      "file": "2026-12-20-test-390.png",
+      "beforeSha256": "4f2b6102676a809299b5d231cc0688ebc9d02d838baeb8062ab5ed2ddb09f765",
+      "afterSha256": "4f2b6102676a809299b5d231cc0688ebc9d02d838baeb8062ab5ed2ddb09f765",
+      "sameBytes": true,
+      "samePixels": true,
+      "gapCount": 0,
+      "bodyHeight": 288,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    }
+  ],
+  "articleAndPreview": {
+    "lb-0-text": {
+      "gapCount": 0,
+      "heights": [],
+      "firstAfterGap": "P.",
+      "bodyHeight": 87.4375,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "lb-0-heading": {
+      "gapCount": 0,
+      "heights": [],
+      "firstAfterGap": "H2.",
+      "bodyHeight": 84.96875,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "lb-0-image": {
+      "gapCount": 0,
+      "heights": [],
+      "firstAfterGap": "P.",
+      "bodyHeight": 533.4375,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "lb-0-memo": {
+      "gapCount": 0,
+      "heights": [],
+      "firstAfterGap": "ASIDE.d-box d-memo",
+      "bodyHeight": 140.9375,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "lb-0-code": {
+      "gapCount": 0,
+      "heights": [],
+      "firstAfterGap": "FIGURE.d-code",
+      "bodyHeight": 142.859375,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "lb-1-text": {
+      "gapCount": 1,
+      "heights": [
+        32.171875
+      ],
+      "firstAfterGap": "P.",
+      "bodyHeight": 119.609375,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "lb-1-heading": {
+      "gapCount": 1,
+      "heights": [
+        32.171875
+      ],
+      "firstAfterGap": "H2.",
+      "bodyHeight": 165.140625,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "lb-1-image": {
+      "gapCount": 1,
+      "heights": [
+        32.171875
+      ],
+      "firstAfterGap": "P.",
+      "bodyHeight": 565.609375,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "lb-1-memo": {
+      "gapCount": 1,
+      "heights": [
+        32.171875
+      ],
+      "firstAfterGap": "ASIDE.d-box d-memo",
+      "bodyHeight": 173.109375,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "lb-1-code": {
+      "gapCount": 1,
+      "heights": [
+        32.171875
+      ],
+      "firstAfterGap": "FIGURE.d-code",
+      "bodyHeight": 175.03125,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "lb-3-text": {
+      "gapCount": 3,
+      "heights": [
+        32.171875,
+        32.171875,
+        32.171875
+      ],
+      "firstAfterGap": "P.",
+      "bodyHeight": 183.953125,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "lb-3-heading": {
+      "gapCount": 3,
+      "heights": [
+        32.171875,
+        32.171875,
+        32.171875
+      ],
+      "firstAfterGap": "H2.",
+      "bodyHeight": 229.484375,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "lb-3-image": {
+      "gapCount": 3,
+      "heights": [
+        32.171875,
+        32.171875,
+        32.171875
+      ],
+      "firstAfterGap": "P.",
+      "bodyHeight": 629.953125,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "lb-3-memo": {
+      "gapCount": 3,
+      "heights": [
+        32.171875,
+        32.171875,
+        32.171875
+      ],
+      "firstAfterGap": "ASIDE.d-box d-memo",
+      "bodyHeight": 237.453125,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    },
+    "lb-3-code": {
+      "gapCount": 3,
+      "heights": [
+        32.171875,
+        32.171875,
+        32.171875
+      ],
+      "firstAfterGap": "FIGURE.d-code",
+      "bodyHeight": 239.375,
+      "scrollWidth": 1440,
+      "innerWidth": 1440
+    }
+  },
+  "writeChecks": [
+    {
+      "name": "記事 lb-0-text: gap数=0",
+      "pass": true,
+      "detail": {
+        "gapCount": 0,
+        "heights": [],
+        "firstAfterGap": "P.",
+        "bodyHeight": 87.4375,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "記事 lb-0-text: 横スクロールなし",
+      "pass": true,
+      "detail": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "name": "記事 lb-0-heading: gap数=0",
+      "pass": true,
+      "detail": {
+        "gapCount": 0,
+        "heights": [],
+        "firstAfterGap": "H2.",
+        "bodyHeight": 84.96875,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "記事 lb-0-heading: 横スクロールなし",
+      "pass": true,
+      "detail": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "name": "記事 lb-0-image: gap数=0",
+      "pass": true,
+      "detail": {
+        "gapCount": 0,
+        "heights": [],
+        "firstAfterGap": "P.",
+        "bodyHeight": 533.4375,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "記事 lb-0-image: 横スクロールなし",
+      "pass": true,
+      "detail": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "name": "記事 lb-0-memo: gap数=0",
+      "pass": true,
+      "detail": {
+        "gapCount": 0,
+        "heights": [],
+        "firstAfterGap": "ASIDE.d-box d-memo",
+        "bodyHeight": 140.9375,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "記事 lb-0-memo: 横スクロールなし",
+      "pass": true,
+      "detail": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "name": "記事 lb-0-code: gap数=0",
+      "pass": true,
+      "detail": {
+        "gapCount": 0,
+        "heights": [],
+        "firstAfterGap": "FIGURE.d-code",
+        "bodyHeight": 142.859375,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "記事 lb-0-code: 横スクロールなし",
+      "pass": true,
+      "detail": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "name": "記事 lb-1-text: gap数=1",
+      "pass": true,
+      "detail": {
+        "gapCount": 1,
+        "heights": [
+          32.171875
+        ],
+        "firstAfterGap": "P.",
+        "bodyHeight": 119.609375,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "記事 lb-1-text: gap高さ 32.17px",
+      "pass": true,
+      "detail": [
+        32.171875
+      ]
+    },
+    {
+      "name": "記事 lb-1-text: 横スクロールなし",
+      "pass": true,
+      "detail": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "name": "記事 lb-1-heading: gap数=1",
+      "pass": true,
+      "detail": {
+        "gapCount": 1,
+        "heights": [
+          32.171875
+        ],
+        "firstAfterGap": "H2.",
+        "bodyHeight": 165.140625,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "記事 lb-1-heading: gap高さ 32.17px",
+      "pass": true,
+      "detail": [
+        32.171875
+      ]
+    },
+    {
+      "name": "記事 lb-1-heading: 横スクロールなし",
+      "pass": true,
+      "detail": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "name": "記事 lb-1-image: gap数=1",
+      "pass": true,
+      "detail": {
+        "gapCount": 1,
+        "heights": [
+          32.171875
+        ],
+        "firstAfterGap": "P.",
+        "bodyHeight": 565.609375,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "記事 lb-1-image: gap高さ 32.17px",
+      "pass": true,
+      "detail": [
+        32.171875
+      ]
+    },
+    {
+      "name": "記事 lb-1-image: 横スクロールなし",
+      "pass": true,
+      "detail": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "name": "記事 lb-1-memo: gap数=1",
+      "pass": true,
+      "detail": {
+        "gapCount": 1,
+        "heights": [
+          32.171875
+        ],
+        "firstAfterGap": "ASIDE.d-box d-memo",
+        "bodyHeight": 173.109375,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "記事 lb-1-memo: gap高さ 32.17px",
+      "pass": true,
+      "detail": [
+        32.171875
+      ]
+    },
+    {
+      "name": "記事 lb-1-memo: 横スクロールなし",
+      "pass": true,
+      "detail": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "name": "記事 lb-1-code: gap数=1",
+      "pass": true,
+      "detail": {
+        "gapCount": 1,
+        "heights": [
+          32.171875
+        ],
+        "firstAfterGap": "FIGURE.d-code",
+        "bodyHeight": 175.03125,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "記事 lb-1-code: gap高さ 32.17px",
+      "pass": true,
+      "detail": [
+        32.171875
+      ]
+    },
+    {
+      "name": "記事 lb-1-code: 横スクロールなし",
+      "pass": true,
+      "detail": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "name": "記事 lb-3-text: gap数=3",
+      "pass": true,
+      "detail": {
+        "gapCount": 3,
+        "heights": [
+          32.171875,
+          32.171875,
+          32.171875
+        ],
+        "firstAfterGap": "P.",
+        "bodyHeight": 183.953125,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "記事 lb-3-text: gap高さ 32.17px",
+      "pass": true,
+      "detail": [
+        32.171875,
+        32.171875,
+        32.171875
+      ]
+    },
+    {
+      "name": "記事 lb-3-text: 横スクロールなし",
+      "pass": true,
+      "detail": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "name": "記事 lb-3-heading: gap数=3",
+      "pass": true,
+      "detail": {
+        "gapCount": 3,
+        "heights": [
+          32.171875,
+          32.171875,
+          32.171875
+        ],
+        "firstAfterGap": "H2.",
+        "bodyHeight": 229.484375,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "記事 lb-3-heading: gap高さ 32.17px",
+      "pass": true,
+      "detail": [
+        32.171875,
+        32.171875,
+        32.171875
+      ]
+    },
+    {
+      "name": "記事 lb-3-heading: 横スクロールなし",
+      "pass": true,
+      "detail": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "name": "記事 lb-3-image: gap数=3",
+      "pass": true,
+      "detail": {
+        "gapCount": 3,
+        "heights": [
+          32.171875,
+          32.171875,
+          32.171875
+        ],
+        "firstAfterGap": "P.",
+        "bodyHeight": 629.953125,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "記事 lb-3-image: gap高さ 32.17px",
+      "pass": true,
+      "detail": [
+        32.171875,
+        32.171875,
+        32.171875
+      ]
+    },
+    {
+      "name": "記事 lb-3-image: 横スクロールなし",
+      "pass": true,
+      "detail": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "name": "記事 lb-3-memo: gap数=3",
+      "pass": true,
+      "detail": {
+        "gapCount": 3,
+        "heights": [
+          32.171875,
+          32.171875,
+          32.171875
+        ],
+        "firstAfterGap": "ASIDE.d-box d-memo",
+        "bodyHeight": 237.453125,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "記事 lb-3-memo: gap高さ 32.17px",
+      "pass": true,
+      "detail": [
+        32.171875,
+        32.171875,
+        32.171875
+      ]
+    },
+    {
+      "name": "記事 lb-3-memo: 横スクロールなし",
+      "pass": true,
+      "detail": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "name": "記事 lb-3-code: gap数=3",
+      "pass": true,
+      "detail": {
+        "gapCount": 3,
+        "heights": [
+          32.171875,
+          32.171875,
+          32.171875
+        ],
+        "firstAfterGap": "FIGURE.d-code",
+        "bodyHeight": 239.375,
+        "scrollWidth": 1440,
+        "innerWidth": 1440
+      }
+    },
+    {
+      "name": "記事 lb-3-code: gap高さ 32.17px",
+      "pass": true,
+      "detail": [
+        32.171875,
+        32.171875,
+        32.171875
+      ]
+    },
+    {
+      "name": "記事 lb-3-code: 横スクロールなし",
+      "pass": true,
+      "detail": [
+        1440,
+        1440
+      ]
+    },
+    {
+      "name": "記事 lb-blank-only: gap数=0",
+      "pass": true,
+      "detail": {
+        "gapCount": 0,
+        "bodyChildren": 0,
+        "bodyText": "",
+        "heights": []
+      }
+    },
+    {
+      "name": "記事 空行だけの本文は空",
+      "pass": true,
+      "detail": {
+        "gapCount": 0,
+        "bodyChildren": 0,
+        "bodyText": "",
+        "heights": []
+      }
+    },
+    {
+      "name": "記事 lb-trailing: gap数=0",
+      "pass": true,
+      "detail": {
+        "gapCount": 0,
+        "bodyChildren": 1,
+        "bodyText": "本文の後に空行があります。",
+        "heights": []
+      }
+    },
+    {
+      "name": "記事 最後の空行は詰める",
+      "pass": true,
+      "detail": {
+        "gapCount": 0,
+        "bodyChildren": 1,
+        "bodyText": "本文の後に空行があります。",
+        "heights": []
+      }
+    },
+    {
+      "name": "記事 lb-spaces-2: gap数=2",
+      "pass": true,
+      "detail": {
+        "gapCount": 2,
+        "bodyChildren": 3,
+        "bodyText": "文字の前に空白だけの行が2つあります。",
+        "heights": [
+          32.171875,
+          32.171875
+        ]
+      }
+    },
+    {
+      "name": "記事 lb-crlf-2: gap数=2",
+      "pass": true,
+      "detail": {
+        "gapCount": 2,
+        "bodyChildren": 3,
+        "bodyText": "CRLFの記事で先頭に空行が2つあります。",
+        "heights": [
+          32.171875,
+          32.171875
+        ]
+      }
+    },
+    {
+      "name": "プレビュー lb-0-text: gap数=0",
+      "pass": true,
+      "detail": {
+        "gapCount": 0,
+        "heights": [],
+        "firstAfterGap": "P.",
+        "htmlStart": "<p>先頭が文字の本文です。</p>\n<p>次の段落です。</p>\n"
+      }
+    },
+    {
+      "name": "プレビュー lb-0-heading: gap数=0",
+      "pass": true,
+      "detail": {
+        "gapCount": 0,
+        "heights": [],
+        "firstAfterGap": "H2.",
+        "htmlStart": "<h2>見出しのテスト</h2>\n<p>見出しの下の本文です。</p>\n"
+      }
+    },
+    {
+      "name": "プレビュー lb-0-image: gap数=0",
+      "pass": true,
+      "detail": {
+        "gapCount": 0,
+        "heights": [],
+        "firstAfterGap": "P.",
+        "htmlStart": "<p><img src=\"/images/posts/2026-12-20-1.webp\" alt=\"確認用の画像\"></p>\n<p>画像の後の本文です。</p>\n"
+      }
+    },
+    {
+      "name": "プレビュー lb-0-memo: gap数=0",
+      "pass": true,
+      "detail": {
+        "gapCount": 0,
+        "heights": [],
+        "firstAfterGap": "ASIDE.d-box d-memo",
+        "htmlStart": "<aside class=\"d-box d-memo\"><div class=\"d-box-title\">メモ</div><div class=\"d-box-body\"><p>囲みの中の本文です。</p>\n</div></aside><p>囲みの後の本文です。</p>\n"
+      }
+    },
+    {
+      "name": "プレビュー lb-0-code: gap数=0",
+      "pass": true,
+      "detail": {
+        "gapCount": 0,
+        "heights": [],
+        "firstAfterGap": "FIGURE.d-code",
+        "htmlStart": "<figure class=\"d-code\"><figcaption><span class=\"d-code-lang\">js</span><button type=\"button\" class=\"d-copy\">コピー</button></figcaption><pre><co"
+      }
+    },
+    {
+      "name": "プレビュー lb-1-text: gap数=1",
+      "pass": true,
+      "detail": {
+        "gapCount": 1,
+        "heights": [
+          32.171875
+        ],
+        "firstAfterGap": "P.",
+        "htmlStart": "<p class=\"d-gap\" aria-hidden=\"true\"></p><p>先頭が文字の本文です。</p>\n<p>次の段落です。</p>\n"
+      }
+    },
+    {
+      "name": "プレビュー lb-1-text: gap高さ 記事と同じ",
+      "pass": true,
+      "detail": {
+        "preview": [
+          32.171875
+        ],
+        "article": [
+          32.171875
+        ]
+      }
+    },
+    {
+      "name": "プレビュー lb-1-heading: gap数=1",
+      "pass": true,
+      "detail": {
+        "gapCount": 1,
+        "heights": [
+          32.171875
+        ],
+        "firstAfterGap": "H2.",
+        "htmlStart": "<p class=\"d-gap\" aria-hidden=\"true\"></p><h2>見出しのテスト</h2>\n<p>見出しの下の本文です。</p>\n"
+      }
+    },
+    {
+      "name": "プレビュー lb-1-heading: gap高さ 記事と同じ",
+      "pass": true,
+      "detail": {
+        "preview": [
+          32.171875
+        ],
+        "article": [
+          32.171875
+        ]
+      }
+    },
+    {
+      "name": "プレビュー lb-1-image: gap数=1",
+      "pass": true,
+      "detail": {
+        "gapCount": 1,
+        "heights": [
+          32.171875
+        ],
+        "firstAfterGap": "P.",
+        "htmlStart": "<p class=\"d-gap\" aria-hidden=\"true\"></p><p><img src=\"/images/posts/2026-12-20-1.webp\" alt=\"確認用の画像\"></p>\n<p>画像の後の本文です。</p>\n"
+      }
+    },
+    {
+      "name": "プレビュー lb-1-image: gap高さ 記事と同じ",
+      "pass": true,
+      "detail": {
+        "preview": [
+          32.171875
+        ],
+        "article": [
+          32.171875
+        ]
+      }
+    },
+    {
+      "name": "プレビュー lb-1-memo: gap数=1",
+      "pass": true,
+      "detail": {
+        "gapCount": 1,
+        "heights": [
+          32.171875
+        ],
+        "firstAfterGap": "ASIDE.d-box d-memo",
+        "htmlStart": "<p class=\"d-gap\" aria-hidden=\"true\"></p><aside class=\"d-box d-memo\"><div class=\"d-box-title\">メモ</div><div class=\"d-box-body\"><p>囲みの中の本文です。</"
+      }
+    },
+    {
+      "name": "プレビュー lb-1-memo: gap高さ 記事と同じ",
+      "pass": true,
+      "detail": {
+        "preview": [
+          32.171875
+        ],
+        "article": [
+          32.171875
+        ]
+      }
+    },
+    {
+      "name": "プレビュー lb-1-code: gap数=1",
+      "pass": true,
+      "detail": {
+        "gapCount": 1,
+        "heights": [
+          32.171875
+        ],
+        "firstAfterGap": "FIGURE.d-code",
+        "htmlStart": "<p class=\"d-gap\" aria-hidden=\"true\"></p><figure class=\"d-code\"><figcaption><span class=\"d-code-lang\">js</span><button type=\"button\" class=\"d"
+      }
+    },
+    {
+      "name": "プレビュー lb-1-code: gap高さ 記事と同じ",
+      "pass": true,
+      "detail": {
+        "preview": [
+          32.171875
+        ],
+        "article": [
+          32.171875
+        ]
+      }
+    },
+    {
+      "name": "プレビュー lb-3-text: gap数=3",
+      "pass": true,
+      "detail": {
+        "gapCount": 3,
+        "heights": [
+          32.171875,
+          32.171875,
+          32.171875
+        ],
+        "firstAfterGap": "P.",
+        "htmlStart": "<p class=\"d-gap\" aria-hidden=\"true\"></p><p class=\"d-gap\" aria-hidden=\"true\"></p><p class=\"d-gap\" aria-hidden=\"true\"></p><p>先頭が文字の本文です。</p>\n<"
+      }
+    },
+    {
+      "name": "プレビュー lb-3-text: gap高さ 記事と同じ",
+      "pass": true,
+      "detail": {
+        "preview": [
+          32.171875,
+          32.171875,
+          32.171875
+        ],
+        "article": [
+          32.171875,
+          32.171875,
+          32.171875
+        ]
+      }
+    },
+    {
+      "name": "プレビュー lb-3-heading: gap数=3",
+      "pass": true,
+      "detail": {
+        "gapCount": 3,
+        "heights": [
+          32.171875,
+          32.171875,
+          32.171875
+        ],
+        "firstAfterGap": "H2.",
+        "htmlStart": "<p class=\"d-gap\" aria-hidden=\"true\"></p><p class=\"d-gap\" aria-hidden=\"true\"></p><p class=\"d-gap\" aria-hidden=\"true\"></p><h2>見出しのテスト</h2>\n<p>"
+      }
+    },
+    {
+      "name": "プレビュー lb-3-heading: gap高さ 記事と同じ",
+      "pass": true,
+      "detail": {
+        "preview": [
+          32.171875,
+          32.171875,
+          32.171875
+        ],
+        "article": [
+          32.171875,
+          32.171875,
+          32.171875
+        ]
+      }
+    },
+    {
+      "name": "プレビュー lb-3-image: gap数=3",
+      "pass": true,
+      "detail": {
+        "gapCount": 3,
+        "heights": [
+          32.171875,
+          32.171875,
+          32.171875
+        ],
+        "firstAfterGap": "P.",
+        "htmlStart": "<p class=\"d-gap\" aria-hidden=\"true\"></p><p class=\"d-gap\" aria-hidden=\"true\"></p><p class=\"d-gap\" aria-hidden=\"true\"></p><p><img src=\"/images"
+      }
+    },
+    {
+      "name": "プレビュー lb-3-image: gap高さ 記事と同じ",
+      "pass": true,
+      "detail": {
+        "preview": [
+          32.171875,
+          32.171875,
+          32.171875
+        ],
+        "article": [
+          32.171875,
+          32.171875,
+          32.171875
+        ]
+      }
+    },
+    {
+      "name": "プレビュー lb-3-memo: gap数=3",
+      "pass": true,
+      "detail": {
+        "gapCount": 3,
+        "heights": [
+          32.171875,
+          32.171875,
+          32.171875
+        ],
+        "firstAfterGap": "ASIDE.d-box d-memo",
+        "htmlStart": "<p class=\"d-gap\" aria-hidden=\"true\"></p><p class=\"d-gap\" aria-hidden=\"true\"></p><p class=\"d-gap\" aria-hidden=\"true\"></p><aside class=\"d-box "
+      }
+    },
+    {
+      "name": "プレビュー lb-3-memo: gap高さ 記事と同じ",
+      "pass": true,
+      "detail": {
+        "preview": [
+          32.171875,
+          32.171875,
+          32.171875
+        ],
+        "article": [
+          32.171875,
+          32.171875,
+          32.171875
+        ]
+      }
+    },
+    {
+      "name": "プレビュー lb-3-code: gap数=3",
+      "pass": true,
+      "detail": {
+        "gapCount": 3,
+        "heights": [
+          32.171875,
+          32.171875,
+          32.171875
+        ],
+        "firstAfterGap": "FIGURE.d-code",
+        "htmlStart": "<p class=\"d-gap\" aria-hidden=\"true\"></p><p class=\"d-gap\" aria-hidden=\"true\"></p><p class=\"d-gap\" aria-hidden=\"true\"></p><figure class=\"d-cod"
+      }
+    },
+    {
+      "name": "プレビュー lb-3-code: gap高さ 記事と同じ",
+      "pass": true,
+      "detail": {
+        "preview": [
+          32.171875,
+          32.171875,
+          32.171875
+        ],
+        "article": [
+          32.171875,
+          32.171875,
+          32.171875
+        ]
+      }
+    },
+    {
+      "name": "プレビュー 空行だけの本文は空",
+      "pass": true,
+      "detail": {
+        "gapCount": 0,
+        "children": 0,
+        "html": ""
+      }
+    },
+    {
+      "name": "プレビュー 空白・タブだけの先頭行も数える",
+      "pass": true,
+      "detail": {
+        "gapCount": 2,
+        "heights": [
+          32.171875,
+          32.171875
+        ]
+      }
+    },
+    {
+      "name": "新規公開ダイアログ",
+      "pass": true,
+      "detail": "この内容で公開しますか?"
+    },
+    {
+      "name": "新規公開 PUT 1件",
+      "pass": true,
+      "detail": [
+        "src/content/posts/2026-12-22-先頭空行テスト.md"
+      ]
+    },
+    {
+      "name": "新規公開: 先頭の空行3行が残る",
+      "pass": true,
+      "detail": {
+        "count": 3,
+        "head": "\"---\\ntitle: \\\"先頭空行テスト\\\"\\ndate: 2026-12-22\\ntags: []\\n---\\n\\n\\n\\n先頭に空行が3つあります。\\n\\n続きです。\\n\""
+      }
+    },
+    {
+      "name": "新規公開: 最後の空行は詰める",
+      "pass": true,
+      "detail": "\"]\\n---\\n\\n\\n\\n先頭に空行が3つあります。\\n\\n続きです。\\n\""
+    },
+    {
+      "name": "新規公開: 本文に先頭空行3行",
+      "pass": true,
+      "detail": "\"---\\ntitle: \\\"先頭空行テスト\\\"\\ndate: 2026-12-22\\ntags: []\\n---\\n\\n\\n\\n先頭に空行が3つあります。\\n\\n続きです。\\n\""
+    },
+    {
+      "name": "開き直し: 編集画面の本文が先頭空行3行を含む",
+      "pass": true,
+      "detail": "\"\\n\\n\\n先頭に空行が3つあります。\\n\\n続きです。\\n\""
+    },
+    {
+      "name": "更新ダイアログ",
+      "pass": true,
+      "detail": "この内容で更新しますか?"
+    },
+    {
+      "name": "開き直して更新: PUT 1件",
+      "pass": true,
+      "detail": 1
+    },
+    {
+      "name": "開き直して何も変えずに更新: 送る内容が元と同じ",
+      "pass": true,
+      "detail": {
+        "same": true,
+        "a": "\"---\\ntitle: \\\"先頭空行テスト\\\"\\ndate: 2026-12-22\\ntags: []\\n---\\n\\n\\n\\n先頭に空行が3つあります。\\n\\n続きです。\\n\"",
+        "b": "\"---\\ntitle: \\\"先頭空行テスト\\\"\\ndate: 2026-12-22\\ntags: []\\n---\\n\\n\\n\\n先頭に空行が3つあります。\\n\\n続きです。\\n\""
+      }
+    },
+    {
+      "name": "開き直して更新: 先頭空行3行のまま",
+      "pass": true,
+      "detail": 3
+    },
+    {
+      "name": "CRLF記事: 開き直しで先頭空行2行が残る",
+      "pass": true,
+      "detail": {
+        "doc": "\"\\n\\n先頭に空行が2つある本文です。\\n\\n続きです。\\n\"",
+        "debugOpen": {
+          "title": "CRLFテスト",
+          "status": "「CRLFテスト」を開きました",
+          "editingPath": "src/content/posts/2026-12-22-crlf-test.md",
+          "drafts": {
+            "v": 1,
+            "current": "mxxr4h3i-hwql3w",
+            "items": [
+              {
+                "id": "mxxr4h3i-hwql3w",
+                "title": "CRLFテスト",
+                "date": "2026-12-22",
+                "desc": "CRLFの確認",
+                "image": "",
+                "tags": [
+                  "音声"
+                ],
+                "body": "\r\n\r\n先頭に空行が2つある本文です。\r\n\r\n続きです。\r\n",
+                "editingPath": "src/content/posts/2026-12-22-crlf-test.md",
+                "updatedAt": 1797886369422
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "CRLF記事: parsePostがfront matterを読める",
+      "pass": true,
+      "detail": {
+        "title": "CRLFテスト",
+        "date": "2026-12-22",
+        "desc": "",
+        "image": "",
+        "tags": [
+          "音声"
+        ],
+        "body": "\r\n\r\n本文\r\n"
+      }
+    },
+    {
+      "name": "CRLF記事: 更新で先頭空行2行のまま",
+      "pass": true,
+      "detail": {
+        "count": 2,
+        "head": "\"---\\ntitle: \\\"CRLFテスト\\\"\\ndate: 2026-12-22\\ndescription: \\\"CRLFの確認\\\"\\ntags: [\\\"音声\\\"]\\n---\\n\\n\\n先頭に空行が2つある本文です。\\n\\n続きです。\\n\""
+      }
+    },
+    {
+      "name": "CRLF記事: 送る本文に先頭空行2行が残る",
+      "pass": true,
+      "detail": "\"---\\ntitle: \\\"CRLFテスト\\\"\\ndate: 2026-12-22\\ndescription: \\\"CRLFの確認\\\"\\ntags: [\\\"音声\\\"]\\n---\\n\\n\\n先頭に空行が2つある本文です。\\n\\n続きです。\\n\""
+    },
+    {
+      "name": "CRLF記事: 2回目の更新でも先頭空行2行",
+      "pass": true,
+      "detail": 2
+    },
+    {
+      "name": "CRLF記事: 2回目の更新内容が1回目と同じ",
+      "pass": true,
+      "detail": {
+        "same": true
+      }
+    },
+    {
+      "name": "parsePost: 空行だけの本文は空",
+      "pass": true,
+      "detail": {
+        "blankBody": "",
+        "blankCrlfBody": ""
+      }
+    },
+    {
+      "name": "buildFile: 空行だけの本文は空",
+      "pass": true,
+      "detail": "\"---\\ntitle: \\\"空本文\\\"\\ndate: 2026-12-22\\ntags: []\\n---\\n\\n\""
+    },
+    {
+      "name": "下書き保存: localStorageに先頭空行2行が残る",
+      "pass": true,
+      "detail": "\"\\n\\n下書きの本文です。\\n\\n続きです。\\n\""
+    },
+    {
+      "name": "下書き読み直し: 先頭空行2行が残る",
+      "pass": true,
+      "detail": "\"\\n\\n下書きの本文です。\\n\\n続きです。\\n\""
+    }
+  ],
+  "pageErrors": [],
+  "externalBlocked": [],
+  "apiLog": [
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src%2Fcontent%2Fposts%2F2026-12-22-%E5%85%88%E9%A0%AD%E7%A9%BA%E8%A1%8C%E3%83%86%E3%82%B9%E3%83%88.md?ref=main"
+    },
+    {
+      "method": "PUT",
+      "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src%2Fcontent%2Fposts%2F2026-12-22-%E5%85%88%E9%A0%AD%E7%A9%BA%E8%A1%8C%E3%83%86%E3%82%B9%E3%83%88.md"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src/content/posts?ref=main"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src%2Fcontent%2Fposts%2F2026-12-22-%E5%85%88%E9%A0%AD%E7%A9%BA%E8%A1%8C%E3%83%86%E3%82%B9%E3%83%88.md?ref=main"
+    },
+    {
+      "method": "PUT",
+      "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src%2Fcontent%2Fposts%2F2026-12-22-%E5%85%88%E9%A0%AD%E7%A9%BA%E8%A1%8C%E3%83%86%E3%82%B9%E3%83%88.md"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src/content/posts?ref=main"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src%2Fcontent%2Fposts%2F2026-12-22-crlf-test.md?ref=main"
+    },
+    {
+      "method": "PUT",
+      "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src%2Fcontent%2Fposts%2F2026-12-22-crlf-test.md"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src/content/posts?ref=main"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src%2Fcontent%2Fposts%2F2026-12-22-crlf-test.md?ref=main"
+    },
+    {
+      "method": "PUT",
+      "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/src%2Fcontent%2Fposts%2F2026-12-22-crlf-test.md"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    },
+    {
+      "method": "GET",
+      "url": "https://api.github.com/repos/kokenamazu-boop/kokenamazu-boop.github.io/contents/public/write/tags.json?ref=main"
+    }
+  ]
+}
