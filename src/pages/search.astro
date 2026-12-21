@@ -1,0 +1,490 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="検索">
+  <section class="sp-section">
+    <div class="wrap sp-wrap">
+      <form class="sp-form" id="sp-form" role="search">
+        <label class="sp-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5"></circle>
+            <path d="M15.5 15.5 21 21"></path>
+          </svg>
+          <input
+            type="search"
+            id="sp-input"
+            placeholder="サイト内を探す"
+            aria-label="サイト内を探す"
+            autocomplete="off"
+            spellcheck="false"
+            enterkeyhint="search"
+          />
+        </label>
+      </form>
+      <p class="sp-status" id="sp-status" hidden>読み込み中…</p>
+      <div class="sp-results" id="sp-results" hidden></div>
+    </div>
+  </section>
+
+  <style is:global>
+    .sp-section {
+      padding: 40px 0 56px;
+    }
+    .sp-form {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .sp-field {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 48px;
+      background: #fff;
+      border: 2px solid #14233f;
+      border-radius: 24px;
+      padding: 0 18px 0 16px;
+      box-shadow: 3px 3px 0 #14233f;
+    }
+    .sp-field:focus-within {
+      border-color: #0d4f8c;
+    }
+    .sp-field svg {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      color: #526a82;
+    }
+    .sp-field input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: none;
+      font: inherit;
+      font-size: 16px;
+      color: #102438;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .sp-field input::placeholder {
+      color: #7a8ea3;
+    }
+    .sp-field input::-webkit-search-decoration,
+    .sp-field input::-webkit-search-cancel-button,
+    .sp-field input::-webkit-search-results-button,
+    .sp-field input::-webkit-search-results-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+      display: none;
+    }
+    .sp-field input::-ms-clear {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    .sp-status {
+      margin: 24px 0 0;
+      text-align: center;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    .sp-results {
+      margin-top: 34px;
+    }
+    .sp-results[hidden],
+    .sp-status[hidden] {
+      display: none;
+    }
+    .sp-empty {
+      margin: 0;
+      text-align: center;
+      color: var(--sub);
+      font-size: 15px;
+    }
+    .sp-sec + .sp-sec {
+      margin-top: 42px;
+    }
+    .sp-sec-title {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin: 0 0 16px;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.5;
+    }
+    .sp-count {
+      color: var(--sub);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .sp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px 24px;
+    }
+    @media (max-width: 760px) {
+      .sp-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .sp-card {
+      min-width: 0;
+    }
+    .sp-thumb {
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      aspect-ratio: 40 / 21;
+      display: block;
+      overflow: hidden;
+      background: var(--pale);
+      position: relative;
+      text-decoration: none;
+    }
+    .sp-thumb img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      box-sizing: border-box;
+      transition: transform 0.18s;
+    }
+    .sp-thumb img.sp-mimi {
+      object-fit: contain;
+      padding: 12px;
+    }
+    .sp-thumb:hover img.sp-cover {
+      transform: scale(1.06);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sp-thumb:hover img.sp-cover {
+        transform: none;
+      }
+    }
+    .sp-tags {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+    .sp-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 3px;
+      background: var(--pale);
+      color: var(--blue);
+      letter-spacing: 0.05em;
+    }
+    .sp-card-title {
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.55;
+      margin: 14px 0 6px;
+    }
+    .sp-card-title a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .sp-card-title a:hover {
+      color: var(--blue);
+    }
+    .sp-card-title mark,
+    .sp-row-title mark {
+      background: #fde58a;
+      color: inherit;
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+    .sp-lead {
+      color: var(--sub);
+      font-size: 14px;
+      margin: 0 0 6px;
+    }
+    .sp-date {
+      color: var(--sub);
+      font-size: 13px;
+      margin: 0;
+    }
+    .sp-rows {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid #e3ecf5;
+    }
+    .sp-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 4px;
+      border-bottom: 1px solid #e3ecf5;
+      color: #102438;
+      font-size: 15px;
+      line-height: 1.6;
+      text-decoration: none;
+    }
+    .sp-row:hover .sp-row-title {
+      text-decoration: underline;
+    }
+    .sp-kind {
+      flex: none;
+      min-width: 58px;
+      margin-top: 2px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #0d4f8c;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .sp-kind.k-p {
+      background: #0d4f8c;
+    }
+    .sp-kind.k-v {
+      background: #526a82;
+    }
+    .sp-kind.k-s {
+      background: #2b72b5;
+    }
+    .sp-row-title {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .sp-row-date {
+      flex: none;
+      margin-left: 8px;
+      padding-top: 1px;
+      color: var(--sub);
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+    .sp-more-wrap {
+      margin-top: 18px;
+      text-align: center;
+    }
+    .sp-more-btn {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--card);
+      border: 1.5px solid var(--blue);
+      border-radius: 999px;
+      padding: 7px 24px;
+      cursor: pointer;
+    }
+    .sp-more-btn:hover {
+      background: var(--pale);
+    }
+    .sp-more-btn:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+  </style>
+
+  <script>
+    import {
+      KIND_CLASS,
+      KIND_LABEL,
+      escapeHtml,
+      markTitle,
+      queryTerms,
+      searchItems,
+      type SearchHit,
+      type SearchItem,
+    } from '../lib/searchCore';
+
+    (() => {
+      const form = document.getElementById('sp-form') as HTMLFormElement | null;
+      const input = document.getElementById('sp-input') as HTMLInputElement | null;
+      const status = document.getElementById('sp-status');
+      const results = document.getElementById('sp-results');
+      if (!form || !input || !status || !results) return;
+
+      let index: SearchItem[] = [];
+      let started = false;
+      let loaded = false;
+      let loadPromise: Promise<void> | null = null;
+      let lastQuery = '';
+      let sbLimit = 50;
+
+      const formatDate = (value: string): string => {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return '';
+        const parts = new Intl.DateTimeFormat('ja-JP', {
+          timeZone: 'Asia/Tokyo',
+          year: 'numeric',
+          month: 'numeric',
+          day: 'numeric',
+        }).formatToParts(date);
+        const get = (type: string) =>
+          parts.find((part) => part.type === type)?.value ?? '';
+        return `${get('year')}年${get('month')}月${get('day')}日`;
+      };
+
+      const loadIndex = (): Promise<void> => {
+        if (loaded) return Promise.resolve();
+        if (loadPromise) return loadPromise;
+        started = true;
+        loadPromise = fetch('/search.json')
+          .then((res) => (res.ok ? res.json() : { items: [] }))
+          .then((data) => {
+            index = Array.isArray(data?.items) ? (data.items as SearchItem[]) : [];
+          })
+          .catch(() => {
+            index = [];
+          })
+          .then(() => {
+            loaded = true;
+            if (input.value.trim()) render();
+          });
+        return loadPromise;
+      };
+
+      const cardHtml = (item: SearchItem, terms: string[]): string => {
+        const tags = item.g ?? [];
+        const labels = tags.slice(0, 3);
+        if (tags.length > 3) labels.push(`+${tags.length - 3}`);
+        const tagsHtml = labels.length
+          ? `<span class="sp-tags">${labels
+              .map((label) => `<span class="sp-tag">${escapeHtml(label)}</span>`)
+              .join('')}</span>`
+          : '';
+        const thumbHtml = item.i
+          ? `<img class="sp-cover" src="${escapeHtml(item.i)}" alt="" onerror="this.style.display='none'" />`
+          : '<img class="sp-mimi" src="/images/29.webp" alt="" />';
+        const lead = item.e ? `<p class="sp-lead">${escapeHtml(item.e)}</p>` : '';
+        return (
+          `<article class="sp-card">` +
+          `<a class="sp-thumb" href="${escapeHtml(item.u)}">${tagsHtml}${thumbHtml}</a>` +
+          `<h3 class="sp-card-title"><a href="${escapeHtml(item.u)}">${markTitle(item.t, terms)}</a></h3>` +
+          lead +
+          `<p class="sp-date">${escapeHtml(formatDate(item.d))}</p>` +
+          `</article>`
+        );
+      };
+
+      const rowHtml = (item: SearchItem, terms: string[]): string => {
+        return (
+          `<a class="sp-row" href="${escapeHtml(item.u)}" target="_blank" rel="noopener">` +
+          `<span class="sp-kind ${KIND_CLASS[item.k]}">${KIND_LABEL[item.k]}</span>` +
+          `<span class="sp-row-title">${markTitle(item.t, terms)}</span>` +
+          `<span class="sp-row-date">${escapeHtml(formatDate(item.d))}</span>` +
+          `</a>`
+        );
+      };
+
+      const sectionHtml = (
+        title: string,
+        count: number,
+        body: string,
+      ): string =>
+        `<section class="sp-sec">` +
+        `<h2 class="sp-sec-title">${title} <span class="sp-count">(${count}件)</span></h2>` +
+        body +
+        `</section>`;
+
+      const render = () => {
+        const raw = input.value.trim();
+        if (raw !== lastQuery) {
+          lastQuery = raw;
+          sbLimit = 50;
+        }
+        const url = new URL(window.location.href);
+        if (raw) url.searchParams.set('q', raw);
+        else url.searchParams.delete('q');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+
+        if (!raw) {
+          results.hidden = true;
+          results.innerHTML = '';
+          status.hidden = true;
+          status.textContent = '';
+          return;
+        }
+
+        results.hidden = false;
+        if (!loaded) {
+          results.innerHTML = '';
+          status.hidden = false;
+          status.textContent = '読み込み中…';
+          if (!started) void loadIndex();
+          return;
+        }
+
+        status.hidden = true;
+        status.textContent = '';
+        const hits = searchItems(index, raw);
+        if (!hits.length) {
+          results.innerHTML = `<p class="sp-empty">「${escapeHtml(raw)}」は見つかりませんでした</p>`;
+          return;
+        }
+
+        const terms = queryTerms(raw);
+        const groups: Record<'p' | 'v' | 's', SearchHit[]> = { p: [], v: [], s: [] };
+        for (const hit of hits) groups[hit.item.k].push(hit);
+
+        let html = '';
+        if (groups.p.length) {
+          const cards = groups.p
+            .map((hit) => cardHtml(hit.item, terms))
+            .join('');
+          html += sectionHtml('記事', groups.p.length, `<div class="sp-grid">${cards}</div>`);
+        }
+        if (groups.v.length) {
+          const rows = groups.v
+            .map((hit) => rowHtml(hit.item, terms))
+            .join('');
+          html += sectionHtml('動画', groups.v.length, `<div class="sp-rows">${rows}</div>`);
+        }
+        if (groups.s.length) {
+          const visible = groups.s.slice(0, sbLimit);
+          const rows = visible.map((hit) => rowHtml(hit.item, terms)).join('');
+          const more =
+            groups.s.length > sbLimit
+              ? `<div class="sp-more-wrap"><button type="button" class="sp-more-btn">もっと見る</button></div>`
+              : '';
+          html += sectionHtml(
+            'Scrapbox',
+            groups.s.length,
+            `<div class="sp-rows">${rows}</div>${more}`,
+          );
+        }
+
+        results.innerHTML = html;
+        const moreBtn = results.querySelector<HTMLButtonElement>('.sp-more-btn');
+        if (moreBtn) {
+          moreBtn.addEventListener('click', () => {
+            sbLimit += 50;
+            render();
+          });
+        }
+      };
+
+      input.addEventListener('focus', () => {
+        void loadIndex();
+      });
+      input.addEventListener('input', () => {
+        render();
+      });
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        render();
+      });
+
+      const initial = new URLSearchParams(window.location.search).get('q') ?? '';
+      if (initial.trim()) {
+        input.value = initial.trim();
+        render();
+      }
+    })();
+  </script>
+</BaseLayout>
