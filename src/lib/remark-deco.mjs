@@ -347,7 +347,7 @@ function parseEmbedServiceUrl(raw) {
       service: 'note',
       kind: 'iframe',
       src: `https://note.com/embed/notes/${m[2]}`,
-      height: 224,
+      height: 226,
       title: 'note',
       url: text,
     };

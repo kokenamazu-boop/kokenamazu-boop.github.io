@@ -113,3 +113,27 @@ iframe の中身はテスト用の空応答で、枠・余白・高さ・横ス�
 - note の `embed.js` は読み込んでおらず、postMessage の受け取りも足していません。高さは CSS の固定値（224px / 200px）で決めています。
 - note のマガジン・ユーザーページ・独自ドメイン・http の URL は対象外のままです。
 - 最終状態の `dist` は通常の 3 記事でビルドし直してあり、テスト用の記事は残っていません。作業ツリーはクリーンです。
+
+## 高さの修正
+
+commit 1件で、note の埋め込みの高さだけを直しました。push はしていません。`../repo` には触れておらず、ポート 8950 も使っていません。
+
+### 変更内容
+
+iframe は `box-sizing: border-box` で 1px の枠を含むため、高さ 224px / 200px では中身が 222px / 198px になり、note のカード（224px / 200px）が 2px はみ出していました。枠の分を足して 226px / 202px にしました。
+
+- `src/styles/deco.css`: `.body .d-embed-note iframe` の高さを 224px → 226px、`@media (max-width: 537px)` を 200px → 202px に変更（コメントも更新）。
+- `public/write/index.html`: `#preview .preview-body .d-embed-note iframe` の高さを 224px → 226px、`@media (max-width: 577px)` を 200px → 202px に変更。プレビュー用 `parseEmbedServiceUrl` の note の `height` を 224 → 226 に変更。
+- `src/lib/remark-deco.mjs`: `parseEmbedServiceUrl` の note の `height` を 224 → 226 に変更。
+- 切り替え幅（537px / 577px）、枠・余白・角丸、note の判定、他のサービスの埋め込み、書く画面の一覧は変えていません。
+
+### 再確認の結果（自動テスト 38 項目すべて成功）
+
+確認はリポジトリ外の一時コピー（`Temp/opencode/note-embed/site-copy`、`node_modules` はコピー）で行いました。テスト用の記事 `note-test` は一時コピー側にだけ置き、実リポジトリの `src/content/posts`・`public/images`・`public/write/tags.json` は変更していません。確認後に一時コピーを削除しています。
+
+- 外部通信はすべて Playwright の `page.route` で差し替えました。`https://note.com/**` は空の HTML、`https://api.github.com/**` は 404、`esm.sh` はリポジトリ外のキャッシュから返しています。本物の note・GitHub API・トークンにはつないでいません（`localStorage` のトークンはダミーの `test-token`）。
+- 記事ページ: 1440px で iframe の高さ属性 226・`getBoundingClientRect().height` 226、幅 712、横スクロールなし（`scrollWidth = innerWidth = 1440`）。390px で高さ 202、幅 342、横スクロールなし（`scrollWidth = innerWidth = 390`）。
+- 記事ページの境目: 画面幅 538px（本文 490px）で 226px、537px（本文 489px）で 202px。
+- 書く画面のプレビュー: 1440px で高さ属性 226・`getBoundingClientRect().height` 226、幅 712、横スクロールなし。390px で高さ 202、幅 302（プレビュー本文幅と同じ、プレビュー本文内の横スクロールなし）。境目は 578px（本文 490px）で 226px、577px（本文 489px）で 202px。
+- 判定（前回の 38 項目）: カードになる 3 例、普通のリンクのまま 7 例、他のサービス（Adventar 362px / Spotify 152px）は従来どおり。iframe の属性・枠・角丸・余白も従来どおりで、ページ例外は 0 件。
+- `npm run build` はリポジトリの最終状態で成功しました（9 ページ）。`dist` は通常の 3 記事でビルドし直してあり、テスト用の記事は残っていません。確認用の写真は前回のまま変更していません。

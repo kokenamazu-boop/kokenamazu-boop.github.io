@@ -1261,7 +1261,7 @@
         background: #fff;
       }
       #preview .preview-body .d-embed-note iframe {
-        height: 224px;
+        height: 226px;
       }
       #preview .preview-body .d-embed-x blockquote {
         margin: 0;
@@ -1377,9 +1377,9 @@
         #preview .preview-body .d-compare { grid-template-columns: 1fr; }
         #preview .preview-body .d-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
-      /* プレビュー本文の幅が 490px 未満になる画面幅（577px 以下）で 200px にする */
+      /* プレビュー本文の幅が 490px 未満になる画面幅（577px 以下）で 202px にする */
       @media (max-width: 577px) {
-        #preview .preview-body .d-embed-note iframe { height: 200px; }
+        #preview .preview-body .d-embed-note iframe { height: 202px; }
       }
       #preview .preview-pending {
         display: inline-flex;
@@ -3675,7 +3675,7 @@
         if (host === "note.com") {
           const m = p.match(/^\/([A-Za-z0-9_]+)\/n\/(n[A-Za-z0-9]+)\/?$/);
           if (!m) return null;
-          return { service: "note", kind: "iframe", src: `https://note.com/embed/notes/${m[2]}`, height: 224, title: "note", url: text };
+          return { service: "note", kind: "iframe", src: `https://note.com/embed/notes/${m[2]}`, height: 226, title: "note", url: text };
         }
         if (host === "x.com" || host === "twitter.com") {
           const m = p.match(/^\/([A-Za-z0-9_]{1,15})\/status\/(\d+)\/?$/);

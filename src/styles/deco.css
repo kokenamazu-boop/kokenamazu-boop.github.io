@@ -407,13 +407,14 @@
   background: #fff;
 }
 /* note のカードは幅 500px 以上で 224px、480px 以下で 200px になる。
-   記事本文の幅が 490px 未満になる画面幅（537px 以下）で 200px に切り替える。 */
+   記事本文の幅が 490px 未満になる画面幅（537px 以下）で 202px に切り替える。
+   枠の 1px を含めて 226px / 202px にし、中身の 224px / 200px が収まるようにする。 */
 .body .d-embed-note iframe {
-  height: 224px;
+  height: 226px;
 }
 @media (max-width: 537px) {
   .body .d-embed-note iframe {
-    height: 200px;
+    height: 202px;
   }
 }
 .body .d-embed-x blockquote {
