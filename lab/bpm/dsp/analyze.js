@@ -1022,6 +1022,17 @@ function scoreKey(chroma, bass, endChroma, startChroma) {
   return results;
 }
 
+// 中心の音から数えた短3度と長3度、短6度・短7度と長6度・長7度の強さの差。
+// 正なら短調、負なら長調の手がかり。中心の音の 5 倍音は長3度に重なるので、
+// 長3度から中心の音の 0.25 倍を引いて、倍音で長3度が強く出る分を弱める。
+function modeEvidence(chroma, tonic) {
+  const at = (step) => chroma[(tonic + step) % 12];
+  const majorThird = Math.max(0, at(4) - 0.25 * at(0));
+  return (at(3) - majorThird)
+    + (at(8) - at(9))
+    + (at(10) - at(11));
+}
+
 function analyzeKey(frames, activeStartTime, activeEndTime) {
   if (!frames.length) {
     return { keys: [], confidence: 0 };
@@ -1057,13 +1068,39 @@ function analyzeKey(frames, activeStartTime, activeEndTime) {
   const e = eCount ? normalizeChromaSum(end) : g;
   const s = sCount ? normalizeChromaSum(start) : g;
   const all = scoreKey(g, b, e, s);
-  const top = all.slice(0, 3).map((k) => ({
+  // 中心の音ごとに、メジャーとマイナーを 1 組にする。
+  // 中心の音の順位は今までどおり 2 つの点の大きいほうで決め、
+  // メジャー・マイナーは 3 度・6 度・7 度の強さで割り当てる。
+  // 大きいほうの点を選んだモードに付けるので、1 番目と 2 番目は
+  // 点の高いほうが先になる。
+  const pairs = [];
+  for (let tonic = 0; tonic < 12; ++tonic) {
+    const major = all.find((k) => k.tonic === tonic && k.mode === 'major');
+    const minor = all.find((k) => k.tonic === tonic && k.mode === 'minor');
+    const ev = modeEvidence(g, tonic);
+    const chosenIsMinor = ev >= 0;
+    const chosen = chosenIsMinor ? minor : major;
+    const other = chosenIsMinor ? major : minor;
+    const hi = Math.max(major.score, minor.score);
+    const lo = Math.min(major.score, minor.score);
+    pairs.push({
+      tonic,
+      chosen: { ...chosen, score: hi },
+      other: { ...other, score: lo },
+    });
+  }
+  pairs.sort((a, b) => b.chosen.score - a.chosen.score);
+  // 3 番目は、中心の音が違う中で一番点の高いもの。
+  const third = pairs.length > 1 ? pairs[1].chosen : pairs[0].other;
+  const ordered = [pairs[0].chosen, pairs[0].other, third];
+  const top = ordered.map((k) => ({
     tonic: NOTE_NAMES[k.tonic],
     mode: k.mode,
     name: k.name,
     score: Number(k.score.toFixed(4)),
   }));
-  const s0 = all[0].score, s1 = all[1].score;
+  const s0 = ordered[0].score;
+  const s1 = Math.max(ordered[1].score, ordered[2].score);
   const conf = clamp(
     0.6 * clamp((s0 - s1) / 0.25, 0, 1) + 0.4 * clamp((s0 - 0.35) / 0.5, 0, 1),
     0, 1,

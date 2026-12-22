@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { analyzeSong } from '../dsp/index.js';
 import {
-  ensureSynth, TUNING_CONFIGS, VALIDATION_CONFIGS, SPECIAL_CONFIGS,
+  ensureSynth, TUNING_CONFIGS, VALIDATION_CONFIGS, W_CONFIGS, SPECIAL_CONFIGS,
 } from './synth.mjs';
 import { readWavFloat32, outDir, fmt } from './audio-utils.mjs';
 
@@ -42,6 +42,7 @@ function evaluate(cfg, result, truth) {
   let downbeatCorrect = false;
   let downbeatClicks = null;
   let downbeatDeltaBeats = null;
+  let downbeatHalfBeat = false;
   let keyTop1 = false;
   let keyTop3 = false;
   let keyRank = null;
@@ -70,6 +71,7 @@ function evaluate(cfg, result, truth) {
     downbeatDeltaBeats = ((Math.round(delta) % 4) + 4) % 4;
     downbeatCorrect = downbeatDeltaBeats === 0 && Math.abs(result.downbeat.offset - truth.firstBeat) <= 0.02;
     downbeatClicks = (4 - downbeatDeltaBeats) % 4;
+    downbeatHalfBeat = Math.abs(Math.abs(delta - Math.round(delta)) - 0.5) < 0.2;
 
     const truthKey = truth.key;
     const names = result.keys.map((k) => k.name);
@@ -102,6 +104,7 @@ function evaluate(cfg, result, truth) {
     downbeatDeltaBeats,
     downbeatCorrect,
     downbeatClicks,
+    downbeatHalfBeat,
     downbeatScores: result.downbeat ? result.downbeat.scores : null,
     truthKey: `${truth.key.mode} ${truth.key.tonic}`,
     keys: result.keys || [],
@@ -129,6 +132,7 @@ function summarize(rows) {
   const beat = count((r) => r.beatDiffFrac !== null && r.beatDiffFrac >= 0.8);
   const db = count((r) => r.downbeatCorrect);
   const clicksMax = Math.max(0, ...rows.map((r) => r.downbeatClicks ?? 0));
+  const halfBeat = count((r) => r.downbeatHalfBeat);
   const key1 = count((r) => r.keyTop1);
   const key3 = count((r) => r.keyTop3);
   return {
@@ -139,6 +143,7 @@ function summarize(rows) {
     beatPosOk: beat,
     downbeatCorrect: db,
     downbeatClicksMax: clicksMax,
+    downbeatHalfBeat: halfBeat,
     keyTop1: key1,
     keyTop3: key3,
   };
@@ -147,8 +152,9 @@ function summarize(rows) {
 const which = process.argv[2] || 'tuning';
 const list = which === 'tuning' ? TUNING_CONFIGS
   : which === 'validation' ? VALIDATION_CONFIGS
+  : which === 'w' ? W_CONFIGS
   : which === 'special' ? SPECIAL_CONFIGS : null;
-if (!list) throw new Error('usage: tuning|validation|special');
+if (!list) throw new Error('usage: tuning|validation|w|special');
 const made = ensureSynth(which, false);
 const rows = [];
 for (const { cfg, file, truth } of made) {
