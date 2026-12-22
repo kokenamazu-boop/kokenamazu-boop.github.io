@@ -166,22 +166,6 @@ function prepareOnsets(samples, sampleRate) {
       envAll[i] = v;
     }
   }
-  // 5ms ごとのサンプルの間の揺れを抑えるため、立ち上がりの列を軽くなめらかにする。
-  const smooth3 = (arr) => {
-    const out = new Float32Array(arr.length);
-    if (arr.length === 0) return out;
-    out[0] = arr[0];
-    for (let i = 1; i < arr.length - 1; ++i) {
-      out[i] = 0.25 * arr[i - 1] + 0.5 * arr[i] + 0.25 * arr[i + 1];
-    }
-    out[arr.length - 1] = arr[arr.length - 1];
-    return out;
-  };
-  const envAllS = smooth3(envAll);
-  const envLowS = smooth3(oLow.onset);
-  const envMidS = smooth3(oMid.onset);
-  const envHighS = smooth3(oHigh.onset);
-
   const maxAmp = maxAmpTotal;
   const activeThr = maxAmp * 0.015;
   let i0 = 0;
@@ -194,7 +178,7 @@ function prepareOnsets(samples, sampleRate) {
   return {
     frames, hopSec: HOP_SEC, sr,
     ampTotal, ampLow, ampMid, ampHigh,
-    envLow: envLowS, envMid: envMidS, envHigh: envHighS, envAll: envAllS,
+    envLow: oLow.onset, envMid: oMid.onset, envHigh: oHigh.onset, envAll,
     activeStart: i0, activeEnd: i1,
     zero: false,
   };
@@ -897,7 +881,7 @@ function downbeatGridScores(prep, samples12k, sr12, bpm, gridStart, tuningCents)
   for (let n = 0; ; ++n) {
     const t = gridStart + n * P;
     if (t > tEnd + 0.02) break;
-    if (t < -0.03) continue;
+    if (t < 0) continue;
     beats.push(t);
   }
   if (beats.length < 4) return null;
@@ -938,44 +922,31 @@ function analyzeDownbeat(prep, samples12k, sr12, bpm, phase, beatOffset, tuningC
   const firstStrong = findFirstStrongTime(prep);
   const bar = 4 * P;
   const tol = Math.max(0.05, 0.12 * P);
-  const CUE_WEIGHT = 0.23;
   const cands = [];
   for (const g of grids) {
     const res = downbeatGridScores(prep, samples12k, sr12, bpm, g.start, tuningCents);
     if (!res) continue;
-    const cueAt = (j) => {
-      if (firstStrong === null) return { cue: 0, dist: Infinity };
-      const off = g.start + j * P;
-      let d = (off - firstStrong) % bar;
-      if (d < 0) d += bar;
-      const dist = Math.min(d, bar - d);
-      return { cue: Math.max(0, 1 - dist / tol), dist };
-    };
     let jBest = 0;
-    let bestTotal = -Infinity;
-    let bestCue = 0;
-    let bestDist = Infinity;
-    for (let j = 0; j < 4; ++j) {
-      const c = cueAt(j);
-      const total = res.scores[j] + CUE_WEIGHT * c.cue;
-      if (total > bestTotal) {
-        bestTotal = total;
-        jBest = j;
-        bestCue = c.cue;
-        bestDist = c.dist;
-      }
+    for (let j = 1; j < 4; ++j) {
+      if (res.scores[j] > res.scores[jBest]) jBest = j;
     }
     const sorted = res.scores.slice().sort((a, b) => b - a);
     const margin = sorted[0] > 0 ? (sorted[0] - sorted[1]) / (sorted[0] + 1e-9) : 0;
     const confidence = clamp(margin * 1.5, 0, 1);
+    const offset = g.start + jBest * P;
+    let cueDist = Infinity;
+    if (firstStrong !== null) {
+      let d = (offset - firstStrong) % bar;
+      if (d < 0) d += bar;
+      cueDist = Math.min(d, bar - d);
+    }
     cands.push({
-      offset: g.start + jBest * P,
+      offset,
       phaseIndex: jBest,
       scores: res.scores,
       confidence,
       rawBest: sorted[0],
-      cueDist: bestDist,
-      cue: bestCue,
+      cueDist,
     });
   }
   if (!cands.length) {
@@ -993,12 +964,8 @@ function analyzeDownbeat(prep, samples12k, sr12, bpm, phase, beatOffset, tuningC
       best = alt;
     }
   }
-  let offset = best.offset;
-  if (offset < 0) {
-    offset = ((offset % bar) + bar) % bar;
-  }
   return {
-    offset,
+    offset: Math.max(0, best.offset),
     phaseIndex: best.phaseIndex,
     scores: best.scores,
     confidence: best.confidence,
@@ -1329,15 +1296,14 @@ export function analyzeSong(samples, sampleRate) {
   if (coverage < 0.25 || typical < 0.05 || maxR < 0.12) return unknownResult('no clear beat');
 
   // 最初の拍: 拍の立ち上がりがある最初の拍から。
-  let beatOffsetRaw = null;
+  let beatOffset = null;
   for (let i = 0; i < beatTimes.length; ++i) {
     if (beatTimes[i] >= tStart - 0.06 && beatTimes[i] >= -0.03 && beatStrengths[i] >= thrBeat) {
-      beatOffsetRaw = beatTimes[i];
+      beatOffset = Math.max(0, beatTimes[i]);
       break;
     }
   }
-  if (beatOffsetRaw === null) beatOffsetRaw = beatTimes[0];
-  const beatOffset = Math.max(0, beatOffsetRaw);
+  if (beatOffset === null) beatOffset = Math.max(0, beatTimes[0]);
 
   // 整数に寄せた時の曲の最後のずれ。
   const nearestInt = Math.round(bpm);
@@ -1357,7 +1323,7 @@ export function analyzeSong(samples, sampleRate) {
   const tuningCents = (tuning.coherence > 0.05 && Number.isFinite(tuning.cents)) ? tuning.cents : 0;
   const frames = computeFrameChroma(spec, tuningCents);
 
-  const downbeat = analyzeDownbeat(prep, samples12k, ANALYSIS_RATE, bpm, phase, beatOffsetRaw, tuningCents);
+  const downbeat = analyzeDownbeat(prep, samples12k, ANALYSIS_RATE, bpm, phase, beatOffset, tuningCents);
 
   // 調は、全体・低音・終わり・始めの 15% を合わせて見る。
   const keyResult = analyzeKey(frames, tStart, tEnd);
