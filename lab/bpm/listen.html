@@ -1,0 +1,1248 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BPM と調の試作 2/2 — 聴いて確かめる</title>
+<style>
+  :root {
+    --navy: #14233f;
+    --ink: #102438;
+    --blue: #0d4f8c;
+    --blue-mid: #2b72b5;
+    --sub: #526a82;
+    --line: #d0e0ee;
+    --soft: #f2f7fb;
+    --cream: #fffbf3;
+    --card: #fffef8;
+    --pale: #e3eef8;
+    --gray: #7f8fa3;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { max-width: 100%; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: "Segoe UI", "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 18px 16px 48px;
+  }
+  .page-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .eyebrow {
+    margin: 0 0 2px;
+    color: var(--blue);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  h1 { margin: 0 0 4px; font-size: 26px; line-height: 1.25; color: var(--navy); }
+  .lead { margin: 0; color: var(--sub); font-size: 14px; }
+  h2 { margin: 0 0 8px; font-size: 18px; line-height: 1.35; color: var(--navy); }
+  .hint { margin: 0 0 10px; color: var(--sub); font-size: 14px; }
+  .note { margin: 6px 0 0; color: var(--sub); font-size: 14px; }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 0 0 16px;
+    min-width: 0;
+  }
+  .status { min-height: 1.5em; margin: 8px 0 0; color: var(--sub); font-size: 14px; }
+  .status.error { color: #9b2c2c; }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--navy);
+    border-radius: 6px;
+    background: var(--blue);
+    color: var(--card);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    padding: 8px 14px;
+    min-height: 40px;
+    cursor: pointer;
+    white-space: normal;
+    text-align: center;
+  }
+  .btn:hover { background: var(--blue-mid); }
+  .btn:focus-visible { outline: 3px solid #7fb2e0; outline-offset: 2px; }
+  .btn.ghost { background: transparent; color: var(--navy); }
+  .btn.ghost:hover { background: var(--pale); }
+  .btn.active { background: var(--navy); color: var(--card); }
+  .btn:disabled { opacity: 0.6; cursor: default; }
+  select, input[type="number"] {
+    font: inherit;
+    font-size: 14px;
+    min-height: 40px;
+    max-width: 100%;
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--ink);
+    padding: 4px 8px;
+  }
+  select:focus-visible, input[type="number"]:focus-visible, input[type="range"]:focus-visible {
+    outline: 3px solid #7fb2e0;
+    outline-offset: 2px;
+  }
+  input[type="range"] {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: 40px;
+    margin: 0;
+    accent-color: var(--blue);
+  }
+  input[type="number"] { width: 132px; }
+  input[type="checkbox"], input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    flex: none;
+    accent-color: var(--blue);
+  }
+  label { font-size: 14px; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    min-width: 0;
+  }
+  .controls input[type="range"] { flex: 1 1 180px; width: auto; }
+  .slider-pair {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+  .slider-pair .slider-label, .slider-pair .value { flex: none; }
+  .slider-pair input[type="range"] { flex: 1 1 100px; width: auto; min-width: 0; }
+  .controls > label, .slider-label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .value, .meta, .time {
+    font-size: 14px;
+    color: var(--sub);
+    font-variant-numeric: tabular-nums;
+  }
+  .song-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    min-width: 0;
+  }
+  .song-row label { display: inline-flex; align-items: center; min-height: 40px; font-weight: 700; }
+  #song-select { flex: 1 1 280px; min-width: 0; width: auto; }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .stat {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px;
+    min-width: 0;
+  }
+  .stat-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--sub);
+  }
+  .stat-value {
+    margin-top: 2px;
+    font-size: 28px;
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+  }
+  .badge {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: var(--pale);
+    color: var(--blue);
+    font-size: 14px;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+  .jump-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+  .position-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-top: 8px;
+    min-width: 0;
+  }
+  .position-row label { display: inline-flex; align-items: center; min-height: 40px; font-weight: 700; }
+  .position-row input[type="range"] { flex: 1 1 220px; min-width: 0; }
+  .position-row .time { white-space: nowrap; }
+  .key-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .key-buttons .btn { width: 100%; }
+  .key-controls { margin-bottom: 8px; }
+  .key-controls input[type="range"] { flex: 1 1 100px; }
+  #key-select { flex: 1 1 180px; width: auto; }
+  .record-row {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr);
+    gap: 6px 10px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .record-row:last-child { margin-bottom: 0; }
+  .record-label { font-size: 14px; font-weight: 700; color: var(--navy); }
+  .record-options { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .seg-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--soft);
+    color: var(--ink);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .seg-option:hover { background: var(--pale); }
+  .seg-option:has(input:checked) {
+    background: var(--pale);
+    border-color: var(--blue);
+    color: var(--navy);
+    font-weight: 700;
+  }
+  #copy-btn { min-width: 220px; }
+  @media (max-width: 760px) {
+    .summary-grid { grid-template-columns: 1fr; }
+    .key-buttons { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .page { padding: 12px 10px 36px; }
+    h1 { font-size: 22px; }
+    .panel { padding: 12px 10px; }
+    .stat-value { font-size: 26px; }
+    .record-row { grid-template-columns: 1fr; gap: 4px; }
+    #song-select, #key-select { flex: 1 1 100%; width: 100%; }
+    #copy-btn { min-width: 0; width: 100%; }
+    .seg-option { flex: 1 1 auto; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">BPM と調の試作 2/2</p>
+      <h1>BPM と調を聴いて確かめる</h1>
+      <p class="lead">クリックと主和音を曲に重ねて、1拍目と調を耳で決めます。解析は Edge が 48kHz で読み込んだ音から計算しています。</p>
+    </div>
+  </header>
+  <p id="global-status" class="status" role="status"></p>
+
+  <main>
+    <section class="panel" aria-labelledby="song-title">
+      <h2 id="song-title">1. 曲を選ぶ</h2>
+      <div class="song-row">
+        <label for="song-select">曲</label>
+        <select id="song-select"></select>
+        <span id="song-meta" class="meta"></span>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="estimate-title">
+      <h2 id="estimate-title">2. 推定された BPM・1拍目・調</h2>
+      <div class="summary-grid">
+        <div class="stat">
+          <div class="stat-label">BPM</div>
+          <div id="bpm-value" class="stat-value">—</div>
+          <p class="note">速さが半分・倍に感じたら、下のボタンで直してください</p>
+        </div>
+        <div class="stat">
+          <div class="stat-label">1拍目 <span class="badge">推定</span></div>
+          <div id="downbeat-value" class="stat-value">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">調 <span class="badge">推定</span></div>
+          <div id="key-value" class="stat-value">—</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="play-title">
+      <h2 id="play-title">3. 再生</h2>
+      <div class="controls">
+        <button id="play-btn" class="btn" type="button">再生</button>
+        <div class="jump-row">
+          <button id="jump-start" class="btn" type="button">最初</button>
+          <button id="jump-mid" class="btn" type="button">真ん中</button>
+          <button id="jump-end" class="btn" type="button">最後の20秒</button>
+        </div>
+      </div>
+      <div class="position-row">
+        <label for="position">位置</label>
+        <input id="position" type="range" min="0" max="1" step="0.01" value="0">
+        <span id="position-text" class="time">0:00 / 0:00</span>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="click-title">
+      <h2 id="click-title">4. クリック</h2>
+      <div class="controls">
+        <label class="toggle"><input id="click-on" type="checkbox" checked> クリックを鳴らす</label>
+        <div class="slider-pair">
+          <label class="slider-label" for="click-volume">音量</label>
+          <input id="click-volume" type="range" min="0" max="100" step="5" value="60">
+          <span id="click-volume-value" class="value">60%</span>
+        </div>
+      </div>
+      <p class="note">1拍目だけ高い音にしています。</p>
+    </section>
+
+    <section class="panel" aria-labelledby="bpm-fix-title">
+      <h2 id="bpm-fix-title">5. BPM の直し</h2>
+      <div class="controls">
+        <button id="bpm-half" class="btn" type="button">半分</button>
+        <button id="bpm-double" class="btn" type="button">倍</button>
+        <label for="bpm-input">BPM</label>
+        <input id="bpm-input" type="number" min="20" max="400" step="0.01" inputmode="decimal">
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="downbeat-fix-title">
+      <h2 id="downbeat-fix-title">6. 1拍目の直し</h2>
+      <div class="controls">
+        <button id="downbeat-prev" class="btn" type="button">1拍前へ</button>
+        <button id="downbeat-next" class="btn" type="button">1拍後へ</button>
+        <button id="shift-minus" class="btn" type="button">-5ms</button>
+        <button id="shift-plus" class="btn" type="button">+5ms</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="key-title">
+      <h2 id="key-title">7. 調の候補と主和音</h2>
+      <p class="hint">候補を押すと、その調の主和音を2小節ごとに曲へ重ねます。もう一度押すと止まります。</p>
+      <div id="key-candidates" class="key-buttons"></div>
+      <div class="controls key-controls">
+        <div class="slider-pair">
+          <label class="slider-label" for="chord-volume">和音の音量</label>
+          <input id="chord-volume" type="range" min="0" max="100" step="5" value="35">
+          <span id="chord-volume-value" class="value">35%</span>
+        </div>
+      </div>
+      <div class="controls">
+        <label for="key-select">24の調から選ぶ</label>
+        <select id="key-select"></select>
+        <button id="chord-stop" class="btn ghost" type="button">和音を止める</button>
+      </div>
+      <p id="chord-status" class="note" role="status"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="record-title">
+      <h2 id="record-title">8. この曲は合っている（記録）</h2>
+      <p class="hint">BPM・1拍目・調のそれぞれに、合っている・直した・分からないを選びます。初めはどれも選ばれていません。</p>
+      <div id="record-rows"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="copy-title">
+      <h2 id="copy-title">9. 全曲の記録をコピー</h2>
+      <button id="copy-btn" class="btn" type="button">全曲の記録をまとめてコピー</button>
+      <p id="copy-status" class="status" role="status"></p>
+    </section>
+  </main>
+</div>
+
+<script type="module">
+import {
+  allKeys, applyDouble, applyHalf, beatList, chordList, clamp01, createChordBus, createClickBus,
+  displayDownbeat, effectiveDownbeat, formatRecordLine, keyId, keyIdFromName, keyJa, mod,
+  parseKeyId, periodForBpm, SONG_GAIN, scheduleChordEvent, scheduleClickAt,
+  stopScheduled, CLICK_SCALE, CHORD_SCALE,
+} from './listen-core.js';
+
+const STORAGE_KEY = 'bpmLabListen.v2';
+const $ = (id) => document.getElementById(id);
+
+const els = {
+  globalStatus: $('global-status'),
+  songSelect: $('song-select'),
+  songMeta: $('song-meta'),
+  bpmValue: $('bpm-value'),
+  downbeatValue: $('downbeat-value'),
+  keyValue: $('key-value'),
+  playBtn: $('play-btn'),
+  jumpStart: $('jump-start'),
+  jumpMid: $('jump-mid'),
+  jumpEnd: $('jump-end'),
+  position: $('position'),
+  positionText: $('position-text'),
+  clickOn: $('click-on'),
+  clickVolume: $('click-volume'),
+  clickVolumeValue: $('click-volume-value'),
+  bpmHalf: $('bpm-half'),
+  bpmDouble: $('bpm-double'),
+  bpmInput: $('bpm-input'),
+  downbeatPrev: $('downbeat-prev'),
+  downbeatNext: $('downbeat-next'),
+  shiftMinus: $('shift-minus'),
+  shiftPlus: $('shift-plus'),
+  keyCandidates: $('key-candidates'),
+  chordVolume: $('chord-volume'),
+  chordVolumeValue: $('chord-volume-value'),
+  keySelect: $('key-select'),
+  chordStop: $('chord-stop'),
+  chordStatus: $('chord-status'),
+  recordRows: $('record-rows'),
+  copyBtn: $('copy-btn'),
+  copyStatus: $('copy-status'),
+};
+
+let data = null;
+let songsById = new Map();
+let selectedId = null;
+let maskTitles = new URLSearchParams(location.search).get('numbers') === '1';
+
+function defaultSongState() {
+  return {
+    bpm: null,
+    phaseShiftBeats: 0,
+    shiftMs: 0,
+    keyId: null,
+    chordKeyId: null,
+    statuses: { bpm: null, downbeat: null, key: null },
+  };
+}
+function defaultStore() {
+  return {
+    selectedId: null,
+    global: { clickOn: true, clickVolume: 60, chordVolume: 35 },
+    songs: {},
+  };
+}
+function loadStore() {
+  const base = defaultStore();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return base;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return base;
+    base.selectedId = typeof parsed.selectedId === 'string' ? parsed.selectedId : null;
+    if (parsed.global && typeof parsed.global === 'object') {
+      base.global.clickOn = parsed.global.clickOn !== false;
+      if (Number.isFinite(Number(parsed.global.clickVolume))) base.global.clickVolume = Math.max(0, Math.min(100, Number(parsed.global.clickVolume)));
+      if (Number.isFinite(Number(parsed.global.chordVolume))) base.global.chordVolume = Math.max(0, Math.min(100, Number(parsed.global.chordVolume)));
+    }
+    if (parsed.songs && typeof parsed.songs === 'object') {
+      for (const [id, s] of Object.entries(parsed.songs)) {
+        if (!s || typeof s !== 'object') continue;
+        const st = defaultSongState();
+        if (s.bpm === null || (Number.isFinite(Number(s.bpm)) && Number(s.bpm) > 0)) st.bpm = s.bpm === null ? null : Number(s.bpm);
+        if (Number.isFinite(Number(s.phaseShiftBeats))) st.phaseShiftBeats = Math.round(Number(s.phaseShiftBeats));
+        if (Number.isFinite(Number(s.shiftMs))) st.shiftMs = Number(s.shiftMs);
+        if (parseKeyId(s.keyId)) st.keyId = s.keyId;
+        if (parseKeyId(s.chordKeyId)) st.chordKeyId = s.chordKeyId;
+        if (s.statuses && typeof s.statuses === 'object') {
+          for (const cat of ['bpm', 'downbeat', 'key']) {
+            const v = s.statuses[cat];
+            if (v === 'ok' || v === 'fixed' || v === 'unknown') st.statuses[cat] = v;
+          }
+        }
+        base.songs[id] = st;
+      }
+    }
+  } catch { /* ignore broken storage */ }
+  return base;
+}
+let store = loadStore();
+let lastCopied = '';
+
+function saveStore() {
+  try {
+    store.selectedId = selectedId;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  } catch { /* ignore quota/storage errors */ }
+}
+function getSongState(id) {
+  if (!store.songs[id]) store.songs[id] = defaultSongState();
+  return store.songs[id];
+}
+function currentSong() {
+  return songsById.get(selectedId) || null;
+}
+function currentAnalysis() {
+  const song = currentSong();
+  return song ? song.analysis : null;
+}
+function baseBpm() {
+  const a = currentAnalysis();
+  return a && Number.isFinite(a.bpm) ? a.bpm : 120;
+}
+function effectiveBpm() {
+  const st = getSongState(selectedId);
+  return st.bpm != null && Number.isFinite(st.bpm) && st.bpm > 0 ? st.bpm : baseBpm();
+}
+function baseDownbeat() {
+  const a = currentAnalysis();
+  if (!a) return 0;
+  if (a.downbeat && Number.isFinite(a.downbeat.offset)) return a.downbeat.offset;
+  return Number.isFinite(a.beatOffset) ? a.beatOffset : 0;
+}
+function effectiveDownbeatTime() {
+  const st = getSongState(selectedId);
+  return effectiveDownbeat(baseDownbeat(), effectiveBpm(), st.phaseShiftBeats, st.shiftMs);
+}
+function displayedDownbeatSec() {
+  return displayDownbeat(effectiveDownbeatTime(), effectiveBpm());
+}
+function topKeyId() {
+  const a = currentAnalysis();
+  if (a && Array.isArray(a.keys) && a.keys.length) {
+    const id = keyIdFromName(a.keys[0].name);
+    if (id) return id;
+  }
+  return '0-major';
+}
+function chosenKeyId() {
+  const st = getSongState(selectedId);
+  return parseKeyId(st.keyId) ? st.keyId : topKeyId();
+}
+function chosenKeyLabel() {
+  const p = parseKeyId(chosenKeyId());
+  return p ? keyJa(p.tonic, p.mode) : 'Cメジャー';
+}
+function activeChord() {
+  const st = getSongState(selectedId);
+  return parseKeyId(st.chordKeyId);
+}
+function activeChordId() {
+  const p = activeChord();
+  return p ? p.id : null;
+}
+function formatTime(sec) {
+  const s = Math.max(0, Number(sec) || 0);
+  const m = Math.floor(s / 60);
+  const ss = Math.floor(s % 60);
+  return `${m}:${String(ss).padStart(2, '0')}`;
+}
+function setGlobalStatus(text, isError) {
+  els.globalStatus.textContent = text || '';
+  els.globalStatus.className = 'status' + (isError ? ' error' : '');
+}
+function setCopyStatus(text, isError) {
+  els.copyStatus.textContent = text || '';
+  els.copyStatus.className = 'status' + (isError ? ' error' : '');
+}
+
+//==== 音声の読み込みと再生 ====
+let ctx = null;
+let clickBus = null;
+let chordBus = null;
+let audioCache = { songId: null, arrayBuffer: null, promise: null, buffer: null };
+let playing = false;
+let playToken = 0;
+let songSource = null;
+let startCtxTime = 0;
+let startOffset = 0;
+let currentOffset = 0;
+let clickScheduled = [];
+let chordScheduled = [];
+let clickNextM = 0;
+let chordNextN = 0;
+let chordImmediateDone = false;
+let schedulerTimer = null;
+let rafId = null;
+let rescheduleCount = 0;
+let chordScheduledCount = 0;
+
+function ensureCtx() {
+  if (ctx) return ctx;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  try {
+    ctx = new AC({ sampleRate: 48000, latencyHint: 'interactive' });
+  } catch {
+    ctx = new AC();
+  }
+  clickBus = createClickBus(ctx, store.global.clickVolume);
+  clickBus.connect(ctx.destination);
+  chordBus = createChordBus(ctx, store.global.chordVolume);
+  chordBus.connect(ctx.destination);
+  return ctx;
+}
+function clearAudioCache() {
+  audioCache = { songId: null, arrayBuffer: null, promise: null, buffer: null };
+}
+function prefetchAudio(songId) {
+  const song = songsById.get(songId);
+  if (!song) return Promise.reject(new Error('no song'));
+  if (audioCache.songId === songId && audioCache.arrayBuffer) return Promise.resolve(audioCache.arrayBuffer);
+  if (audioCache.songId === songId && audioCache.promise) return audioCache.promise;
+  clearAudioCache();
+  audioCache.songId = songId;
+  audioCache.promise = fetch(song.url)
+    .then((res) => {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.arrayBuffer();
+    })
+    .then((ab) => {
+      if (audioCache.songId === songId) audioCache.arrayBuffer = ab;
+      return ab;
+    })
+    .catch((err) => {
+      if (audioCache.songId === songId) audioCache.promise = null;
+      throw err;
+    });
+  return audioCache.promise;
+}
+async function ensureDecoded(songId) {
+  const c = ensureCtx();
+  if (audioCache.songId === songId && audioCache.buffer) return audioCache.buffer;
+  const ab = await prefetchAudio(songId);
+  if (!(audioCache.songId === songId)) throw new Error('song changed');
+  if (!audioCache.buffer) {
+    const buf = await c.decodeAudioData(ab.slice(0));
+    if (!(audioCache.songId === songId)) throw new Error('song changed');
+    audioCache.buffer = buf;
+  }
+  return audioCache.buffer;
+}
+function currentSongTime() {
+  if (!playing || !ctx) return currentOffset;
+  return startOffset + (ctx.currentTime - startCtxTime);
+}
+function getCurrentPosition() {
+  const song = currentSong();
+  const dur = song ? song.duration : 0;
+  const t = currentSongTime();
+  return Math.max(0, Math.min(dur, t));
+}
+function stopScheduler() {
+  if (schedulerTimer) { clearInterval(schedulerTimer); schedulerTimer = null; }
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+}
+function pruneScheduled(list, now) {
+  for (let i = list.length - 1; i >= 0; --i) {
+    if (list[i].time + 0.4 < now) list.splice(i, 1);
+  }
+}
+function resetClickSchedule(anchorSongTime) {
+  stopScheduled(clickScheduled);
+  const P = periodForBpm(effectiveBpm());
+  const db = effectiveDownbeatTime();
+  clickNextM = Math.ceil((anchorSongTime - db) / P - 1e-9);
+  rescheduleCount++;
+}
+function resetChordSchedule(anchorSongTime) {
+  stopScheduled(chordScheduled);
+  const step = 8 * periodForBpm(effectiveBpm());
+  const db = effectiveDownbeatTime();
+  chordNextN = Math.ceil((anchorSongTime - db) / step - 1e-9);
+  chordImmediateDone = false;
+}
+function scheduleTick() {
+  if (!playing || !ctx) return;
+  const now = ctx.currentTime;
+  const curSong = startOffset + (now - startCtxTime);
+  const horizon = curSong + 0.25;
+  if (store.global.clickOn) {
+    const P = periodForBpm(effectiveBpm());
+    const db = effectiveDownbeatTime();
+    const mEnd = Math.floor((horizon - db) / P + 1e-9);
+    while (clickNextM <= mEnd) {
+      const tSong = db + clickNextM * P;
+      const tCtx = startCtxTime + (tSong - startOffset);
+      if (tCtx >= now - 0.005 && tCtx >= startCtxTime - 0.001) {
+        scheduleClickAt(ctx, clickBus, tCtx, mod(clickNextM, 4) === 0, clickScheduled);
+      }
+      clickNextM++;
+    }
+  }
+  const chord = activeChord();
+  if (chord) {
+    const P = periodForBpm(effectiveBpm());
+    const db = effectiveDownbeatTime();
+    const step = 8 * P;
+    if (!chordImmediateDone) {
+      const cur = Math.max(0, startOffset, curSong);
+      const nextGrid = db + Math.ceil((cur - db) / step - 1e-9) * step;
+      const lead = nextGrid - cur;
+      if (lead > 0.15) {
+        const tStart = Math.max(now + 0.01, startCtxTime + (cur - startOffset));
+        const dur = Math.max(0.05, nextGrid - cur - 0.01);
+        scheduleChordEvent(ctx, chordBus, tStart, dur, chord.tonic, chord.mode, chordScheduled);
+        chordScheduledCount++;
+      }
+      chordImmediateDone = true;
+    }
+    const nEnd = Math.floor((horizon - db) / step + 1e-9);
+    while (chordNextN <= nEnd) {
+      const tSong = db + chordNextN * step;
+      const tCtx = startCtxTime + (tSong - startOffset);
+      if (tCtx >= now - 0.005 && tCtx >= startCtxTime - 0.001) {
+        scheduleChordEvent(ctx, chordBus, tCtx, step, chord.tonic, chord.mode, chordScheduled);
+        chordScheduledCount++;
+      }
+      chordNextN++;
+    }
+  }
+  pruneScheduled(clickScheduled, now);
+  pruneScheduled(chordScheduled, now);
+}
+function startUiLoop() {
+  const tick = () => {
+    if (!playing) return;
+    updatePositionUi();
+    rafId = requestAnimationFrame(tick);
+  };
+  rafId = requestAnimationFrame(tick);
+}
+function updatePlayUi() {
+  els.playBtn.textContent = playing ? '停止' : '再生';
+  els.playBtn.classList.toggle('playing', playing);
+  updatePositionUi();
+}
+function updatePositionUi() {
+  const song = currentSong();
+  const dur = song ? song.duration : 0;
+  const pos = playing ? getCurrentPosition() : Math.max(0, Math.min(dur, currentOffset));
+  if (dur > 0) els.position.max = String(dur);
+  els.position.value = String(pos);
+  els.positionText.textContent = `${formatTime(pos)} / ${formatTime(dur)}`;
+}
+function stopSourceAndNodes() {
+  if (songSource) {
+    try { songSource.onended = null; songSource.stop(); } catch { /* ignore */ }
+    try { songSource.disconnect(); } catch { /* ignore */ }
+    songSource = null;
+  }
+  stopScheduled(clickScheduled);
+  stopScheduled(chordScheduled);
+}
+function stopPlayback() {
+  if (!playing) return;
+  const pos = getCurrentPosition();
+  playing = false;
+  playToken++;
+  stopScheduler();
+  stopSourceAndNodes();
+  currentOffset = pos;
+  updatePlayUi();
+}
+function finishPlayback() {
+  playing = false;
+  playToken++;
+  stopScheduler();
+  stopSourceAndNodes();
+  currentOffset = 0;
+  updatePlayUi();
+}
+function startPlaybackAt(offset) {
+  const c = ensureCtx();
+  const song = currentSong();
+  const buffer = audioCache.buffer;
+  if (!song || !buffer) return;
+  const dur = buffer.duration;
+  let start = Math.max(0, Math.min(offset, Math.max(0, dur - 0.01)));
+  if (offset >= dur - 0.01) start = 0;
+  playToken++;
+  const token = playToken;
+  stopScheduler();
+  stopSourceAndNodes();
+  const lead = 0.08;
+  startOffset = start;
+  currentOffset = start;
+  startCtxTime = c.currentTime + lead;
+  const src = c.createBufferSource();
+  src.buffer = buffer;
+  const g = c.createGain();
+  g.gain.value = SONG_GAIN;
+  src.connect(g);
+  g.connect(c.destination);
+  src.onended = () => {
+    if (token === playToken && playing) finishPlayback();
+  };
+  src.start(startCtxTime, start);
+  songSource = src;
+  playing = true;
+  chordScheduledCount = 0;
+  resetClickSchedule(start - 0.001);
+  resetChordSchedule(start - 0.001);
+  scheduleTick();
+  schedulerTimer = setInterval(scheduleTick, 25);
+  startUiLoop();
+  updatePlayUi();
+  setGlobalStatus('');
+}
+async function togglePlay() {
+  if (playing) { stopPlayback(); return; }
+  const song = currentSong();
+  if (!song) return;
+  const token = ++playToken;
+  setGlobalStatus('曲を読み込んでいます…');
+  try {
+    const c = ensureCtx();
+    if (c.state === 'suspended') { try { await c.resume(); } catch { /* ignore */ } }
+    const buffer = await ensureDecoded(song.id);
+    if (token !== playToken || selectedId !== song.id) return;
+    if (!playing) startPlaybackAt(currentOffset);
+  } catch (err) {
+    if (token === playToken) {
+      setGlobalStatus('曲を再生できませんでした: ' + (err && err.message ? err.message : String(err)), true);
+    }
+  }
+}
+function seekTo(seconds) {
+  const song = currentSong();
+  if (!song) return;
+  const dur = song.duration;
+  const target = Math.max(0, Math.min(dur, Number(seconds) || 0));
+  if (playing && audioCache.buffer) {
+    startPlaybackAt(target);
+  } else {
+    currentOffset = target;
+    updatePositionUi();
+  }
+}
+
+//==== 表示の更新 ====
+function renderSongSelect() {
+  els.songSelect.innerHTML = '';
+  for (const song of data.songs) {
+    const opt = document.createElement('option');
+    opt.value = song.id;
+    opt.textContent = maskTitles ? song.label : `${song.label} ${song.title}`;
+    els.songSelect.appendChild(opt);
+  }
+  els.songSelect.value = selectedId;
+  const song = currentSong();
+  if (song) els.songMeta.textContent = `${song.label}・${formatTime(song.duration)}・${song.sampleRate} Hz`;
+}
+function renderEstimate() {
+  const eff = effectiveBpm();
+  els.bpmValue.textContent = eff.toFixed(2);
+  els.downbeatValue.textContent = `${displayedDownbeatSec().toFixed(3)} 秒`;
+  els.keyValue.textContent = chosenKeyLabel();
+  els.bpmInput.value = eff.toFixed(2);
+}
+function renderKeySelect() {
+  els.keySelect.innerHTML = '';
+  for (const k of allKeys()) {
+    const opt = document.createElement('option');
+    opt.value = k.id;
+    opt.textContent = k.label;
+    els.keySelect.appendChild(opt);
+  }
+}
+function renderKeyCandidates() {
+  els.keyCandidates.innerHTML = '';
+  const a = currentAnalysis();
+  const keys = a && Array.isArray(a.keys) ? a.keys.slice(0, 3) : [];
+  keys.forEach((k, i) => {
+    const id = keyIdFromName(k.name);
+    if (!id) return;
+    const p = parseKeyId(id);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn ghost key-btn';
+    btn.dataset.keyId = id;
+    btn.textContent = `候補${i + 1}: ${keyJa(p.tonic, p.mode)}`;
+    btn.addEventListener('click', () => toggleChordKey(id));
+    els.keyCandidates.appendChild(btn);
+  });
+  if (!keys.length) {
+    const p = document.createElement('p');
+    p.className = 'note';
+    p.textContent = '調の候補は出ませんでした。下の24の調から選んでください。';
+    els.keyCandidates.appendChild(p);
+  }
+}
+function updateKeyUi() {
+  const activeId = activeChordId();
+  for (const btn of els.keyCandidates.querySelectorAll('.key-btn')) {
+    const on = btn.dataset.keyId === activeId;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  els.keySelect.value = chosenKeyId();
+  const p = parseKeyId(activeId);
+  els.chordStatus.textContent = p
+    ? `和音: ${keyJa(p.tonic, p.mode)} を2小節ごとに重ねています`
+    : '和音: なし';
+}
+function updateGlobalUi() {
+  els.clickOn.checked = !!store.global.clickOn;
+  els.clickVolume.value = String(store.global.clickVolume);
+  els.clickVolumeValue.textContent = `${store.global.clickVolume}%`;
+  els.chordVolume.value = String(store.global.chordVolume);
+  els.chordVolumeValue.textContent = `${store.global.chordVolume}%`;
+}
+function renderRecords() {
+  const st = getSongState(selectedId);
+  const defs = [
+    ['bpm', 'BPM'],
+    ['downbeat', '1拍目'],
+    ['key', '調'],
+  ];
+  const opts = [
+    ['ok', '合っている'],
+    ['fixed', '直した'],
+    ['unknown', '分からない'],
+  ];
+  els.recordRows.innerHTML = '';
+  for (const [cat, label] of defs) {
+    const row = document.createElement('div');
+    row.className = 'record-row';
+    const lab = document.createElement('div');
+    lab.className = 'record-label';
+    lab.textContent = label;
+    row.appendChild(lab);
+    const group = document.createElement('div');
+    group.className = 'record-options';
+    group.setAttribute('role', 'radiogroup');
+    group.setAttribute('aria-label', label + 'の記録');
+    for (const [val, text] of opts) {
+      const opt = document.createElement('label');
+      opt.className = 'seg-option';
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = `rec-${cat}`;
+      input.value = val;
+      input.checked = st.statuses[cat] === val;
+      input.addEventListener('change', () => {
+        if (!input.checked) return;
+        st.statuses[cat] = val;
+        saveStore();
+      });
+      opt.appendChild(input);
+      opt.appendChild(document.createTextNode(text));
+      group.appendChild(opt);
+    }
+    row.appendChild(group);
+    els.recordRows.appendChild(row);
+  }
+}
+function refreshSongUi() {
+  renderSongSelect();
+  renderEstimate();
+  renderKeyCandidates();
+  updateKeyUi();
+  renderRecords();
+  updateGlobalUi();
+  updatePlayUi();
+}
+function toggleChordKey(id) {
+  const st = getSongState(selectedId);
+  if (st.chordKeyId === id) {
+    st.chordKeyId = null;
+  } else {
+    st.keyId = id;
+    st.chordKeyId = id;
+  }
+  saveStore();
+  renderEstimate();
+  updateKeyUi();
+  if (playing) {
+    if (activeChord()) resetChordSchedule(currentSongTime() + 0.005);
+    else stopScheduled(chordScheduled);
+  }
+}
+function applyLiveParameterChange() {
+  if (!playing) return;
+  if (store.global.clickOn) resetClickSchedule(currentSongTime() + 0.005);
+  else stopScheduled(clickScheduled);
+  if (activeChord()) resetChordSchedule(currentSongTime() + 0.005);
+  else stopScheduled(chordScheduled);
+}
+
+//==== 操作 ====
+els.songSelect.addEventListener('change', () => {
+  const next = els.songSelect.value;
+  if (!songsById.has(next)) return;
+  if (playing) stopPlayback();
+  selectedId = next;
+  currentOffset = 0;
+  clearAudioCache();
+  saveStore();
+  refreshSongUi();
+  prefetchAudio(selectedId).catch(() => {});
+});
+els.playBtn.addEventListener('click', togglePlay);
+els.position.addEventListener('input', () => {
+  seekTo(Number(els.position.value));
+});
+els.jumpStart.addEventListener('click', () => seekTo(0));
+els.jumpMid.addEventListener('click', () => {
+  const song = currentSong();
+  if (song) seekTo(song.duration / 2);
+});
+els.jumpEnd.addEventListener('click', () => {
+  const song = currentSong();
+  if (song) seekTo(Math.max(0, song.duration - 20));
+});
+els.clickOn.addEventListener('change', () => {
+  store.global.clickOn = els.clickOn.checked;
+  saveStore();
+  applyLiveParameterChange();
+});
+els.clickVolume.addEventListener('input', () => {
+  const v = Math.max(0, Math.min(100, Number(els.clickVolume.value)));
+  store.global.clickVolume = v;
+  els.clickVolumeValue.textContent = `${v}%`;
+  if (clickBus) clickBus.gain.value = clamp01(v / 100) * CLICK_SCALE;
+  saveStore();
+});
+els.bpmHalf.addEventListener('click', () => {
+  const st = getSongState(selectedId);
+  st.bpm = applyHalf(effectiveBpm(), baseBpm());
+  saveStore();
+  renderEstimate();
+  applyLiveParameterChange();
+});
+els.bpmDouble.addEventListener('click', () => {
+  const st = getSongState(selectedId);
+  st.bpm = applyDouble(effectiveBpm(), baseBpm());
+  saveStore();
+  renderEstimate();
+  applyLiveParameterChange();
+});
+els.bpmInput.addEventListener('change', () => {
+  const v = Number(els.bpmInput.value);
+  if (!(Number.isFinite(v) && v > 0)) { renderEstimate(); return; }
+  const st = getSongState(selectedId);
+  st.bpm = Math.round(v * 100) / 100;
+  saveStore();
+  renderEstimate();
+  applyLiveParameterChange();
+});
+els.bpmInput.addEventListener('input', () => {
+  const v = Number(els.bpmInput.value);
+  if (!(Number.isFinite(v) && v > 0)) return;
+  const st = getSongState(selectedId);
+  st.bpm = v;
+  saveStore();
+  els.bpmValue.textContent = effectiveBpm().toFixed(2);
+  els.downbeatValue.textContent = `${displayedDownbeatSec().toFixed(3)} 秒`;
+  applyLiveParameterChange();
+});
+els.downbeatPrev.addEventListener('click', () => {
+  const st = getSongState(selectedId);
+  st.phaseShiftBeats -= 1;
+  saveStore();
+  renderEstimate();
+  applyLiveParameterChange();
+});
+els.downbeatNext.addEventListener('click', () => {
+  const st = getSongState(selectedId);
+  st.phaseShiftBeats += 1;
+  saveStore();
+  renderEstimate();
+  applyLiveParameterChange();
+});
+els.shiftMinus.addEventListener('click', () => {
+  const st = getSongState(selectedId);
+  st.shiftMs = Math.round((st.shiftMs - 5) * 1000) / 1000;
+  saveStore();
+  renderEstimate();
+  applyLiveParameterChange();
+});
+els.shiftPlus.addEventListener('click', () => {
+  const st = getSongState(selectedId);
+  st.shiftMs = Math.round((st.shiftMs + 5) * 1000) / 1000;
+  saveStore();
+  renderEstimate();
+  applyLiveParameterChange();
+});
+els.chordVolume.addEventListener('input', () => {
+  const v = Math.max(0, Math.min(100, Number(els.chordVolume.value)));
+  store.global.chordVolume = v;
+  els.chordVolumeValue.textContent = `${v}%`;
+  if (chordBus) chordBus.gain.value = clamp01(v / 100) * CHORD_SCALE;
+  saveStore();
+});
+els.keySelect.addEventListener('change', () => {
+  const id = els.keySelect.value;
+  if (!parseKeyId(id)) return;
+  const st = getSongState(selectedId);
+  st.keyId = id;
+  st.chordKeyId = id;
+  saveStore();
+  renderEstimate();
+  updateKeyUi();
+  if (playing) resetChordSchedule(currentSongTime() + 0.005);
+});
+els.chordStop.addEventListener('click', () => {
+  const st = getSongState(selectedId);
+  st.chordKeyId = null;
+  saveStore();
+  updateKeyUi();
+  stopScheduled(chordScheduled);
+});
+
+async function copyText(text) {
+  lastCopied = text;
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    }
+  } catch { ok = false; }
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch { ok = false; }
+  }
+  setCopyStatus(ok ? '全曲の記録をコピーしました。' : 'コピーできませんでした。', !ok);
+}
+function buildAllRecordsText() {
+  if (!data) return '';
+  const lines = data.songs.map((song) => {
+    const st = store.songs[song.id] || defaultSongState();
+    const a = song.analysis || {};
+    const base = Number.isFinite(a.bpm) ? a.bpm : 120;
+    const bpm = st.bpm != null && Number.isFinite(st.bpm) && st.bpm > 0 ? st.bpm : base;
+    const dbBase = a.downbeat && Number.isFinite(a.downbeat.offset)
+      ? a.downbeat.offset : (Number.isFinite(a.beatOffset) ? a.beatOffset : 0);
+    const dbTime = effectiveDownbeat(dbBase, bpm, st.phaseShiftBeats, st.shiftMs);
+    const dbSec = displayDownbeat(dbTime, bpm);
+    let key = '0-major';
+    if (parseKeyId(st.keyId)) key = st.keyId;
+    else if (a.keys && a.keys.length) key = keyIdFromName(a.keys[0].name) || key;
+    const p = parseKeyId(key);
+    return formatRecordLine(song.label, bpm, dbSec, keyJa(p.tonic, p.mode), st.statuses);
+  });
+  return lines.join('\n');
+}
+els.copyBtn.addEventListener('click', () => {
+  copyText(buildAllRecordsText());
+});
+
+function setMaskTitles(v) {
+  maskTitles = !!v;
+  renderSongSelect();
+  return maskTitles;
+}
+
+async function init() {
+  try {
+    const res = await fetch('./data.json');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    data = await res.json();
+    if (!data || !Array.isArray(data.songs) || !data.songs.length) throw new Error('曲のデータがありません');
+    for (const song of data.songs) songsById.set(song.id, song);
+    if (!songsById.has(store.selectedId)) store.selectedId = data.songs[0].id;
+    selectedId = store.selectedId;
+    renderKeySelect();
+    refreshSongUi();
+    prefetchAudio(selectedId).catch((err) => {
+      setGlobalStatus('曲を読み込めませんでした: ' + (err && err.message ? err.message : String(err)), true);
+    });
+  } catch (err) {
+    setGlobalStatus('解析結果を読み込めませんでした: ' + (err && err.message ? err.message : String(err)), true);
+  }
+}
+
+window.__bpmLab = {
+  state() {
+    const song = currentSong();
+    const st = selectedId ? getSongState(selectedId) : defaultSongState();
+    const a = currentAnalysis();
+    return {
+      songs: data ? data.songs.length : 0,
+      selectedSongId: selectedId,
+      selectedLabel: song ? song.label : null,
+      playing,
+      position: playing ? getCurrentPosition() : currentOffset,
+      duration: song ? song.duration : 0,
+      audioReady: !!(audioCache.songId === selectedId && audioCache.buffer),
+      fetched: !!(audioCache.songId === selectedId && audioCache.arrayBuffer),
+      baseBpm: a ? a.bpm : null,
+      bpm: selectedId ? effectiveBpm() : null,
+      bpmDisplay: els.bpmValue.textContent,
+      downbeatSec: selectedId ? displayedDownbeatSec() : null,
+      downbeatDisplay: els.downbeatValue.textContent,
+      phaseShiftBeats: st.phaseShiftBeats,
+      shiftMs: st.shiftMs,
+      keyLabel: selectedId ? chosenKeyLabel() : null,
+      keyId: selectedId ? chosenKeyId() : null,
+      chordKeyId: activeChordId(),
+      chordVolume: store.global.chordVolume,
+      clickOn: store.global.clickOn,
+      clickVolume: store.global.clickVolume,
+      statuses: { ...st.statuses },
+      rescheduleCount,
+      chordScheduledCount,
+      clickScheduledCount: clickScheduled.length,
+      maskTitles,
+      lastCopied,
+      copyStatus: els.copyStatus.textContent,
+      chordStatus: els.chordStatus.textContent,
+      globalStatus: els.globalStatus.textContent,
+      candidateCount: els.keyCandidates.querySelectorAll('.key-btn').length,
+      keyOptionCount: els.keySelect.options.length,
+      songOptionCount: els.songSelect.options.length,
+    };
+  },
+  setMaskTitles,
+  getLastCopied() { return lastCopied; },
+};
+
+init();
+</script>
+</body>
+</html>
