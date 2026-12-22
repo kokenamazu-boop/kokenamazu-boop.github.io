@@ -32,8 +32,8 @@ export const menuGroups: MenuGroup[] = [
   {
     title: '便利ツール',
     items: [
-      { label: '声の素材づくり', href: '/tools/voice/' },
-      { label: '曲の BPM と調', href: '/tools/bpm/' },
+      { label: 'シンセ化ツール', href: '/tools/voice/' },
+      { label: 'bpm計測ツール', href: '/tools/bpm/' },
     ],
   },
 ];
