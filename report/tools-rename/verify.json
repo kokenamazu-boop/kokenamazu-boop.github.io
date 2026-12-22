@@ -1,0 +1,75 @@
+{
+  "branch": "z-prod",
+  "push": false,
+  "port_8950_used": false,
+  "commits": {
+    "menu": "6aaf00e",
+    "list": "a4ac2c2",
+    "pages": "37d90ba",
+    "comments": "7e92e76",
+    "report": "this commit"
+  },
+  "old_names_in_src": 0,
+  "old_names_in_built_tools_pages": 0,
+  "build": {
+    "command": "npm run build",
+    "pages": 13,
+    "result": "成功"
+  },
+  "checks": {
+    "browser": "headless Edge via CDP",
+    "scrollbars": "hidden",
+    "prefers_reduced_motion": "reduce",
+    "widths": [390, 1440],
+    "names_single_line": true,
+    "name_overflow": false,
+    "horizontal_scroll": false,
+    "menu_labels_inside_panel": true,
+    "menu_labels_overlap_arrow": false
+  },
+  "pages": {
+    "list": {
+      "path": "/tools/",
+      "title": "便利ツール | みみっちファンクラブ",
+      "h3": ["シンセ化ツール", "bpm計測ツール"],
+      "390": { "docScrollWidth": 390, "docClientWidth": 390, "lines": [1, 1], "h3_width_px": [248, 248] },
+      "1440": { "docScrollWidth": 1440, "docClientWidth": 1440, "lines": [1, 1], "h3_width_px": [420, 420] }
+    },
+    "menu": {
+      "group": "便利ツール",
+      "items": [
+        { "label": "シンセ化ツール", "href": "/tools/voice/" },
+        { "label": "bpm計測ツール", "href": "/tools/bpm/" }
+      ],
+      "390": { "panelWidth": 300, "lines": [1, 1], "labelWidths": [118.84, 122.53] },
+      "1440": { "panelWidth": 360, "lines": [1, 1], "labelWidths": [125.83, 129.73] }
+    },
+    "voice": {
+      "path": "/tools/voice/",
+      "title": "シンセ化ツール | みみっちファンクラブ",
+      "h2": "シンセ化ツール",
+      "390": { "docScrollWidth": 390, "docClientWidth": 390, "lines": 1 },
+      "1440": { "docScrollWidth": 1440, "docClientWidth": 1440, "lines": 1 }
+    },
+    "bpm": {
+      "path": "/tools/bpm/",
+      "title": "bpm計測ツール | みみっちファンクラブ",
+      "h2": "bpm計測ツール",
+      "390": { "docScrollWidth": 390, "docClientWidth": 390, "lines": 1 },
+      "1440": { "docScrollWidth": 1440, "docClientWidth": 1440, "lines": 1 }
+    }
+  },
+  "screenshots": [
+    "list-390.png",
+    "list-1440.png",
+    "menu-390.png",
+    "menu-1440.png",
+    "voice-390.png",
+    "voice-1440.png",
+    "bpm-390.png",
+    "bpm-1440.png"
+  ],
+  "unchanged_paths": ["lab/", "tasks/", "report/ (past reports)", "URLs", "file names", "ids", "class names", "descriptions"],
+  "temp_artifacts": "outside repo (Temp/opencode/, OS temp profile removed)",
+  "final_git_status": "clean"
+}
