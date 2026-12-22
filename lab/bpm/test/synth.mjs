@@ -41,6 +41,24 @@ export const VALIDATION_CONFIGS = [
   { id: 'v12', seed: 212, bpm: 112.5, tonic: 9, mode: 'major', tune: 20, dur: 145, silence: 1.4, pickup: true, drums: 'normal', startTonic: true, melody: true, arrange: 'breakdown', arp: 'sixteenth', compress: 'strong', reverb: 0.20 },
 ];
 
+// 新しい確認用の合成の曲 (w01〜w12)。乱数の種を別にした。
+// 3+3+2 と付点の刻み、長調と短調が混じるブルース風の音階、7 度の和音、
+// 225〜235 の速い曲を混ぜている。結果を見てしきい値を合わせるためには使わない。
+export const W_CONFIGS = [
+  { id: 'w01', seed: 401, bpm: 128, tonic: 0, mode: 'major', tune: 0, dur: 110, silence: 0, pickup: false, drums: 'normal', startTonic: true, melody: true, arrange: 'full', arp: 'eighth', rhythm: '3+3+2', compress: 'medium', reverb: 0.16 },
+  { id: 'w02', seed: 402, bpm: 150, tonic: 9, mode: 'minor', tune: 20, dur: 105, silence: 1.2, pickup: true, drums: 'late', startTonic: false, melody: true, arrange: 'build', arp: 'sixteenth', rhythm: '3+3+2', compress: 'strong', reverb: 0.20 },
+  { id: 'w03', seed: 403, bpm: 100, tonic: 5, mode: 'major', tune: 0, dur: 125, silence: 0.4, pickup: false, drums: 'normal', startTonic: false, melody: true, arrange: 'duet', arp: 'off', blues: true, compress: 'medium', reverb: 0.18 },
+  { id: 'w04', seed: 404, bpm: 84, tonic: 2, mode: 'minor', tune: -20, dur: 135, silence: 2.0, pickup: false, drums: 'bassOffbeat', startTonic: false, melody: true, arrange: 'breakdown', arp: 'eighth', blues: true, compress: 'strong', reverb: 0.22 },
+  { id: 'w05', seed: 405, bpm: 116, tonic: 7, mode: 'major', tune: 0, dur: 120, silence: 0, pickup: true, drums: 'normal', startTonic: true, melody: true, arrange: 'full', arp: 'eighth', sevenths: true, compress: 'medium', reverb: 0.17 },
+  { id: 'w06', seed: 406, bpm: 132.5, tonic: 4, mode: 'minor', tune: 20, dur: 115, silence: 1.5, pickup: false, drums: 'strongOffbeat', startTonic: false, melody: true, arrange: 'build', arp: 'sixteenth', sevenths: true, compress: 'strong', reverb: 0.19 },
+  { id: 'w07', seed: 407, bpm: 225, tonic: 10, mode: 'major', tune: 0, dur: 95, silence: 0.3, pickup: false, drums: 'normal', startTonic: true, melody: true, arrange: 'full', arp: 'eighth', compress: 'medium', reverb: 0.14 },
+  { id: 'w08', seed: 408, bpm: 229.5, tonic: 1, mode: 'minor', tune: -20, dur: 100, silence: 0, pickup: true, drums: 'late', startTonic: false, melody: true, arrange: 'duet', arp: 'off', compress: 'strong', reverb: 0.18 },
+  { id: 'w09', seed: 409, bpm: 233, tonic: 8, mode: 'major', tune: 20, dur: 95, silence: 1.0, pickup: false, drums: 'normal', startTonic: false, melody: true, arrange: 'full', arp: 'eighth', rhythm: 'dotted', compress: 'medium', reverb: 0.15 },
+  { id: 'w10', seed: 410, bpm: 92, tonic: 11, mode: 'major', tune: 0, dur: 130, silence: 1.4, pickup: true, drums: 'strongOffbeat', startTonic: false, melody: true, arrange: 'breakdown', arp: 'off', rhythm: 'dotted', compress: 'strong', reverb: 0.21 },
+  { id: 'w11', seed: 411, bpm: 176.4, tonic: 6, mode: 'minor', tune: 0, dur: 110, silence: 2.4, pickup: false, drums: 'normal', startTonic: true, melody: false, arrange: 'build', arp: 'sixteenth', sevenths: true, compress: 'medium', reverb: 0.20 },
+  { id: 'w12', seed: 412, bpm: 110.2, tonic: 3, mode: 'major', tune: -20, dur: 125, silence: 0.6, pickup: false, drums: 'bassOffbeat', startTonic: false, melody: true, arrange: 'full', arp: 'eighth', rhythm: '3+3+2', blues: true, sevenths: true, compress: 'strong', reverb: 0.18 },
+];
+
 export const SPECIAL_CONFIGS = [
   { id: 's_wobble', seed: 301, bpm: 118, tonic: 2, mode: 'major', tune: 0, dur: 120, silence: 0.5, pickup: false, drums: 'normal', startTonic: false, tempoKind: 'wobble', melody: true, arrange: 'full', arp: 'eighth', compress: 'medium', reverb: 0.15 },
   { id: 's_change', seed: 302, bpm: 100, bpm2: 116, tonic: 4, mode: 'minor', tune: 0, dur: 120, silence: 0.5, pickup: false, drums: 'normal', startTonic: false, tempoKind: 'change', melody: true, arrange: 'full', arp: 'eighth', compress: 'medium', reverb: 0.15 },
@@ -306,7 +324,13 @@ function chordForBar(cfg, barIndex, totalBars, beatsPerBar) {
   // 終わりは主和音で締める (最後の 2 小節)。
   if (barIndex >= totalBars - 2) entry = [0, isMinor ? 'm' : 'M'];
   const [degree, quality] = entry;
-  const intervals = quality === 'm' ? [0, 3, 7] : [0, 4, 7];
+  let intervals = quality === 'm' ? [0, 3, 7] : [0, 4, 7];
+  if (cfg.sevenths) {
+    const seventh = (cfg.sevenths === 'major7' && !isMinor) ? 11 : 10;
+    intervals = intervals.concat([seventh]);
+  } else if (cfg.blues) {
+    intervals = intervals.concat([10]);
+  }
   const rootPc = (tonic + degree) % 12;
   return { rootPc, intervals, quality };
 }
@@ -361,7 +385,11 @@ export function renderSong(cfg) {
   const totalBars = Math.ceil(beats.length / beatsPerBar);
   const tune = cfg.tune || 0;
   const isMinor = cfg.mode === 'minor';
-  const scaleIntervals = isMinor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
+  let scaleIntervals = isMinor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
+  if (cfg.blues) {
+    // 長調と短調の 3 度、および短 7 度を混ぜる (ブルース風)。
+    scaleIntervals = isMinor ? [0, 2, 3, 4, 5, 7, 8, 10] : [0, 2, 3, 4, 5, 7, 9, 10];
+  }
   const scalePcs = scaleIntervals.map((x) => (cfg.tonic + x) % 12);
 
   // 頭の前に音がある始まり: 最初の拍の前に短い音。
@@ -439,11 +467,12 @@ export function renderSong(cfg) {
     const sub = cfg.arp === 'sixteenth' ? 4 : 2;
     const slots = beatsPerBar * sub;
     const stepSec = barP / sub;
-    const notes = chord.intervals.slice(0, 3);
+    const notes = (cfg.sevenths || cfg.blues) ? chord.intervals.slice(0, 4) : chord.intervals.slice(0, 3);
+    const order = notes.length >= 4 ? [0, 1, 2, 3, 1, 2, 0, 3] : arpOrder;
     for (let j = 0; j < slots; ++j) {
       const t = barStart + j * stepSec;
       if (t >= duration - 0.05) break;
-      const note = notes[arpOrder[(j + (curBar % 3)) % arpOrder.length] % notes.length];
+      const note = notes[order[(j + (curBar % 3)) % order.length] % notes.length];
       const midi = 60 + chord.rootPc + note;
       const acc = j % sub === 0 ? 1.0 : 0.8;
       addTone(buf, t, Math.min(0.28, stepSec * 1.6), noteHz(midi, tune), 0.042 * acc, {
@@ -474,7 +503,7 @@ export function renderSong(cfg) {
       const rootMidi = 48 + curChord.rootPc;
       const chordDur = Math.min(duration - t, beatsPerBar * P * 1.03);
       if (chordDur > 0.05 && sec.pad) {
-        for (let k = 0; k < 3; ++k) {
+        for (let k = 0; k < curChord.intervals.length; ++k) {
           const midi = rootMidi + curChord.intervals[k];
           const f = noteHz(midi, tune);
           addTone(buf, t, chordDur, f * Math.pow(2, -3.5 / 1200), 0.060, {
@@ -490,6 +519,34 @@ export function renderSong(cfg) {
       }
       scheduleArp(t, mixP, curChord, sec);
       if (cfg.melody && sec.melody) scheduleMelody(t, mixP, curChord);
+      if (cfg.rhythm === '3+3+2' || cfg.rhythm === 'dotted') {
+        const hitOffsets = [];
+        if (cfg.rhythm === '3+3+2') {
+          if (beatsPerBar === 4) hitOffsets.push(0, 1.5, 3.0);
+          else hitOffsets.push(0, 1.5);
+        } else if (beatsPerBar === 4) {
+          // 付点4分 (1.5 拍) ごとの刻み。小節をまたいで 3+3+3+3 になる。
+          const barBeat = bar * beatsPerBar;
+          for (let k = 0; k < 64; ++k) {
+            const hitBeat = k * 1.5 - barBeat;
+            if (hitBeat >= -1e-6 && hitBeat < beatsPerBar - 1e-6) hitOffsets.push(hitBeat);
+            if (hitBeat >= beatsPerBar) break;
+          }
+        }
+        const hitRoot = 60 + curChord.rootPc;
+        for (const off of hitOffsets) {
+          const th = t + off * P;
+          if (th >= duration - 0.12) continue;
+          for (let k = 0; k < curChord.intervals.length; ++k) {
+            addTone(buf, th, Math.min(0.16, P * 0.35), noteHz(hitRoot + curChord.intervals[k], tune), 0.075, {
+              attack: 0.004, release: 0.03, decay: 6.0, harmonic2: 0.15,
+            });
+          }
+          addTone(buf, th, Math.min(0.22, P * 0.45), noteHz(36 + curChord.rootPc, tune), 0.20, {
+            attack: 0.006, release: 0.04, decay: 5.0, harmonic2: 0.12,
+          });
+        }
+      }
     }
     const bassPc = curChord.rootPc;
     const bassMidi = 36 + bassPc;
@@ -531,7 +588,7 @@ export function renderSong(cfg) {
         if (drumStyle === 'strongOffbeat') {
           // 裏拍に和音の短い刻みを強めに。
           const stabRoot = 60 + curChord.rootPc;
-          for (let k = 0; k < 3; ++k) {
+          for (let k = 0; k < curChord.intervals.length; ++k) {
             addTone(buf, t + P * 0.5, Math.min(0.16, P * 0.35), noteHz(stabRoot + curChord.intervals[k], tune), 0.10, {
               attack: 0.004, release: 0.03, decay: 5.0,
             });
@@ -573,10 +630,11 @@ export function ensureSynth(which = 'all', force = false) {
   const lists = {
     tuning: TUNING_CONFIGS,
     validation: VALIDATION_CONFIGS,
+    w: W_CONFIGS,
     special: SPECIAL_CONFIGS,
   };
   const cfgs = which === 'all'
-    ? [...TUNING_CONFIGS, ...VALIDATION_CONFIGS, ...SPECIAL_CONFIGS]
+    ? [...TUNING_CONFIGS, ...VALIDATION_CONFIGS, ...W_CONFIGS, ...SPECIAL_CONFIGS]
     : (lists[which] || []);
   const out = [];
   for (const cfg of cfgs) {

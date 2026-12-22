@@ -15,6 +15,20 @@ const ANALYSIS_RATE = 12000;
 const CHROMA_RATE = 6000;
 const CHROMA_FFT = 4096;
 const BEAT_CHROMA_FFT = 2048;
+// 選ぶ BPM の範囲。70〜240 を少し外れても、丸めの誤差を吸収する。
+const MIN_BPM = 69.5;
+const MAX_BPM = 240.5;
+// 拍の候補を比べる時は、半分・2/3・そのまま・3/2・倍を一緒に並べる。
+const RATIO_TYPES = [
+  { type: 'half', ratio: 0.5 },
+  { type: 'twoThirds', ratio: 2 / 3 },
+  { type: 'same', ratio: 1 },
+  { type: 'threeHalves', ratio: 1.5 },
+  { type: 'double', ratio: 2 },
+];
+// 頭を少しずつずらして測る位置 (12kHz のフレーム、1 フレーム = 5ms)。
+// 0〜0.1 秒の間を 1 フレームずつ動かして足し合わせる。
+const MEASURE_SHIFTS = Array.from({ length: 21 }, (_, i) => i);
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
@@ -152,7 +166,6 @@ function prepareOnsets(samples, sampleRate) {
       envAll[i] = v;
     }
   }
-
   const maxAmp = maxAmpTotal;
   const activeThr = maxAmp * 0.015;
   let i0 = 0;
@@ -437,9 +450,11 @@ function buildTempoPool(envAll, i0, i1, hopSec) {
     initial.push(bpm);
   };
   for (const p of top) add(p.bpm);
-  // 上位の候補の半分・倍も探す。
+  // 上位の候補の半分・2/3・3/2・倍も探す。
   for (const p of top.slice(0, 4)) {
     add(p.bpm * 0.5);
+    add(p.bpm * (2 / 3));
+    add(p.bpm * 1.5);
     add(p.bpm * 2);
   }
   if (!initial.length) {
@@ -484,22 +499,25 @@ function beatAlternation(env, tStart, tEnd, P, phase, hopSec) {
   };
 }
 
-function sampleGridFeatures(prep, bpm, phase) {
+function sampleGridFeatures(prep, bpm, phase, startFrame) {
   const P = 60 / bpm;
   const { envLow, envMid, envHigh, envAll, activeStart, activeEnd, hopSec } = prep;
-  const tStart = activeStart * hopSec;
+  const start = startFrame === undefined ? activeStart : Math.min(activeEnd, Math.max(activeStart, startFrame));
+  const tStart = start * hopSec;
   const tEnd = activeEnd * hopSec;
   const bands = { low: envLow, mid: envMid, high: envHigh, all: envAll };
-  const fracs = [0, 0.5, 0.25, 0.75];
+  // 拍の上 (0)、半分 (1/2)、1/4 (1/4, 3/4)、1/3 (1/3, 2/3) を測る。
+  const fracs = [0, 0.5, 0.25, 0.75, 1 / 3, 2 / 3];
   const sums = {};
   const even = {};
   const odd = {};
   const counts = { even: 0, odd: 0 };
   for (const key of Object.keys(bands)) {
-    sums[key] = [0, 0, 0, 0];
+    sums[key] = [0, 0, 0, 0, 0, 0];
     even[key] = 0; odd[key] = 0;
   }
   let beats = 0;
+  const strengths = [];
   const first = Math.ceil((tStart - phase) / P);
   for (let k = first; ; ++k) {
     const t = phase + k * P;
@@ -517,6 +535,11 @@ function sampleGridFeatures(prep, bpm, phase) {
       if (k & 1) odd[key] += v; else even[key] += v;
     }
     if (k & 1) counts.odd++; else counts.even++;
+    strengths.push(
+      envSampleMax(envLow, t, hopSec, 0.006)
+      + 0.6 * envSampleMax(envMid, t, hopSec, 0.006)
+      + 0.25 * envSampleMax(envHigh, t, hopSec, 0.006),
+    );
   }
   const nb = Math.max(1, beats);
   const mean = (key, fi) => sums[key][fi] / nb;
@@ -525,15 +548,37 @@ function sampleGridFeatures(prep, bpm, phase) {
     const mo = counts.odd ? odd[key] / counts.odd : 0;
     return Math.abs(me - mo);
   };
+  // 4 拍・8 拍のまとまりで、拍ごとの強さの形が同じようにくり返すか。
+  const lagCorr = (lag) => {
+    const n = strengths.length;
+    if (n <= lag + 3) return 0;
+    const m = n - lag;
+    let ma = 0, mb = 0;
+    for (let i = 0; i < m; ++i) { ma += strengths[i]; mb += strengths[i + lag]; }
+    ma /= m; mb /= m;
+    let num = 0, da = 0, db = 0;
+    for (let i = 0; i < m; ++i) {
+      const x = strengths[i] - ma, y = strengths[i + lag] - mb;
+      num += x * y; da += x * x; db += y * y;
+    }
+    const den = Math.sqrt(da * db);
+    return den > 1e-12 ? num / den : 0;
+  };
+  const rep4 = lagCorr(4);
+  const rep8 = lagCorr(8);
   return {
     beats,
     lowBeat: mean('low', 0), lowHalf: mean('low', 1),
     lowQ1: mean('low', 2), lowQ3: mean('low', 3),
+    lowT1: mean('low', 4), lowT2: mean('low', 5),
     midBeat: mean('mid', 0), midHalf: mean('mid', 1),
+    midT1: mean('mid', 4), midT2: mean('mid', 5),
     highBeat: mean('high', 0), highHalf: mean('high', 1),
+    highT1: mean('high', 4), highT2: mean('high', 5),
     allBeat: mean('all', 0), allHalf: mean('all', 1),
     altLow: altDiff('low'), altMid: altDiff('mid'),
     altHigh: altDiff('high'), altAll: altDiff('all'),
+    rep4, rep8,
   };
 }
 
@@ -557,7 +602,7 @@ function bandAcfScore(acfData, bpm) {
     + 0.10 * acfAt(high, bpm, hopSec);
 }
 
-function scoreTempoCandidate(prep, bpm, phaseHint, acfData) {
+function scoreTempoCandidate(prep, bpm, phaseHint, acfData, startFrame) {
   const P = 60 / bpm;
   const { envAll, activeStart, activeEnd, hopSec } = prep;
   let phase = phaseHint;
@@ -565,40 +610,89 @@ function scoreTempoCandidate(prep, bpm, phaseHint, acfData) {
     const pAll = foldProfile(envAll, activeStart, activeEnd, P, hopSec, 240);
     phase = profilePeak(pAll, P).phase;
   }
-  const f = sampleGridFeatures(prep, bpm, phase);
+  const f = sampleGridFeatures(prep, bpm, phase, startFrame);
   // 拍の強さ、拍と拍の間の差、低音・中音・高音の並び。
   // 低音と中音を主に、高音は補助として見る。
   const beatStrength = f.lowBeat + 0.6 * f.midBeat + 0.25 * f.highBeat;
-  const between = (f.lowBeat - f.lowHalf)
-    + 0.6 * (f.midBeat - f.midHalf)
-    + 0.25 * (f.highBeat - f.highHalf);
-  // 繰り返しの間隔の証拠 (自己相関)。速い側・遅い側の周期の証拠が
-  // 強ければ、半分・倍を取り違えているとして引く。
+  const halfStrength = f.lowHalf + 0.6 * f.midHalf + 0.25 * f.highHalf;
+  const thirdStrength = (f.lowT1 + f.lowT2) * 0.5
+    + 0.6 * (f.midT1 + f.midT2) * 0.5
+    + 0.25 * (f.highT1 + f.highT2) * 0.5;
+  const between = beatStrength - halfStrength;
+  // 3 つずつの刻み (2/3 倍・1.5 倍) を、間の 1/3・2/3 の位置の音と比べる。
+  // 間にも拍と同じくらい音があるなら、本当はもっと細かい刻みかもしれない。
+  const thirdContrast = beatStrength - thirdStrength;
+  // 拍の間に 1/3・2/3 の位置にも強い音がある時は、候補が遅すぎるとして引く。
+  const thirdPenalty = Math.max(0, thirdStrength - 0.5 * beatStrength);
+  // 4 拍・8 拍のまとまりで強弱の形がくり返すか。
+  const barRepeat = Math.max(0, 0.5 * (f.rep4 + f.rep8));
+  // 繰り返しの間隔の証拠 (自己相関)。
   let acf = 0;
   let octavePenalty = 0;
+  let ratioPenalty = 0;
   if (acfData) {
     acf = bandAcfScore(acfData, bpm);
     const fast = bandAcfScore(acfData, bpm * 2);
     const slow = bandAcfScore(acfData, bpm * 0.5);
     octavePenalty = Math.max(0, fast - acf) + Math.max(0, slow - acf);
+    for (const ratio of [0.5, 2 / 3, 1.5, 2]) {
+      const other = bandAcfScore(acfData, bpm * ratio);
+      if (other > acf) ratioPenalty += other - acf;
+    }
   }
   // 拍ごとの強さが交互に大きく違う時は、細かい方 (倍) を取り違えやすい。
-  // 全帯域を合わせた交互の差を使う。
   const alternation = f.altAll;
-  const score = 1.6 * beatStrength + 1.2 * between + 2.4 * acf
-    - 2.5 * octavePenalty - 1.6 * alternation;
+  const score = 1.6 * beatStrength + 1.0 * between + 2.4 * acf
+    - 2.0 * octavePenalty - 2.0 * alternation - 1.5 * thirdPenalty;
 
   return {
     bpm, phase, score,
     features: {
       ...f,
       beatStrength,
+      halfStrength,
+      thirdStrength,
       between,
+      thirdContrast,
+      thirdPenalty,
+      barRepeat,
       acf,
       octavePenalty,
+      ratioPenalty,
       score,
     },
   };
+}
+
+// 拍の候補の点数を、頭の測る位置を少しずつずらして足し合わせる。
+// 位相は元の候補と半拍ずらした候補の両方を試し、良い方を残す。
+// 音のスペクトルなど、重い計算は呼び出し側で使い回す。
+function scoreTempoRobust(prep, bpm, phaseHint, acfData) {
+  const P = 60 / bpm;
+  const phases = [];
+  if (phaseHint === undefined || phaseHint === null || !Number.isFinite(phaseHint)) {
+    const pAll = foldProfile(prep.envAll, prep.activeStart, prep.activeEnd, P, prep.hopSec, 240);
+    const ph = profilePeak(pAll, P).phase;
+    phases.push(ph, mod(ph + P * 0.5, P));
+  } else {
+    phases.push(phaseHint, mod(phaseHint + P * 0.5, P));
+  }
+  let best = null;
+  for (const ph of phases) {
+    let sum = 0;
+    let last = null;
+    for (const shift of MEASURE_SHIFTS) {
+      const sc = scoreTempoCandidate(prep, bpm, ph, acfData, prep.activeStart + shift);
+      sum += sc.score;
+      last = sc;
+    }
+    const avg = sum / MEASURE_SHIFTS.length;
+    if (!best || avg > best.score) {
+      best = { ...last, score: avg, phase: ph };
+      best.features.score = avg;
+    }
+  }
+  return best;
 }
 
 function computeSpectralFrames(samples12k, sr12) {
@@ -612,7 +706,7 @@ function computeSpectralFrames(samples12k, sr12) {
   const frames = [];
   const half = N / 2;
   const n = x.length;
-  for (let start = 0; start + half < n; start += hop) {
+  for (let start = 0; start + N <= n; start += hop) {
     for (let i = 0; i < N; ++i) {
       const idx = start + i;
       const v = idx < n ? x[idx] : 0;
@@ -752,21 +846,45 @@ function chromaDistance(a, b) {
   return Math.max(0, 1 - dot / den);
 }
 
-function analyzeDownbeat(prep, samples12k, sr12, bpm, phase, beatOffset, tuningCents) {
+// 曲の最初の強い音の時刻。弱い拾い音 (1拍目の前の短い音) は
+// 近くの最大値の 0.9 倍・最低 0.6 を超えるものだけを強い音とする。
+function findFirstStrongTime(prep) {
+  const { envAll, activeStart, activeEnd, hopSec } = prep;
+  if (activeEnd - activeStart < 4) return null;
+  const vals = envAll.slice(activeStart, activeEnd);
+  const p99 = percentile(vals, 0.99);
+  const thr = Math.max(0.6, p99 * 0.9);
+  for (let i = activeStart; i < activeEnd; ++i) {
+    if (envAll[i] >= thr) {
+      let j = i;
+      const end = Math.min(activeEnd - 1, i + 8);
+      for (let k = i; k <= end; ++k) if (envAll[k] > envAll[j]) j = k;
+      return (j + 0.5) * hopSec;
+    }
+  }
+  return null;
+}
+
+function findGridStart(prep, gridPhase, tStart) {
+  const P = 60 / gridPhase.bpm;
+  const firstK = Math.ceil((tStart - 0.06 - gridPhase.phase) / P);
+  let t = gridPhase.phase + firstK * P;
+  while (t < -0.03) t += P;
+  if (t < 0) t += P;
+  return t;
+}
+
+function downbeatGridScores(prep, samples12k, sr12, bpm, gridStart, tuningCents) {
   const P = 60 / bpm;
   const tEnd = prep.activeEnd * prep.hopSec;
   const beats = [];
   for (let n = 0; ; ++n) {
-    const t = beatOffset + n * P;
+    const t = gridStart + n * P;
     if (t > tEnd + 0.02) break;
     if (t < 0) continue;
     beats.push(t);
   }
-  if (beats.length < 4) {
-    return {
-      offset: beatOffset, phaseIndex: 0, scores: [0, 0, 0, 0], confidence: 0,
-    };
-  }
+  if (beats.length < 4) return null;
   const beatChromas = [];
   for (const t of beats) {
     beatChromas.push(chromaAtBeat(samples12k, sr12, t, tuningCents));
@@ -789,16 +907,68 @@ function analyzeDownbeat(prep, samples12k, sr12, bpm, phase, beatOffset, tuningC
     counts[r]++;
   }
   const scores = sums.map((s, i) => (counts[i] ? s / counts[i] : 0));
-  let best = 0;
-  for (let r = 1; r < 4; ++r) if (scores[r] > scores[best]) best = r;
-  const sorted = scores.slice().sort((a, b) => b - a);
-  const margin = sorted[0] > 0 ? (sorted[0] - sorted[1]) / (sorted[0] + 1e-9) : 0;
-  const confidence = clamp(margin * 1.5, 0, 1);
+  return { scores };
+}
+
+function analyzeDownbeat(prep, samples12k, sr12, bpm, phase, beatOffset, tuningCents) {
+  const P = 60 / bpm;
+  const tStart = prep.activeStart * prep.hopSec;
+  const altPhase = mod(phase + P * 0.5, P);
+  const altStart = findGridStart(prep, { phase: altPhase, bpm }, tStart);
+  const grids = [
+    { start: beatOffset },
+    { start: altStart },
+  ];
+  const firstStrong = findFirstStrongTime(prep);
+  const bar = 4 * P;
+  const tol = Math.max(0.05, 0.12 * P);
+  const cands = [];
+  for (const g of grids) {
+    const res = downbeatGridScores(prep, samples12k, sr12, bpm, g.start, tuningCents);
+    if (!res) continue;
+    let jBest = 0;
+    for (let j = 1; j < 4; ++j) {
+      if (res.scores[j] > res.scores[jBest]) jBest = j;
+    }
+    const sorted = res.scores.slice().sort((a, b) => b - a);
+    const margin = sorted[0] > 0 ? (sorted[0] - sorted[1]) / (sorted[0] + 1e-9) : 0;
+    const confidence = clamp(margin * 1.5, 0, 1);
+    const offset = g.start + jBest * P;
+    let cueDist = Infinity;
+    if (firstStrong !== null) {
+      let d = (offset - firstStrong) % bar;
+      if (d < 0) d += bar;
+      cueDist = Math.min(d, bar - d);
+    }
+    cands.push({
+      offset,
+      phaseIndex: jBest,
+      scores: res.scores,
+      confidence,
+      rawBest: sorted[0],
+      cueDist,
+    });
+  }
+  if (!cands.length) {
+    return {
+      offset: beatOffset, phaseIndex: 0, scores: [0, 0, 0, 0], confidence: 0,
+    };
+  }
+  // 普通は元の拍の格子を使う。半拍ずらした格子は、元の格子が最初の強い音から
+  // 半拍ずれていて、半拍ずらした格子が最初の強い音に合う時だけ採る。
+  let best = cands[0];
+  if (cands.length > 1) {
+    const alt = cands[1];
+    if (alt.cueDist <= tol && alt.cueDist < best.cueDist
+      && alt.rawBest >= 0.93 * best.rawBest) {
+      best = alt;
+    }
+  }
   return {
-    offset: beatOffset + best * P,
-    phaseIndex: best,
-    scores,
-    confidence,
+    offset: Math.max(0, best.offset),
+    phaseIndex: best.phaseIndex,
+    scores: best.scores,
+    confidence: best.confidence,
   };
 }
 
@@ -1021,31 +1191,32 @@ export function analyzeSong(samples, sampleRate) {
     refined.push(r);
   };
   for (const b of initial) addRefined(b);
-  // 上位候補の半分・倍も明示的に入れる。
+  // 上位候補の半分・2/3・3/2・倍も明示的に入れる。
   const base = refined.slice();
   for (const r of base) {
-    if (r.bpm * 0.5 >= 35) addRefined(r.bpm * 0.5);
-    if (r.bpm * 2 <= 320) addRefined(r.bpm * 2);
+    for (const ratio of [0.5, 2 / 3, 1.5, 2]) {
+      const b = r.bpm * ratio;
+      if (b >= 35 && b <= 320) addRefined(b);
+    }
   }
   if (!refined.length) return unknownResult('no clear beat');
 
   const scored = [];
   for (const r of refined) {
-    if (!(r.bpm >= 69.5 && r.bpm <= 220.5)) continue;
-    scored.push(scoreTempoCandidate(prep, r.bpm, r.phase, acfData));
+    if (!(r.bpm >= MIN_BPM && r.bpm <= MAX_BPM)) continue;
+    scored.push(scoreTempoRobust(prep, r.bpm, r.phase, acfData));
   }
   if (!scored.length) return unknownResult('no clear beat');
   scored.sort((a, b) => b.score - a.score);
   const best = scored[0];
 
-  // 半分・そのまま・倍の点数を同じ計算で比べる。
-  const candList = [
-    { type: 'half', bpm: best.bpm * 0.5 },
-    { type: 'same', bpm: best.bpm },
-    { type: 'double', bpm: best.bpm * 2 },
-  ];
+  // 半分・2/3・そのまま・3/2・倍の点数を同じ計算で比べる。
+  const candList = RATIO_TYPES.map((rt) => ({
+    type: rt.type,
+    bpm: best.bpm * rt.ratio,
+  }));
   const bpmCandidates = candList.map((c) => {
-    const sc = scoreTempoCandidate(prep, c.bpm, c.type === 'same' ? best.phase : null, acfData);
+    const sc = scoreTempoRobust(prep, c.bpm, c.type === 'same' ? best.phase : null, acfData);
     return {
       type: c.type,
       bpm: c.bpm,
@@ -1151,4 +1322,4 @@ export function analyzeSong(samples, sampleRate) {
 }
 
 export default analyzeSong;
-export { prepareOnsets, buildTempoPool, refineCandidate, scoreTempoCandidate, computeAcf, computeSpectralFrames, estimateTuning, computeFrameChroma, scoreKey, normalizeChromaSum, pearson };
+export { prepareOnsets, buildTempoPool, refineCandidate, scoreTempoCandidate, computeAcf, computeSpectralFrames, estimateTuning, computeFrameChroma, scoreKey, normalizeChromaSum, pearson, analyzeDownbeat, findFirstStrongTime, findGridStart, downbeatGridScores };
