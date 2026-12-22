@@ -17,6 +17,8 @@
 //   shiftOctave(analysis, start, end, ±1)  指定範囲の高さを ±1 オクターブ直す
 //   keepUncertain (既定 false)              自信の低い所を元の音のまま通す
 //   gain / reductionDb                      1.0 を超えた時だけ全体を下げた量を返す
+//   options.gain / res / per / sm           案6 用の切り替え (未指定は元の計算のまま)
+//   shiftOctave の manualOctave             手で高さを直したコマの印 (natural.js の読み違い直しで使う)
 
 import { fft } from './pitch.js';
 
@@ -443,19 +445,19 @@ function clampInt(v, lo, hi) {
   return v < lo ? lo : v > hi ? hi : v;
 }
 
-function chooseHarmonicWindow(sr, voicedValues) {
+function chooseHarmonicWindow(sr, voicedValues, per) {
   const base = Math.max(256, (cppRound(0.008 * sr) >> 1) * 2);
-  if (voicedValues.length === 0) return windowFromMedian(sr, 0.0, base);
+  if (voicedValues.length === 0) return windowFromMedian(sr, 0.0, base, per);
   const sorted = voicedValues.slice().sort((a, b) => a - b);
   const median = sorted[sorted.length >> 1];
-  return windowFromMedian(sr, median, base);
+  return windowFromMedian(sr, median, base, per);
 }
 
-function windowFromMedian(sr, median, base) {
+function windowFromMedian(sr, median, base, per) {
   if (!(median > 0.0)) return base;
-  const need = 2.2 * sr / median;
+  const need = (per || 2.2) * sr / median;
   const extended = cppRound(need / 64.0) * 64;
-  return clampInt(Math.max(base, extended), 256, 1024);
+  return clampInt(Math.max(base, extended), 256, per ? 2048 : 1024);
 }
 
 function percentileF0(v, p) {
@@ -535,10 +537,34 @@ function stftMasked(input, numSamples, sr, maskFn) {
   return res;
 }
 
-function makeResidual(input, numSamples, sr, f0At) {
+function makeResidual(input, numSamples, sr, f0At, res) {
   const residual = stftMasked(input, numSamples, sr, (s0, mask) => {
     const f0 = f0At(s0 / sr);
     fillHarmonicMask(mask, sr, 2048, f0, 0.20);
+    if (res && f0 > 0) {
+      let lo = f0, hi = f0;
+      for (let d = -1000; d <= 1000; d += 100) {
+        const q = f0At((s0 + d) / sr);
+        if (q > 0) {
+          lo = Math.min(lo, q);
+          hi = Math.max(hi, q);
+        }
+      }
+      const mv = (hi - lo) / f0;
+      if (res === 2) {
+        mask.fill(0);
+      } else {
+        for (let j = 0; j < mask.length; ++j) {
+          const fr = j * sr / 2048;
+          const m = Math.max(1, Math.round(fr / f0));
+          const d = Math.abs(fr - m * f0);
+          const base = Math.max(30, 0.2 * f0);
+          const w = base + m * f0 * mv;
+          const t = clamp((d - w) / (0.5 * base), 0, 1);
+          mask[j] = Math.min(mask[j], t);
+        }
+      }
+    }
   });
   const w0 = TWO_PI * 700.0 / sr;
   const cw = Math.cos(w0), sw = Math.sin(w0);
@@ -569,7 +595,7 @@ function applySubfundamentalMask(input, numSamples, sr, fLow) {
   });
 }
 
-function renderChannelHarmonic(analysis, x, numSamples, sr, strength, noteHz, n, hop, out, trajectory, f0At) {
+function renderChannelHarmonic(analysis, x, numSamples, sr, strength, noteHz, n, hop, out, trajectory, f0At, sm) {
   const win = new Float64Array(n);
   let cg = 0.0;
   for (let i = 0; i < n; ++i) {
@@ -592,6 +618,7 @@ function renderChannelHarmonic(analysis, x, numSamples, sr, strength, noteHz, n,
     haveCurve: false,
   };
   const ring = [];
+  const all = [];
   const ringIndex = [];
   let prevRaw = null;
   let hasPrevRaw = false;
@@ -643,6 +670,10 @@ function renderChannelHarmonic(analysis, x, numSamples, sr, strength, noteHz, n,
     }
     prevRaw = raw;
     hasPrevRaw = true;
+    if (sm) {
+      all.push(refined);
+      continue;
+    }
     ring.push(refined);
     ringIndex.push(i);
     if (ring.length === 2 && i === 1) {
@@ -651,6 +682,35 @@ function renderChannelHarmonic(analysis, x, numSamples, sr, strength, noteHz, n,
       renderFrame(smoothAmplitude(ring[0], ring[1], ring[2]), ringIndex[1] * hop);
       ring.shift();
       ringIndex.shift();
+    }
+  }
+  if (sm) {
+    const r = sm;
+    for (let i = 0; i < all.length; ++i) {
+      const c = all[i];
+      if (!c.voiced) {
+        renderFrame(c, i * hop);
+        continue;
+      }
+      const o = cloneFrame(c);
+      const acc = new Float64Array(MAX_HARMONICS);
+      let W = 0;
+      for (const d of [-1, 1]) {
+        for (let q = d < 0 ? 0 : 1; q <= r; ++q) {
+          const z = all[i + d * q];
+          if (!z || !z.voiced || Math.abs(Math.log2(z.f0 / c.f0)) > 0.15) break;
+          const h = r + 1 - q;
+          W += h;
+          for (let k = 0; k < MAX_HARMONICS; ++k) acc[k] += h * z.a[k];
+        }
+      }
+      let m = 0;
+      for (let k = 0; k < MAX_HARMONICS; ++k) {
+        o.a[k] = acc[k] / W;
+        if (o.a[k] > m) m = o.a[k];
+      }
+      o.maxA = m;
+      renderFrame(o, i * hop);
     }
   }
   if (ring.length > 0) {
@@ -673,10 +733,16 @@ function shiftOctave(analysis, start, end, octaves) {
   const dir = octaves < 0 ? -1 : 1;
   const times = Array.from(a.times || []);
   const f0 = Array.from(a.f0 || []);
+  const previous = a.manualOctave && a.manualOctave.length === f0.length
+    ? a.manualOctave
+    : null;
+  const manualOctave = new Uint8Array(f0.length);
+  if (previous) manualOctave.set(previous);
   const out = {
     ...a,
     times,
     f0,
+    manualOctave,
   };
   if (!a.times || !a.f0 || a.times.length === 0) return out;
   const t0 = Math.min(start, end);
@@ -685,6 +751,7 @@ function shiftOctave(analysis, start, end, octaves) {
     const t = times[i];
     if (t >= t0 - 1.0e-9 && t <= t1 + 1.0e-9 && f0[i] > 0.0) {
       f0[i] = f32(f0[i] * (dir > 0 ? 2.0 : 0.5));
+      manualOctave[i] = 1;
     }
   }
   return out;
@@ -763,6 +830,10 @@ function flatten(samples, sampleRate, analysisInput, options = {}) {
   const strengthRaw = options.strength != null ? Number(options.strength) : 1.0;
   const strength = clamp(Number.isFinite(strengthRaw) ? strengthRaw : 0.0, 0.0, 1.0);
   const keepUncertain = options.keepUncertain === true;
+  const gainOption = options.gain;
+  const resOption = options.res;
+  const perOption = options.per;
+  const smOption = options.sm;
 
   const dry = new Float32Array(numSamples);
   for (let i = 0; i < numSamples; ++i) dry[i] = f32(samples[i]);
@@ -788,13 +859,13 @@ function flatten(samples, sampleRate, analysisInput, options = {}) {
     const f = f32(analysis.f0[i]);
     if (f > 0.0) voiced.push(f);
   }
-  const n = chooseHarmonicWindow(sr, voiced);
+  const n = chooseHarmonicWindow(sr, voiced, perOption);
   const hop = Math.max(16, cppRound(sr * 0.001));
   const trajectory = buildTrajectory(numSamples, sr, f0At, noteHz, strength);
 
   const harmonic = new Float32Array(numSamples);
   renderChannelHarmonic(analysis, dry, numSamples, sr, strength, noteHz, n, hop,
-    harmonic, trajectory, f0At);
+    harmonic, trajectory, f0At, smOption);
 
   // サブハーモニック対策 (元の最低倍音より下を落とす)
   if (voiced.length > 0) {
@@ -833,7 +904,7 @@ function flatten(samples, sampleRate, analysisInput, options = {}) {
     }
   }
 
-  const residual = makeResidual(dry, numSamples, sr, f0At);
+  const residual = makeResidual(dry, numSamples, sr, f0At, resOption);
   // wet = harmonic + residual * residualGain, mix=1, outputDb=0, delta=false
   const wet = new Float32Array(numSamples);
   for (let i = 0; i < numSamples; ++i) {
@@ -844,7 +915,10 @@ function flatten(samples, sampleRate, analysisInput, options = {}) {
   // 出力の安全ガード (元の HarmonicEngine と同じ 0.98 の block ごとの低減)
   let peak = 0.0;
   for (let i = 0; i < numSamples; ++i) peak = Math.max(peak, Math.abs(wet[i]));
-  if (peak > 0.98) {
+  if (gainOption && peak > 0.98) {
+    const g = 0.98 / peak;
+    for (let i = 0; i < numSamples; ++i) wet[i] *= g;
+  } else if (peak > 0.98) {
     const block = 64;
     const releaseCoef = 1.0 - Math.exp(-block / (0.050 * sr));
     let gain = 1.0;
@@ -900,6 +974,7 @@ function flatten(samples, sampleRate, analysisInput, options = {}) {
 }
 
 export {
+  ensureAnalysisShape,
   flatten,
   shiftOctave,
 };
