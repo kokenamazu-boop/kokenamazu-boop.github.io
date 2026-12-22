@@ -102,6 +102,10 @@ import '../../styles/tools-shared.css';
     .bt-vol{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:14px}
     .bt .bt-vol input{width:150px;flex:none}
     .bt-text{margin:0;font-weight:700;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+    @media(max-width:960px){
+      .bt-res{grid-template-columns:1fr}
+      .bt-res section+section{border-left:0;border-top:1px solid #dbe7f2}
+    }
     @media(max-width:760px){
       .bt-res{grid-template-columns:1fr}.bt-res section{padding:14px 12px}.bt-res section+section{border-left:0;border-top:1px solid #dbe7f2}
       .bt-big{font-size:34px;margin-bottom:8px}.bt-keys button{height:44px}
