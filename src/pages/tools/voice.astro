@@ -1,0 +1,281 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-only
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_DESCRIPTIONS } from '../../lib/site';
+---
+
+<BaseLayout title="声の素材づくり" description={SITE_DESCRIPTIONS.toolsVoice}>
+  <section class="tools-page">
+    <div class="wrap">
+      <div class="page-head">
+        <h2>声の素材づくり</h2>
+        <span class="ph-line"></span>
+        <img class="ph-char" src="/images/deco-heading.webp" alt="" width="76" height="88" decoding="async" />
+      </div>
+
+      <div class="vt">
+        <p class="vt-lead">声の高さを調べて、サンプラーに入れやすい WAV にします。</p>
+        <p class="vt-error" id="vt-error" role="alert" hidden></p>
+        <p class="vt-status" id="vt-status" role="status" hidden></p>
+        <button class="vt-drop" id="vt-drop" type="button">
+          <img src="/images/41.webp" alt="" width="96" height="96">
+          <b>動画か音声をここに落とす</b><span>押して選ぶこともできます(mp4・wav・mp3・ogg・m4a)</span>
+        </button>
+        <input id="vt-file" type="file" accept=".mp4,.wav,.mp3,.ogg,.m4a,audio/*,video/mp4" hidden>
+
+        <div class="vt-panel" id="vt-panel" hidden>
+          <div class="vt-file">
+            <b id="vt-fname"></b><span id="vt-fmeta"></span>
+            <button class="vt-link" id="vt-reset" type="button">別のファイルを開く</button>
+          </div>
+          <div class="vt-modes">
+            <button class="vt-mode" type="button" data-m="flat" aria-pressed="true"><b>平らにする</b><span>言葉はそのまま、高さをそろえる</span></button>
+            <button class="vt-mode" type="button" data-m="freeze" aria-pressed="false"><b>フリーズ</b><span>声の一瞬を、好きな長さに伸ばす</span></button>
+          </div>
+          <div class="vt-wave" id="vt-wave">
+            <canvas id="vt-cv" role="img" aria-label="波形と声の高さ"></canvas>
+            <div class="vt-track">
+              <div class="vt-handle" id="vt-ha" role="slider" tabindex="0" aria-label="使う範囲の始まり" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span></span><span></span></div>
+              <div class="vt-handle" id="vt-hb" role="slider" tabindex="0" aria-label="使う範囲の終わり" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span></span><span></span></div>
+              <div class="vt-handle" id="vt-hf" role="slider" tabindex="0" aria-label="伸ばす位置" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" hidden><span></span><span></span></div>
+            </div>
+            <div class="vt-busy" id="vt-busy" hidden><span class="vt-spin" aria-hidden="true"></span>計算中…</div>
+          </div>
+          <div class="vt-key">
+            <span><i></i>元の高さ</span><span><i class="n"></i>できあがりの高さ</span><span><i class="r"></i><span id="vt-rlabel">使う範囲</span></span>
+          </div>
+          <div class="vt-now">
+            <img src="/images/36.webp" alt="" width="64" height="64">
+            <div class="vt-now-main"><p class="s" id="vt-where"></p><p class="vt-note" id="vt-note"></p></div>
+            <p class="vt-cent" id="vt-cent"></p>
+            <div class="vt-fix" id="vt-fix">
+              <div class="vt-fixbtns">
+                <button class="vt-chip vt-small" id="vt-up" type="button">1オクターブ上に直す</button>
+                <button class="vt-chip vt-small" id="vt-down" type="button">1オクターブ下に直す</button>
+                <button class="vt-chip vt-small" id="vt-undo" type="button">元に戻す</button>
+              </div>
+              <p class="vt-help">検出した高さの直しです。できあがりの高さは「できあがりの高さ」で選びます。</p>
+            </div>
+          </div>
+          <p class="vt-one" id="vt-one" role="status" hidden></p>
+          <div class="vt-set">
+            <div id="vt-flat">
+              <h3>平らにする強さ</h3>
+              <div class="vt-row">
+                <input id="vt-amt" type="range" min="0" max="100" value="100" aria-label="平らにする強さ"><output id="vt-amto" for="vt-amt">100%</output>
+              </div>
+              <p class="vt-help">下げると、元の揺れが残ります。</p>
+            </div>
+            <div id="vt-freeze" hidden>
+              <h3>書き出す長さ</h3>
+              <div class="vt-row">
+                <input class="vt-num" id="vt-len" type="number" min="0.1" max="120" step="0.1" value="5" aria-label="書き出す長さ"><span>秒</span>
+                <div class="vt-chips">
+                  <button class="vt-chip" data-l="2" type="button" aria-pressed="false">2</button><button class="vt-chip" data-l="5" type="button" aria-pressed="true">5</button><button class="vt-chip" data-l="10" type="button" aria-pressed="false">10</button>
+                </div>
+              </div>
+              <p class="vt-help">「あ」「お」など、母音の真ん中がきれいに伸びます。</p>
+            </div>
+            <div class="vt-pitch">
+              <h3>できあがりの高さ</h3>
+              <div class="vt-chips" id="vt-targets">
+                <button class="vt-chip" data-t="keep" type="button" aria-pressed="false">高さは変えない</button>
+                <button class="vt-chip" data-t="near" type="button" aria-pressed="true">いちばん近い音</button>
+                <button class="vt-chip" data-t="pick" type="button" aria-pressed="false">鍵盤で選ぶ</button>
+              </div>
+              <div class="vt-kb" id="vt-kb" role="group" aria-label="鍵盤で高さを選ぶ(C3〜C5)"></div>
+            </div>
+          </div>
+          <div class="vt-out">
+            <button class="vt-play" id="vt-play-orig" type="button" aria-pressed="false">▶ 元の音</button>
+            <button class="vt-play" id="vt-play-res" type="button" aria-pressed="false">▶ できた音</button>
+            <button class="vt-save" id="vt-save" type="button">WAV で保存</button>
+            <p class="vt-name" id="vt-name"></p>
+          </div>
+        </div>
+        <span class="vt-sr" id="vt-live" role="status" aria-live="polite"></span>
+
+        <p class="vt-warn">1人の声だけが入った音声向けです。BGM や複数人の声が混ざると、崩れることがあります。</p>
+        <p class="vt-safe">音声はこのブラウザの中だけで処理します。どこにも送りません。</p>
+        <div class="vt-foot">
+          <p><a href="https://github.com/kokenamazu-boop/kokenamazu-boop.github.io" target="_blank" rel="noopener">ソースコード (GitHub)</a> ・ このページのコードは AGPL-3.0 ・ フリーズは nama_freeze (MIT) の処理を使っています。</p>
+          <details class="vt-mit">
+            <summary>nama_freeze (MIT) のライセンス全文</summary>
+            <pre>MIT License
+
+Copyright (c) 2026 nama_freeze contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+This license applies to the original nama_freeze code. NAudio is distributed
+under the Microsoft Public License (Ms-PL); see source/vendor/NAudio-LICENSE.txt.</pre>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style is:global>
+    .tools-page {
+      padding: 48px 0;
+      background: var(--cream);
+    }
+    .tools-page .page-head {
+      text-align: center;
+      margin: 0 0 26px;
+    }
+    .tools-page .page-head h2 {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--ink);
+      margin: 0;
+    }
+    .tools-page .page-head .ph-line {
+      display: block;
+      width: 48px;
+      height: 2px;
+      background: var(--blue);
+      margin: 10px auto 0;
+    }
+    .tools-page .page-head .ph-char {
+      display: block;
+      height: 44px;
+      width: auto;
+      margin: 12px auto 0;
+    }
+    .vt{--navy:#14233F;--line:#b9d2ea;--sub:#526a82;max-width:1072px;margin:0 auto;color:#102438;font-size:15px;line-height:1.6}
+    .vt *{box-sizing:border-box}
+    .vt button,.vt input,.vt select{font:inherit;color:inherit}
+    .vt [hidden]{display:none!important}
+    .vt-lead{text-align:center;margin:0 0 24px;color:var(--sub)}
+    .vt-error{margin:0 0 14px;padding:11px 16px;border:1px solid #d79a83;border-radius:8px;background:#fff4ef;color:#7a2d16;font-size:14px;line-height:1.6;text-align:left;overflow-wrap:anywhere}
+    .vt-status{margin:10px 0 0;text-align:center;color:var(--sub);font-size:13px}
+    .vt-drop{appearance:none;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;padding:44px 20px;background:#fff;border:2px dashed #2b72b5;border-radius:10px;cursor:pointer;text-align:center}
+    .vt-drop:hover,.vt-drop.is-over{background:#eef5fc}
+    .vt-drop img{height:96px;width:auto}
+    .vt-drop b{font-size:18px}
+    .vt-drop span{color:var(--sub);font-size:14px}
+    .vt-panel{background:#fff;border:2px solid var(--navy);border-radius:10px;overflow:hidden}
+    .vt-file{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid #dbe7f2}
+    .vt-file b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+    .vt-file span{color:var(--sub);font-size:13px;white-space:nowrap}
+    .vt-link{margin-left:auto;flex:none;border:0;background:none;color:#0d4f8c!important;text-decoration:underline;cursor:pointer;padding:6px 0;font-size:14px!important;white-space:nowrap}
+    .vt-modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:18px 18px 0}
+    .vt-mode{display:block;text-align:left;border:2px solid var(--line);background:#fff;border-radius:8px;padding:11px 16px;cursor:pointer}
+    .vt-mode b{display:block;font-size:17px}
+    .vt-mode span{display:block;color:var(--sub);font-size:13px;line-height:1.5}
+    .vt-mode[aria-pressed=true]{border-color:#0d4f8c;background:#0d4f8c;color:#fff!important}
+    .vt-mode[aria-pressed=true] span{color:#dbe9f6}
+    .vt-wave{position:relative;margin:16px 18px 0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#f6fafd;touch-action:pan-y;cursor:crosshair}
+    .vt-wave canvas{display:block;width:100%;height:270px;touch-action:pan-y}
+    .vt-track{position:absolute;left:40px;right:14px;top:0;bottom:0;pointer-events:none;z-index:2}
+    .vt-handle{position:absolute;bottom:4px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#0d4f8c;display:flex;align-items:center;justify-content:center;gap:2px;cursor:grab;pointer-events:auto;touch-action:none;box-shadow:0 1px 3px rgba(16,36,56,.3)}
+    .vt-handle:active{cursor:grabbing}
+    .vt-handle span{display:block;width:2px;height:8px;background:#fff;border-radius:1px}
+    .vt-handle:focus-visible{outline:3px solid #7fb2e0;outline-offset:2px}
+    .vt-busy{position:absolute;top:8px;right:8px;z-index:3;display:flex;align-items:center;gap:7px;padding:4px 12px 4px 9px;border:1px solid var(--line);border-radius:999px;background:rgba(255,254,248,.95);color:#0d4f8c;font-size:12.5px;font-weight:700;line-height:1.5;pointer-events:none;box-shadow:0 2px 8px rgba(16,36,56,.12)}
+    .vt-spin{display:inline-block;width:12px;height:12px;border:2px solid #cfe3f5;border-top-color:#0d4f8c;border-radius:50%;animation:vt-spin .8s linear infinite}
+    @keyframes vt-spin{to{transform:rotate(360deg)}}
+    .vt-key{display:flex;flex-wrap:wrap;gap:4px 18px;padding:8px 18px 0;font-size:13px;color:var(--sub)}
+    .vt-key i{display:inline-block;width:20px;height:0;border-top:3px solid #e07a1f;vertical-align:middle;margin-right:6px}
+    .vt-key i.n{border-color:#0d4f8c}
+    .vt-key i.r{height:12px;border:0;background:#cfe3f5}
+    .vt-now{display:flex;align-items:center;gap:20px;margin:16px 18px 0;padding:14px 18px;background:#eef5fc;border-radius:8px}
+    .vt-now img{height:64px;width:auto;flex:none}
+    .vt-now-main{min-width:0}
+    .vt-note{font-size:34px;font-weight:700;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .vt-now p{margin:0}
+    .vt-now .s{color:var(--sub);font-size:13px}
+    .vt-cent{margin:0;font-size:14px;line-height:1.55;min-width:0}
+    .vt-fix{margin-left:auto;min-width:0;max-width:410px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+    .vt-fixbtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+    .vt .vt-fix .vt-chip{height:36px;padding:0 10px;font-size:13px!important;line-height:1.2}
+    .vt-fix .vt-help{margin:0;text-align:right;line-height:1.45}
+    .vt-one{margin:12px 18px 0;padding:8px 12px;border:1px solid #e7c98c;border-radius:6px;background:#fff8e8;color:#6b4a12;font-size:13px;line-height:1.6}
+    .vt-set{display:grid;grid-template-columns:1fr 1.45fr;gap:28px;padding:22px 18px 24px}
+    .vt-set>div{min-width:0}
+    .vt-set h3,.vt-pitch h3{margin:0 0 10px;font-size:15px;font-weight:700}
+    .vt-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .vt-row output{min-width:54px;text-align:right;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+    .vt input[type=range]{flex:1;min-width:0;height:28px;accent-color:#0d4f8c}
+    .vt-help{margin:4px 0 0;color:var(--sub);font-size:13px}
+    .vt-num{width:92px;height:44px;padding:0 10px;border:2px solid var(--line);border-radius:6px;background:#fff;text-align:right;font-weight:700}
+    .vt-chip{height:44px;padding:0 14px;border:2px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;white-space:nowrap}
+    .vt-chip[aria-pressed=true]{border-color:#0d4f8c;background:#eef5fc;font-weight:700;color:#0d4f8c!important}
+    .vt-chip:disabled{opacity:.5;cursor:default}
+    .vt-chips{display:flex;flex-wrap:wrap;gap:8px}
+    .vt-kb{position:relative;height:92px;margin-top:12px;display:flex;border:2px solid var(--navy);border-radius:6px;overflow:hidden;background:var(--navy)}
+    .vt-kb .w{flex:1;min-width:0;border:0;background:#fff;margin-right:1px;padding:0 0 5px;display:flex;align-items:flex-end;justify-content:center;font-size:11px!important;color:var(--sub)!important;cursor:pointer;line-height:1.2}
+    .vt-kb .w:last-of-type{margin-right:0}
+    .vt-kb .b{position:absolute;top:0;width:4.4%;height:56%;margin-left:-2.2%;border:0;background:var(--navy);border-radius:0 0 3px 3px;cursor:pointer;color:#fff!important;font-size:9px!important;padding:0;line-height:1}
+    .vt-kb .on{background:#0d4f8c!important;color:#fff!important}
+    .vt-kb .b.on{background:#4b97dc!important}
+    .vt-out{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;border-top:1px solid #dbe7f2;background:#f6fafd}
+    .vt-play{height:48px;min-width:122px;padding:0 18px;border:2px solid #0d4f8c;border-radius:8px;background:#fff;color:#0d4f8c!important;font-weight:700!important;cursor:pointer;white-space:nowrap}
+    .vt-play[aria-pressed=true]{background:#eef5fc}
+    .vt-save{margin-left:auto;height:52px;padding:0 24px;border:0;border-radius:8px;background:#0d4f8c;color:#fff!important;font-weight:700!important;box-shadow:3px 3px 0 var(--navy);cursor:pointer;white-space:nowrap}
+    .vt-play:disabled,.vt-save:disabled{opacity:.5;cursor:default}
+    .vt-name{flex-basis:100%;text-align:right;color:var(--sub);font-size:13px;margin:0;overflow-wrap:anywhere;min-height:1.6em}
+    .vt-warn{text-align:center;color:var(--sub);font-size:13px;margin:16px 0 0}
+    .vt-safe{text-align:center;color:var(--sub);font-size:13px;margin:6px 0 0}
+    .vt-foot{text-align:center;color:var(--sub);font-size:12px;line-height:1.7;margin:16px 0 0}
+    .vt-foot p{margin:0}
+    .vt-foot a{color:#0d4f8c}
+    .vt-mit{margin-top:4px}
+    .vt-mit summary{cursor:pointer;display:inline-block;padding:2px 4px}
+    .vt-mit pre{margin:8px auto 0;max-width:720px;max-height:320px;overflow:auto;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:#f6fafd;color:#102438;font-size:12px;line-height:1.6;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+    .vt-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+    .vt button:focus-visible,.vt input:focus-visible,.vt summary:focus-visible{outline:3px solid #7fb2e0;outline-offset:2px}
+    @media(max-width:760px){
+      .tools-page{padding:32px 0}
+      .vt-set{grid-template-columns:1fr;gap:22px}
+      .vt-modes{gap:8px;padding:14px 12px 0}
+      .vt-mode{padding:10px 12px}
+      .vt-wave,.vt-now{margin-left:12px;margin-right:12px}
+      .vt-key{padding:8px 12px 0}
+      .vt-wave canvas{height:220px}
+      .vt-set{padding:20px 12px 22px}
+      .vt-out{padding:14px 12px}
+      .vt-file{padding:10px 12px}
+      .vt-file span{display:none}
+      .vt-lead,.vt-warn,.vt-safe{text-wrap:balance}
+      .vt-chip{padding:0 11px;font-size:14px!important}
+      .vt-now{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;padding:12px 14px}
+      .vt-now>p{grid-column:1/-1}
+      .vt-now img{height:52px;width:auto}
+      .vt-note{font-size:28px}
+      .vt-fix{grid-column:1/-1;margin-left:0;max-width:none;align-items:flex-start}
+      .vt-fixbtns{justify-content:flex-start}
+      .vt-fix .vt-help{text-align:left}
+      .vt .vt-fix .vt-chip{height:38px}
+      .vt-one{margin:10px 12px 0}
+      .vt-play{flex:1;min-width:0;padding:0 6px}
+      .vt-save{flex-basis:100%;margin:0}
+      .vt-name{text-align:left}
+      .vt-kb .w{font-size:10px!important}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .vt-spin{animation:none}
+    }
+  </style>
+
+  <script>
+    import '../../scripts/voice-tool.js';
+  </script>
+</BaseLayout>
