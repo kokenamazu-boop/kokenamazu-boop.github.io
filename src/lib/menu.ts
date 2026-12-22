@@ -31,6 +31,8 @@ export const menuGroups: MenuGroup[] = [
   },
   {
     title: '便利ツール',
-    items: [],
+    items: [
+      { label: '声の素材づくり', href: '/tools/voice/' },
+    ],
   },
 ];

@@ -8,4 +8,6 @@ export const SITE_DESCRIPTIONS = {
   works: 'みみっちファンクラブの動画の一覧です。',
   scrapbox: 'みみっちファンクラブのScrapboxの一覧です。',
   search: 'みみっちファンクラブのサイト内を検索するページです。',
+  tools: 'みみっちファンクラブの便利ツールの一覧です。',
+  toolsVoice: '音声の高さを平らにしたり、一瞬を伸ばしたりして、サンプラーに入れやすい WAV を作る道具です。',
 } as const;
