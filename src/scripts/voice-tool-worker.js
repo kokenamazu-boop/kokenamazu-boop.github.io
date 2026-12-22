@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// 「声の素材づくり」ページの Web Worker。
+// 「シンセ化ツール」ページの Web Worker。
 // 読み込み時の高さ検出、平らにする計算 (natural.js の flattenNatural)、
 // フリーズの計算 (freeze.js の freeze と shift.js の freezeShiftResample) を行う。
 // 計算はすべて lab/voice/dsp/ のファイルを読み込んで使い、外部への通信は無い。

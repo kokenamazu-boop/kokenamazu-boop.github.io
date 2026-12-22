@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// 「曲の BPM と調」ページの画面の JavaScript。
+// 「bpm計測ツール」ページの画面の JavaScript。
 // 音声ファイルを開いて 48kHz・モノラルにそろえ、Web Worker で lab/bpm/dsp/ の
 // analyzeSong を呼ぶ。結果の表示・直し・クリック音を重ねた再生・コピーを受け持つ。
 // 曲はこのブラウザの中だけで処理し、どこにも送らない。
