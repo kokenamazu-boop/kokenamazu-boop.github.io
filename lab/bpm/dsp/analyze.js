@@ -18,8 +18,10 @@ const BEAT_CHROMA_FFT = 2048;
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
-// 調のプロファイル (12 音の重み)。一般的に知られている長音階・短音階の
-// 音の現れ方の傾向を、自分で数値にしたもの。
+// 調のプロファイル (12 音の重み)。長音階・短音階の音の現れ方の傾向の公開値。
+// 出典: C. L. Krumhansl & E. J. Kessler (1982), "Tracing the dynamic changes in
+// perceived tonal organization in a spatial representation of musical keys",
+// Psychological Review 89(4), 334-368 の長調・短調のプロファイル。
 const KEY_PROFILES = {
   major: [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88],
   minor: [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17],
@@ -821,28 +823,23 @@ function pearson(a, b) {
   return den > 1e-12 ? num / den : 0;
 }
 
-function scoreKey(chroma, bass, endChroma, barChroma, endBass, barBass) {
+function scoreKey(chroma, bass, endChroma, startChroma) {
   const results = [];
-  const eb = endBass || endChroma;
-  const bb = barBass || barChroma;
   for (let tonic = 0; tonic < 12; ++tonic) {
     for (const mode of ['major', 'minor']) {
       const tpl = KEY_PROFILES[mode];
-      const aligned = new Float64Array(12);
-      for (let i = 0; i < 12; ++i) aligned[i] = chroma[(tonic + i) % 12];
       const align = (src) => {
         const out = new Float64Array(12);
         for (let i = 0; i < 12; ++i) out[i] = src[(tonic + i) % 12];
         return out;
       };
-      const cg = pearson(aligned, tpl);
+      const cg = pearson(align(chroma), tpl);
       const cb = pearson(align(bass), tpl);
       const ce = pearson(align(endChroma), tpl);
-      const cbar = pearson(align(barChroma), tpl);
-      const ceb = pearson(align(eb), tpl);
-      const cbb = pearson(align(bb), tpl);
-      const score = 0.20 * cg + 0.15 * cb + 0.35 * ce + 0.10 * ceb
-        + 0.10 * cbar + 0.10 * cbb;
+      const cs = pearson(align(startChroma), tpl);
+      // 曲全体と低音を土台に、終わりの和音 (長調・短調の区別) と
+      // 始めの 15% (途中で調の変わる曲でも最初の調を拾う) を足す。
+      const score = 0.15 * cg + 0.15 * cb + 0.30 * ce + 0.40 * cs;
       results.push({
         tonic,
         mode,
@@ -855,7 +852,7 @@ function scoreKey(chroma, bass, endChroma, barChroma, endBass, barBass) {
   return results;
 }
 
-function analyzeKey(frames, activeStartTime, activeEndTime, downbeatOffset, bpm, driftSteady) {
+function analyzeKey(frames, activeStartTime, activeEndTime) {
   if (!frames.length) {
     return { keys: [], confidence: 0 };
   }
@@ -865,12 +862,10 @@ function analyzeKey(frames, activeStartTime, activeEndTime, downbeatOffset, bpm,
   const global = new Float64Array(12);
   const bass = new Float64Array(12);
   const end = new Float64Array(12);
-  const endBass = new Float64Array(12);
-  const bar = new Float64Array(12);
-  const barBass = new Float64Array(12);
-  let gCount = 0, eCount = 0, bCount = 0;
+  const start = new Float64Array(12);
+  let eCount = 0, sCount = 0;
   const endStart = Math.max(activeStartTime, activeEndTime - Math.min(4, Math.max(1.5, (activeEndTime - activeStartTime) * 0.08)));
-  const P = 60 / bpm;
+  const startEnd = activeStartTime + (activeEndTime - activeStartTime) * 0.15;
   for (const f of frames) {
     if (!(f.energy >= eThr)) continue;
     if (f.time < activeStartTime - 0.5 || f.time > activeEndTime + 0.5) continue;
@@ -878,43 +873,20 @@ function analyzeKey(frames, activeStartTime, activeEndTime, downbeatOffset, bpm,
       global[i] += f.chroma[i];
       bass[i] += f.bass[i];
     }
-    gCount++;
     if (f.time >= endStart) {
-      for (let i = 0; i < 12; ++i) {
-        end[i] += f.chroma[i];
-        endBass[i] += f.bass[i];
-      }
+      for (let i = 0; i < 12; ++i) end[i] += f.chroma[i];
       eCount++;
     }
-  }
-  if (downbeatOffset !== null && Number.isFinite(downbeatOffset)) {
-    const barTimes = [];
-    for (let t = downbeatOffset; t <= activeEndTime; t += 4 * P) barTimes.push(t);
-    for (const t of barTimes) {
-      let best = null;
-      let bestDt = Infinity;
-      for (const f of frames) {
-        if (!(f.energy >= eThr)) continue;
-        const target = t + Math.min(0.35, P * 0.5);
-        const dt = Math.abs(f.time - target);
-        if (dt < bestDt) { bestDt = dt; best = f; }
-      }
-      if (best && bestDt < Math.max(0.35, P)) {
-        for (let i = 0; i < 12; ++i) {
-          bar[i] += best.chroma[i];
-          barBass[i] += best.bass[i];
-        }
-        bCount++;
-      }
+    if (f.time <= startEnd) {
+      for (let i = 0; i < 12; ++i) start[i] += f.chroma[i];
+      sCount++;
     }
   }
   const g = normalizeChromaSum(global);
   const b = normalizeChromaSum(bass);
   const e = eCount ? normalizeChromaSum(end) : g;
-  const eb = eCount ? normalizeChromaSum(endBass) : b;
-  const bh = bCount ? normalizeChromaSum(bar) : g;
-  const bb = bCount ? normalizeChromaSum(barBass) : b;
-  const all = scoreKey(g, b, e, bh, eb, bb);
+  const s = sCount ? normalizeChromaSum(start) : g;
+  const all = scoreKey(g, b, e, s);
   const top = all.slice(0, 3).map((k) => ({
     tonic: NOTE_NAMES[k.tonic],
     mode: k.mode,
@@ -1145,8 +1117,8 @@ export function analyzeSong(samples, sampleRate) {
 
   const downbeat = analyzeDownbeat(prep, samples12k, ANALYSIS_RATE, bpm, phase, beatOffset, tuningCents);
 
-  // 調は、全体・低音・終わり・小節頭の和音を合わせて見る。
-  const keyResult = analyzeKey(frames, tStart, tEnd, downbeat.offset, bpm, steady);
+  // 調は、全体・低音・終わり・始めの 15% を合わせて見る。
+  const keyResult = analyzeKey(frames, tStart, tEnd);
 
   const bpmConfidence = clamp(
     0.45 * clamp(maxR / 0.5, 0, 1)
