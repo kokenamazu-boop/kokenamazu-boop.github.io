@@ -1,0 +1,674 @@
+{
+  "port8950_used": false,
+  "servers": [
+    50879,
+    50880
+  ],
+  "page_errors": [],
+  "external_requests": [
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "https://i.gyazo.com/44fda952c2a108af5253dd9b82b6300c.mp4",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "https://i.gyazo.com/44fda952c2a108af5253dd9b82b6300c.mp4",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "https://i.gyazo.com/44fda952c2a108af5253dd9b82b6300c.mp4",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "https://i.gyazo.com/44fda952c2a108af5253dd9b82b6300c.mp4",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "https://i.gyazo.com/44fda952c2a108af5253dd9b82b6300c.mp4",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "https://i.gyazo.com/44fda952c2a108af5253dd9b82b6300c.mp4",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/46930576/46930576.38418413.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/46799179/46799179.7877075.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/46676249/46676249.91557349.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/46454666/46454666.67666378.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/46396890/46396890.86210672.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/46313552/46313552.7654361.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/45895586/45895586.7711281.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/45633372/45633372.61943321.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/45527984/45527984.54707197.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/45451077/45451077.33306382.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/45277469/45277469.91156640.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/44781023/44781023.45811892.L",
+    "https://gyazo.com/46cc7f418388baacfa9546c05f5f2ed5/raw",
+    "https://gyazo.com/5e49144552a74055e91dddd2a0a9d429/raw",
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/46930576/46930576.38418413.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/46799179/46799179.7877075.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/46676249/46676249.91557349.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/46454666/46454666.67666378.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/46396890/46396890.86210672.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/46313552/46313552.7654361.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/45895586/45895586.7711281.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/45633372/45633372.61943321.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/45527984/45527984.54707197.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/45451077/45451077.33306382.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/45277469/45277469.91156640.L",
+    "https://nicovideo.cdn.nimg.jp/thumbnails/44781023/44781023.45811892.L",
+    "https://gyazo.com/46cc7f418388baacfa9546c05f5f2ed5/raw",
+    "https://gyazo.com/5e49144552a74055e91dddd2a0a9d429/raw",
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "https://i.gyazo.com/44fda952c2a108af5253dd9b82b6300c.mp4",
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap",
+    "https://i.gyazo.com/44fda952c2a108af5253dd9b82b6300c.mp4"
+  ],
+  "article": {
+    "390": {
+      "states": {
+        "top": {
+          "scrollY": 0,
+          "header": {
+            "top": 0,
+            "bottom": 104,
+            "height": 104,
+            "left": 0,
+            "width": 390
+          },
+          "articleTop": 104,
+          "bodyTop": 516.34,
+          "headerVisible": true
+        },
+        "mid": {
+          "scrollY": 600,
+          "header": {
+            "top": -600,
+            "bottom": -496,
+            "height": 104,
+            "left": 0,
+            "width": 390
+          },
+          "articleTop": -496,
+          "bodyTop": -83.66,
+          "headerVisible": false
+        },
+        "deep": {
+          "scrollY": 1500,
+          "header": {
+            "top": -1500,
+            "bottom": -1396,
+            "height": 104,
+            "left": 0,
+            "width": 390
+          },
+          "articleTop": -1396,
+          "bodyTop": -983.66,
+          "headerVisible": false
+        },
+        "back": {
+          "scrollY": 1200,
+          "header": {
+            "top": -1200,
+            "bottom": -1096,
+            "height": 104,
+            "left": 0,
+            "width": 390
+          },
+          "articleTop": -1096,
+          "bodyTop": -683.66,
+          "headerVisible": false
+        },
+        "top-again": {
+          "scrollY": 0,
+          "header": {
+            "top": 0,
+            "bottom": 104,
+            "height": 104,
+            "left": 0,
+            "width": 390
+          },
+          "articleTop": 104,
+          "bodyTop": 516.34,
+          "headerVisible": true
+        }
+      },
+      "headerPosition": "relative",
+      "headerZ": "50",
+      "before": {
+        "top": {
+          "scrollY": 0,
+          "header": {
+            "top": 0,
+            "bottom": 104,
+            "height": 104,
+            "left": 0,
+            "width": 390
+          }
+        },
+        "mid": {
+          "scrollY": 600,
+          "header": {
+            "top": 0,
+            "bottom": 104,
+            "height": 104,
+            "left": 0,
+            "width": 390
+          }
+        },
+        "deep": {
+          "scrollY": 1500,
+          "header": {
+            "top": 0,
+            "bottom": 104,
+            "height": 104,
+            "left": 0,
+            "width": 390
+          }
+        },
+        "back": {
+          "scrollY": 1200,
+          "header": {
+            "top": 0,
+            "bottom": 104,
+            "height": 104,
+            "left": 0,
+            "width": 390
+          }
+        },
+        "top-again": {
+          "scrollY": 0,
+          "header": {
+            "top": 0,
+            "bottom": 104,
+            "height": 104,
+            "left": 0,
+            "width": 390
+          }
+        }
+      }
+    },
+    "1440": {
+      "states": {
+        "top": {
+          "scrollY": 0,
+          "header": {
+            "top": 0,
+            "bottom": 104,
+            "height": 104,
+            "left": 0,
+            "width": 1440
+          },
+          "articleTop": 104,
+          "bodyTop": 693.69,
+          "headerVisible": true
+        },
+        "mid": {
+          "scrollY": 600,
+          "header": {
+            "top": -600,
+            "bottom": -496,
+            "height": 104,
+            "left": 0,
+            "width": 1440
+          },
+          "articleTop": -496,
+          "bodyTop": 93.69,
+          "headerVisible": false
+        },
+        "deep": {
+          "scrollY": 1500,
+          "header": {
+            "top": -1500,
+            "bottom": -1396,
+            "height": 104,
+            "left": 0,
+            "width": 1440
+          },
+          "articleTop": -1396,
+          "bodyTop": -806.31,
+          "headerVisible": false
+        },
+        "back": {
+          "scrollY": 1200,
+          "header": {
+            "top": -1200,
+            "bottom": -1096,
+            "height": 104,
+            "left": 0,
+            "width": 1440
+          },
+          "articleTop": -1096,
+          "bodyTop": -506.31,
+          "headerVisible": false
+        },
+        "top-again": {
+          "scrollY": 0,
+          "header": {
+            "top": 0,
+            "bottom": 104,
+            "height": 104,
+            "left": 0,
+            "width": 1440
+          },
+          "articleTop": 104,
+          "bodyTop": 693.69,
+          "headerVisible": true
+        }
+      },
+      "headerPosition": "relative",
+      "headerZ": "50",
+      "before": {
+        "top": {
+          "scrollY": 0,
+          "header": {
+            "top": 0,
+            "bottom": 104,
+            "height": 104,
+            "left": 0,
+            "width": 1440
+          }
+        },
+        "mid": {
+          "scrollY": 600,
+          "header": {
+            "top": 0,
+            "bottom": 104,
+            "height": 104,
+            "left": 0,
+            "width": 1440
+          }
+        },
+        "deep": {
+          "scrollY": 1500,
+          "header": {
+            "top": 0,
+            "bottom": 104,
+            "height": 104,
+            "left": 0,
+            "width": 1440
+          }
+        },
+        "back": {
+          "scrollY": 1200,
+          "header": {
+            "top": 0,
+            "bottom": 104,
+            "height": 104,
+            "left": 0,
+            "width": 1440
+          }
+        },
+        "top-again": {
+          "scrollY": 0,
+          "header": {
+            "top": 0,
+            "bottom": 104,
+            "height": 104,
+            "left": 0,
+            "width": 1440
+          }
+        }
+      }
+    }
+  },
+  "other": {
+    "390": {
+      "top": {
+        "position": "sticky",
+        "atTop": {
+          "top": 0,
+          "bottom": 104,
+          "height": 104,
+          "left": 0,
+          "width": 390
+        },
+        "scrolled": {
+          "scrollY": 600,
+          "header": {
+            "top": 0,
+            "bottom": 104,
+            "height": 104,
+            "left": 0,
+            "width": 390
+          }
+        }
+      },
+      "posts": {
+        "position": "sticky",
+        "atTop": {
+          "top": 0,
+          "bottom": 104,
+          "height": 104,
+          "left": 0,
+          "width": 390
+        },
+        "scrolled": {
+          "scrollY": 285,
+          "header": {
+            "top": 0,
+            "bottom": 104,
+            "height": 104,
+            "left": 0,
+            "width": 390
+          }
+        }
+      },
+      "tools": {
+        "position": "sticky",
+        "atTop": {
+          "top": 0,
+          "bottom": 104,
+          "height": 104,
+          "left": 0,
+          "width": 390
+        },
+        "scrolled": {
+          "scrollY": 198,
+          "header": {
+            "top": 0,
+            "bottom": 104,
+            "height": 104,
+            "left": 0,
+            "width": 390
+          }
+        }
+      }
+    },
+    "1440": {
+      "top": {
+        "position": "sticky",
+        "atTop": {
+          "top": 0,
+          "bottom": 83.17,
+          "height": 83.17,
+          "left": 0,
+          "width": 1440
+        },
+        "scrolled": {
+          "scrollY": 600,
+          "header": {
+            "top": 0,
+            "bottom": 83.17,
+            "height": 83.17,
+            "left": 0,
+            "width": 1440
+          }
+        }
+      },
+      "posts": {
+        "position": "sticky",
+        "atTop": {
+          "top": 0,
+          "bottom": 104,
+          "height": 104,
+          "left": 0,
+          "width": 1440
+        },
+        "scrolled": {
+          "scrollY": 284,
+          "header": {
+            "top": 0,
+            "bottom": 104,
+            "height": 104,
+            "left": 0,
+            "width": 1440
+          }
+        }
+      },
+      "tools": {
+        "position": "sticky",
+        "atTop": {
+          "top": 0,
+          "bottom": 104,
+          "height": 104,
+          "left": 0,
+          "width": 1440
+        },
+        "scrolled": {
+          "scrollY": 217,
+          "header": {
+            "top": 0,
+            "bottom": 104,
+            "height": 104,
+            "left": 0,
+            "width": 1440
+          }
+        }
+      }
+    }
+  },
+  "menu": {
+    "390": {
+      "toggle": {
+        "top": 30,
+        "bottom": 74,
+        "height": 44,
+        "left": 332,
+        "width": 44
+      },
+      "logo": {
+        "top": 14,
+        "bottom": 90,
+        "height": 76,
+        "left": 164.5,
+        "width": 61
+      },
+      "searchOpenBtn": {
+        "top": 30,
+        "bottom": 74,
+        "height": 44,
+        "left": 280,
+        "width": 44
+      },
+      "searchBox": {
+        "top": 0,
+        "bottom": 0,
+        "height": 0,
+        "left": 0,
+        "width": 0
+      },
+      "open": {
+        "expanded": "true",
+        "menuOpen": true,
+        "inert": false,
+        "panel": {
+          "top": 0,
+          "bottom": 844,
+          "right": 390,
+          "width": 300
+        },
+        "activeLabel": "閉じる"
+      },
+      "closed": {
+        "expanded": "false",
+        "menuOpen": false,
+        "inert": true
+      }
+    },
+    "1440": {
+      "toggle": {
+        "top": 30,
+        "bottom": 74,
+        "height": 44,
+        "left": 1368,
+        "width": 44
+      },
+      "logo": {
+        "top": 14,
+        "bottom": 90,
+        "height": 76,
+        "left": 689.5,
+        "width": 61
+      },
+      "searchOpenBtn": {
+        "top": 0,
+        "bottom": 0,
+        "height": 0,
+        "left": 0,
+        "width": 0
+      },
+      "searchBox": {
+        "top": 32,
+        "bottom": 72,
+        "height": 40,
+        "left": 1076,
+        "width": 280
+      },
+      "open": {
+        "expanded": "true",
+        "menuOpen": true,
+        "inert": false,
+        "panel": {
+          "top": 0,
+          "bottom": 900,
+          "right": 1440,
+          "width": 360
+        },
+        "activeLabel": "閉じる"
+      },
+      "closed": {
+        "expanded": "false",
+        "menuOpen": false,
+        "inert": true
+      }
+    }
+  },
+  "search": {
+    "390": {
+      "before": {
+        "openVisible": "flex",
+        "boxDisplay": "none"
+      },
+      "opened": {
+        "expanded": "true",
+        "box": {
+          "top": 30,
+          "bottom": 74,
+          "left": 14,
+          "width": 362
+        },
+        "inputFocused": true
+      },
+      "pop": {
+        "count": 3,
+        "visible": "block",
+        "text": "Scrapbox\nみみぺバ\nScrapbox\nみみず豆\nScrapbox\nノノミミミミミ合作\n「みみ」の結果をすべて見る(3件) →"
+      },
+      "closed": {
+        "expanded": "false",
+        "boxDisplay": "none"
+      }
+    },
+    "1440": {
+      "boxDisplay": "block",
+      "popCount": 3,
+      "popVisible": "block"
+    }
+  },
+  "beforeTop": {
+    "390": {
+      "toggle": {
+        "top": 30,
+        "bottom": 74,
+        "height": 44,
+        "left": 332,
+        "width": 44
+      },
+      "logo": {
+        "top": 14,
+        "bottom": 90,
+        "height": 76,
+        "left": 164.5,
+        "width": 61
+      },
+      "searchOpenBtn": {
+        "top": 30,
+        "bottom": 74,
+        "height": 44,
+        "left": 280,
+        "width": 44
+      },
+      "searchBox": {
+        "top": 0,
+        "bottom": 0,
+        "height": 0,
+        "left": 0,
+        "width": 0
+      },
+      "menuOpen": {
+        "expanded": "true",
+        "menuOpen": true,
+        "panel": {
+          "top": 0,
+          "bottom": 844,
+          "right": 390,
+          "width": 300
+        }
+      },
+      "menuClosed": {
+        "expanded": "false",
+        "menuOpen": false,
+        "inert": true
+      },
+      "searchOpened": {
+        "expanded": "true",
+        "box": {
+          "top": 30,
+          "bottom": 74,
+          "left": 14,
+          "width": 362
+        }
+      },
+      "searchPop": {
+        "count": 3,
+        "visible": "block",
+        "text": "Scrapbox\nみみぺバ\nScrapbox\nみみず豆\nScrapbox\nノノミミミミミ合作\n「みみ」の結果をすべて見る(3件) →"
+      }
+    },
+    "1440": {
+      "toggle": {
+        "top": 30,
+        "bottom": 74,
+        "height": 44,
+        "left": 1368,
+        "width": 44
+      },
+      "logo": {
+        "top": 14,
+        "bottom": 90,
+        "height": 76,
+        "left": 689.5,
+        "width": 61
+      },
+      "searchOpenBtn": {
+        "top": 0,
+        "bottom": 0,
+        "height": 0,
+        "left": 0,
+        "width": 0
+      },
+      "searchBox": {
+        "top": 32,
+        "bottom": 72,
+        "height": 40,
+        "left": 1076,
+        "width": 280
+      },
+      "menuOpen": {
+        "expanded": "true",
+        "menuOpen": true,
+        "panel": {
+          "top": 0,
+          "bottom": 900,
+          "right": 1440,
+          "width": 360
+        }
+      },
+      "menuClosed": {
+        "expanded": "false",
+        "menuOpen": false,
+        "inert": true
+      },
+      "searchPop": {
+        "count": 3,
+        "visible": "block"
+      }
+    }
+  }
+}
