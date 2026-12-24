@@ -1,4 +1,4 @@
-# なまずの窓口（kokenamazu-boop.github.io）
+# みみっちファンクラブ（kokenamazu-boop.github.io）
 
 なまずの発信用サイト。制作後記・お知らせ・作品とプラグインの紹介を置く。
 作品記録と日記は Scrapbox（秘密基地）で続ける二層運用。
