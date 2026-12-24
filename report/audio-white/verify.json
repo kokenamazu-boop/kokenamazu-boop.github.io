@@ -1,0 +1,138 @@
+{
+  "branch": "z-prod",
+  "push": false,
+  "port_8950_used": false,
+  "sibling_repo_touched": false,
+  "commits": {
+    "audio_player": "5614a86",
+    "white_background": "1d4cfd8",
+    "lazy_external_images": "f607043",
+    "report": "this commit"
+  },
+  "build": {
+    "command": "npm run build",
+    "result": "成功",
+    "pages": 11,
+    "old_beige_matches_in_src_and_public_write": 0,
+    "old_beige_matches_in_dist": 0,
+    "uvr_external_images_with_lazy_async": 3,
+    "uvr_internal_body_images_without_lazy": 9,
+    "uvr_eyecatch_without_lazy": 1
+  },
+  "audio_player": {
+    "article": {
+      "widths": [320, 390, 1440],
+      "short_and_long_names": true,
+      "overflow_or_overlap": false,
+      "document_width_equals_viewport": true,
+      "box_background": "rgb(230, 240, 249)",
+      "box_border": "0px none",
+      "box_padding": "14px 18px 14px 14px",
+      "box_radius": "6px",
+      "play_button_shadow": "none",
+      "play_button_transition": "background-color 0.15s",
+      "main_display": "grid",
+      "main_columns_gap": "12px",
+      "main_row_gap": "8px",
+      "main_align_items": "baseline",
+      "bar_display": "contents",
+      "seek_grid": "1 / -1 / row 2",
+      "seek_remaining_color": "rgb(185, 210, 234)",
+      "time_grid": "column 2 / row 1",
+      "name_wraps_at_390_and_320": true,
+      "name_nowrap_at_1440": true,
+      "play_pause_works": true,
+      "seek_works": true,
+      "playing_second_pauses_first": true
+    },
+    "write_preview": {
+      "widths": [390, 1440],
+      "player_count": 2,
+      "box_widths": { "390": 302, "1440": 712 },
+      "matches_article_styles": true,
+      "overflow_or_overlap": false,
+      "play_works": true,
+      "box_background": "rgb(230, 240, 249)",
+      "box_border": "0px none",
+      "box_padding": "14px 18px 14px 14px",
+      "main_display": "grid",
+      "play_button_shadow": "none"
+    }
+  },
+  "white_background": {
+    "pages_checked": [
+      "/", "/posts/2026-12-20-2027ultimate-vocal-removerを見直す/", "/works/", "/posts/",
+      "/scrapbox/", "/search/", "/search/?q=音声", "/404.html", "/tools/", "/tools/bpm/",
+      "/tools/voice/", "/write/"
+    ],
+    "widths": [390, 1440],
+    "body_background": "rgb(255, 255, 255)",
+    "cream_variable": "#ffffff",
+    "card_variable": "#ffffff",
+    "beige_surfaces_remaining": 0,
+    "runtime_page_exceptions": 0,
+    "white_surfaces_without_visible_border": [
+      {
+        "page": "/",
+        "selector": ".fcard",
+        "count": 13,
+        "detail": "ヒーローの記事カルーセルのカード。背景 #ffffff・枠 2px solid #fff のため、白い地では枠が見分けられない。指示どおり修正せず報告。",
+        "screenshots": ["site-top-1440.png", "site-top-390.png"]
+      }
+    ],
+    "existing_issue_not_changed": {
+      "page": "/write/",
+      "width": 390,
+      "detail": "既存の上部ツールバーが横にはみ出し、ヘッダー右側が見切れる（docScrollWidth 887 / innerWidth 887、documentElement.clientWidth 390）。今回の変更前からあるもので触れていない。背景・プレビューには崩れなし。"
+    }
+  },
+  "lazy_external_images": {
+    "attributes": {
+      "normal_external": ["loading=lazy", "decoding=async"],
+      "sized_external_middle": ["loading=lazy", "decoding=async", "class=d-img-m"],
+      "row_external": ["loading=lazy", "decoding=async"],
+      "row_mixed_internal": "外部だけ属性あり、内部はなし",
+      "internal": "属性なし",
+      "uvr_gyazo_raw": 3,
+      "uvr_internal_body_images": 9,
+      "uvr_eyecatch": 1
+    },
+    "uvr_article": {
+      "widths": [1440, 390],
+      "requests_to_gyazo_raw_after_open_and_wait_ms": 0,
+      "wait_ms": 4000,
+      "all_gifs_loaded_and_displayed": true,
+      "rendered_size": { "1440": "712x712", "390": "342x342" },
+      "natural_size": "1080x1080",
+      "scroll_step_px": 80,
+      "scroll_interval_ms": 100,
+      "network": {
+        "1440": {
+          "requested_gifs": 3,
+          "downloaded_bytes": [40555174, 31748031, 35752369],
+          "from_disk_cache": 0
+        },
+        "390": {
+          "requested_gifs": 3,
+          "downloaded_bytes": [0, 0, 0],
+          "from_disk_cache": 3
+        }
+      },
+      "load_timing": {
+        "1440": [
+          { "gif": 1, "scrollY": 6880, "image_top_below_viewport_bottom_px": 742.39, "height_applied_px": 712 },
+          { "gif": 2, "scrollY": 8880, "image_top_below_viewport_bottom_px": 814.67, "height_applied_px": 712 },
+          { "gif": 3, "scrollY": 11040, "image_top_below_viewport_bottom_px": 660.95, "height_applied_px": 712 }
+        ],
+        "390": [
+          { "gif": 1, "scrollY": 6560, "image_top_below_viewport_bottom_px": 1028.23, "height_applied_px": 342 },
+          { "gif": 2, "scrollY": 8080, "image_top_below_viewport_bottom_px": 1064.84, "height_applied_px": 342 },
+          { "gif": 3, "scrollY": 9600, "image_top_below_viewport_bottom_px": 1041.53, "height_applied_px": 342 }
+        ]
+      },
+      "reading_position_jump_observed": false,
+      "document_height_change_px": { "1440": 2136, "390": 1026 },
+      "note": "連続スクロール中、各GIFはまだ画面の下（下端より660〜1065px下）にある間に寸法が確定した。GIFより下の内容はそれぞれ712px（390px幅は342px）下へずれるが、その時点で読んでいる画面内の内容は動かなかった。上から下までスクロールした後、3枚とも表示され、GIFの再読み込みは発生していない（1440pxで1回だけ実通信、390pxはディスクキャッシュ）。"
+    }
+  }
+}
