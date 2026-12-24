@@ -26,6 +26,10 @@ function hEl(tagName, properties, children) {
   };
 }
 
+function isExternalImageUrl(url) {
+  return /^https?:\/\//i.test(String(url || '').trim());
+}
+
 function splitImageAltSize(alt) {
   const value = String(alt ?? '');
   const m = value.match(/^([\s\S]*)\|([小中大])$/);
@@ -620,8 +624,13 @@ function transformContainer(node, name, source) {
       // 横並びの画像では大きさ指定を幅に反映しないが、説明の最後の印は alt から外す
       const alt = splitImageAltSize(img.alt).alt;
       const caption = alt.trim();
+      const props = { src: img.url, alt };
+      if (isExternalImageUrl(img.url)) {
+        props.loading = 'lazy';
+        props.decoding = 'async';
+      }
       const children = [
-        hEl('img', { src: img.url, alt }, []),
+        hEl('img', props, []),
       ];
       if (caption && caption !== '画像') {
         children.push(hEl('figcaption', {}, [{ type: 'text', value: caption }]));
@@ -940,16 +949,21 @@ export function remarkDeco() {
         }
         if (child.type === 'image') {
           const { alt, sizeClass } = splitImageAltSize(child.alt);
+          const data = child.data || (child.data = {});
           if (sizeClass) {
             child.alt = alt;
-            const data = child.data || (child.data = {});
             const hProperties = data.hProperties || (data.hProperties = {});
             const rawClass = hProperties.className;
             const classes = Array.isArray(rawClass)
               ? rawClass.slice()
               : (typeof rawClass === 'string' && rawClass ? rawClass.split(/\s+/).filter(Boolean) : []);
             if (!classes.includes(sizeClass)) classes.push(sizeClass);
-            hProperties.className = classes;
+            data.hProperties.className = classes;
+          }
+          if (isExternalImageUrl(child.url)) {
+            const hProperties = data.hProperties || (data.hProperties = {});
+            hProperties.loading = 'lazy';
+            hProperties.decoding = 'async';
           }
           continue;
         }
