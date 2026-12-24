@@ -16,6 +16,8 @@ interface Props {
   footer?: 'wave' | 'plain';
   /** トップページの PC 幅だけ、全体を 80% に縮小して表示する。 */
   zoom?: boolean;
+  /** 上のバーの挙動。'sticky' は上に固定、'scroll' は本文と一緒に流れる。 */
+  header?: 'sticky' | 'scroll';
 }
 
 const {
@@ -26,6 +28,7 @@ const {
   type = 'website',
   footer = 'wave',
   zoom = false,
+  header = 'sticky',
 } = Astro.props;
 const siteName = SITE_NAME;
 
@@ -141,6 +144,10 @@ const visibleMenuGroups = menuGroups.filter((group) => group.items.length > 0);
         position: sticky;
         top: 0;
         z-index: 50;
+      }
+      /* 記事ページだけ、バーを本文と一緒に上へ流す（static にするとメニューや検索の基準が変わるため relative） */
+      header.site-header.is-scroll {
+        position: relative;
       }
       header.site-header .wrap {
         display: flex;
@@ -543,7 +550,7 @@ const visibleMenuGroups = menuGroups.filter((group) => group.items.length > 0);
     <slot name="head" />
   </head>
   <body>
-    <header class="site-header">
+    <header class:list={['site-header', header === 'scroll' && 'is-scroll']}>
       <div class="wrap">
         <a class="site-logo" href="/">
           <img src="/images/logo.webp?v=2" alt={siteName} width="122" height="152" />
