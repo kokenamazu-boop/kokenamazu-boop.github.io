@@ -1,0 +1,592 @@
+{
+  "branch": "z-prod",
+  "push": false,
+  "port_8950_used": false,
+  "sibling_repo_touched": false,
+  "commits": {
+    "hero_art_white": "71e2293",
+    "hero_art_cache_version": "b22c0d7",
+    "report": "this commit"
+  },
+  "build": {
+    "command": "npm run build",
+    "result": "success",
+    "pages": 11,
+    "dist_src_v3": true
+  },
+  "image": {
+    "source": {
+      "path": "public/images/hero-art.webp",
+      "bytes_before": 20436,
+      "bytes_after": 67882,
+      "sha256_before": "f7423ffffc9103fe48bafb3efb61159ec3fd5720c38ce537ec499c1c1ca4a859",
+      "sha256_after": "67bf3bcd928c9d1a4e92f2eb08e0c0520014986b59efbcdcb70658bfe67a918f"
+    },
+    "dimensions": [
+      1520,
+      279
+    ],
+    "mode": "RGB",
+    "encoding": "WebP lossless (method=6, exact=True)",
+    "lossless_roundtrip_exact": true,
+    "formula": "w=min(1,min(R,G,B)/243); G=min(255,G+4*w); B=min(255,B+12*w); R unchanged; floor to 8-bit",
+    "pixels_total": 424080,
+    "changed_pixels": 316548,
+    "max_channel_diff_all": 12,
+    "max_channel_diff_navy_blue": 2,
+    "max_channel_diff_black": 1,
+    "beige_before": {
+      "strict_beige_R250_G230_B249": 300407,
+      "loose_beige_R250_B249": 301382,
+      "warm_beige_RminusB_ge_4": 301295,
+      "exact_old_beige_255_251_243": 291351
+    },
+    "beige_after": {
+      "strict_beige_R250_G230_B249": 124,
+      "loose_beige_R250_B249": 1059,
+      "warm_beige_RminusB_ge_4": 991,
+      "exact_old_beige_255_251_243": 0
+    },
+    "beige_after_percent": 0.0292,
+    "corners": {
+      "top_left": [
+        255,
+        255,
+        255
+      ],
+      "top_right": [
+        255,
+        255,
+        255
+      ],
+      "bottom_left": [
+        255,
+        255,
+        255
+      ],
+      "bottom_right": [
+        255,
+        255,
+        255
+      ]
+    },
+    "edge_midpoints": {
+      "top": [
+        255,
+        255,
+        255
+      ],
+      "bottom": [
+        255,
+        255,
+        255
+      ],
+      "left": [
+        255,
+        255,
+        255
+      ],
+      "right": [
+        255,
+        255,
+        255
+      ]
+    },
+    "edges": {
+      "top": {
+        "pixels": 1520,
+        "background_light_pixels": 1485,
+        "background_light_pixels_white_within_1": 1465,
+        "artwork_touching_pixels": 35,
+        "artwork_light_fringe_max_diff": 13
+      },
+      "bottom": {
+        "pixels": 1520,
+        "background_light_pixels": 1496,
+        "background_light_pixels_white_within_1": 1372,
+        "artwork_touching_pixels": 24,
+        "artwork_light_fringe_max_diff": 10
+      },
+      "left": {
+        "pixels": 279,
+        "background_light_pixels": 266,
+        "background_light_pixels_white_within_1": 251,
+        "artwork_touching_pixels": 13,
+        "artwork_light_fringe_max_diff": 9
+      },
+      "right": {
+        "pixels": 279,
+        "background_light_pixels": 264,
+        "background_light_pixels_white_within_1": 257,
+        "artwork_touching_pixels": 15,
+        "artwork_light_fringe_max_diff": 21
+      }
+    },
+    "after_390_strip_remaining_beige_max_diff_from_white": 7,
+    "notes": "WebP lossless chosen because lossy WebP quality 95-100 left beige/chroma artifacts at the white boundary and changed edge pixels. Size 67,882 bytes is below the 200KB guideline."
+  },
+  "screenshots": {
+    "320": {
+      "band_size": [
+        320,
+        367
+      ],
+      "top_size": [
+        320,
+        900
+      ],
+      "band_diff_pixels": 14620,
+      "band_diff_max": 24,
+      "top_diff_pixels": 14620,
+      "top_diff_max": 24,
+      "band_beige_before": {
+        "strict_beige_R250_G230_B249": 11452,
+        "loose_beige_R250_B249": 11514,
+        "warm_beige_RminusB_ge_4": 11512,
+        "exact_old_beige_255_251_243": 8345
+      },
+      "band_beige_after": {
+        "strict_beige_R250_G230_B249": 286,
+        "loose_beige_R250_B249": 348,
+        "warm_beige_RminusB_ge_4": 340,
+        "exact_old_beige_255_251_243": 2
+      },
+      "page_errors_before": [],
+      "page_errors_after": [],
+      "single_display_after": "block",
+      "single_src_after": "/images/hero-art.webp?v=3",
+      "hero": {
+        "x": 0,
+        "y": 104,
+        "w": 320,
+        "h": 366.3125,
+        "bg": "rgb(255, 255, 255)"
+      },
+      "doc_after": {
+        "scrollWidth": 320,
+        "scrollHeight": 2897
+      },
+      "band_diff_bbox": [
+        0,
+        308,
+        319,
+        363
+      ],
+      "image_strip": {
+        "before": {
+          "band_rows_from": 307,
+          "band_rows_to": 366,
+          "displayed_image_height_px": 58.74,
+          "strict_beige_R250_G230_B249": 11173,
+          "loose_beige_R250_B249": 11182,
+          "warm_beige_RminusB_ge_4": 11181,
+          "exact_old_beige_255_251_243": 8343
+        },
+        "after": {
+          "band_rows_from": 307,
+          "band_rows_to": 366,
+          "displayed_image_height_px": 58.74,
+          "strict_beige_R250_G230_B249": 7,
+          "loose_beige_R250_B249": 16,
+          "warm_beige_RminusB_ge_4": 9,
+          "exact_old_beige_255_251_243": 0
+        }
+      },
+      "card_area_above_strip": {
+        "before": {
+          "strict_beige_R250_G230_B249": 279,
+          "loose_beige_R250_B249": 332,
+          "warm_beige_RminusB_ge_4": 331,
+          "exact_old_beige_255_251_243": 2
+        },
+        "after": {
+          "strict_beige_R250_G230_B249": 279,
+          "loose_beige_R250_B249": 332,
+          "warm_beige_RminusB_ge_4": 331,
+          "exact_old_beige_255_251_243": 2
+        }
+      }
+    },
+    "390": {
+      "band_size": [
+        390,
+        351
+      ],
+      "top_size": [
+        390,
+        900
+      ],
+      "band_diff_pixels": 21716,
+      "band_diff_max": 29,
+      "top_diff_pixels": 21716,
+      "top_diff_max": 29,
+      "band_beige_before": {
+        "strict_beige_R250_G230_B249": 17222,
+        "loose_beige_R250_B249": 17297,
+        "warm_beige_RminusB_ge_4": 17280,
+        "exact_old_beige_255_251_243": 12438
+      },
+      "band_beige_after": {
+        "strict_beige_R250_G230_B249": 432,
+        "loose_beige_R250_B249": 507,
+        "warm_beige_RminusB_ge_4": 490,
+        "exact_old_beige_255_251_243": 9
+      },
+      "page_errors_before": [],
+      "page_errors_after": [],
+      "single_display_after": "block",
+      "single_src_after": "/images/hero-art.webp?v=3",
+      "hero": {
+        "x": 0,
+        "y": 104,
+        "w": 390,
+        "h": 350.1875,
+        "bg": "rgb(255, 255, 255)"
+      },
+      "doc_after": {
+        "scrollWidth": 390,
+        "scrollHeight": 3196
+      },
+      "band_diff_bbox": [
+        0,
+        279,
+        389,
+        347
+      ],
+      "image_strip": {
+        "before": {
+          "band_rows_from": 278,
+          "band_rows_to": 350,
+          "displayed_image_height_px": 71.59,
+          "strict_beige_R250_G230_B249": 16801,
+          "loose_beige_R250_B249": 16824,
+          "warm_beige_RminusB_ge_4": 16813,
+          "exact_old_beige_255_251_243": 12429
+        },
+        "after": {
+          "band_rows_from": 278,
+          "band_rows_to": 350,
+          "displayed_image_height_px": 71.59,
+          "strict_beige_R250_G230_B249": 11,
+          "loose_beige_R250_B249": 34,
+          "warm_beige_RminusB_ge_4": 23,
+          "exact_old_beige_255_251_243": 0
+        }
+      },
+      "card_area_above_strip": {
+        "before": {
+          "strict_beige_R250_G230_B249": 421,
+          "loose_beige_R250_B249": 473,
+          "warm_beige_RminusB_ge_4": 467,
+          "exact_old_beige_255_251_243": 9
+        },
+        "after": {
+          "strict_beige_R250_G230_B249": 421,
+          "loose_beige_R250_B249": 473,
+          "warm_beige_RminusB_ge_4": 467,
+          "exact_old_beige_255_251_243": 9
+        }
+      },
+      "after_390_strip_max_diff_from_white": 255,
+      "after_390_strip_max_RminusB": 3,
+      "after_390_strip_beige_pixels": [
+        {
+          "x": 378,
+          "y": 283,
+          "rgb": [
+            250,
+            249,
+            248
+          ]
+        },
+        {
+          "x": 361,
+          "y": 290,
+          "rgb": [
+            251,
+            250,
+            249
+          ]
+        },
+        {
+          "x": 35,
+          "y": 294,
+          "rgb": [
+            250,
+            250,
+            248
+          ]
+        },
+        {
+          "x": 352,
+          "y": 296,
+          "rgb": [
+            250,
+            249,
+            249
+          ]
+        },
+        {
+          "x": 331,
+          "y": 303,
+          "rgb": [
+            250,
+            250,
+            249
+          ]
+        },
+        {
+          "x": 2,
+          "y": 314,
+          "rgb": [
+            251,
+            251,
+            248
+          ]
+        },
+        {
+          "x": 81,
+          "y": 322,
+          "rgb": [
+            250,
+            249,
+            249
+          ]
+        },
+        {
+          "x": 308,
+          "y": 327,
+          "rgb": [
+            250,
+            250,
+            249
+          ]
+        },
+        {
+          "x": 332,
+          "y": 330,
+          "rgb": [
+            250,
+            250,
+            249
+          ]
+        },
+        {
+          "x": 83,
+          "y": 347,
+          "rgb": [
+            250,
+            250,
+            248
+          ]
+        },
+        {
+          "x": 84,
+          "y": 347,
+          "rgb": [
+            252,
+            252,
+            249
+          ]
+        }
+      ],
+      "after_390_strip_beige_pixels_note": "all 11 pixels are near-white grey (R250-252, G249-252, B248-249), max diff from white 7, max R-B 3; exact old beige (255,251,243) = 0"
+    },
+    "760": {
+      "band_size": [
+        760,
+        473
+      ],
+      "top_size": [
+        760,
+        900
+      ],
+      "band_diff_pixels": 57791,
+      "band_diff_max": 59,
+      "top_diff_pixels": 57796,
+      "top_diff_max": 58,
+      "band_beige_before": {
+        "strict_beige_R250_G230_B249": 44799,
+        "loose_beige_R250_B249": 45272,
+        "warm_beige_RminusB_ge_4": 45186,
+        "exact_old_beige_255_251_243": 26668
+      },
+      "band_beige_after": {
+        "strict_beige_R250_G230_B249": 1634,
+        "loose_beige_R250_B249": 2108,
+        "warm_beige_RminusB_ge_4": 2026,
+        "exact_old_beige_255_251_243": 116
+      },
+      "page_errors_before": [],
+      "page_errors_after": [],
+      "single_display_after": "block",
+      "single_src_after": "/images/hero-art.webp?v=3",
+      "hero": {
+        "x": 0,
+        "y": 104,
+        "w": 760,
+        "h": 472.5,
+        "bg": "rgb(255, 255, 255)"
+      },
+      "doc_after": {
+        "scrollWidth": 760,
+        "scrollHeight": 5134
+      },
+      "band_diff_bbox": [
+        0,
+        333,
+        759,
+        470
+      ],
+      "image_strip": {
+        "before": {
+          "band_rows_from": 333,
+          "band_rows_to": 472,
+          "displayed_image_height_px": 139.5,
+          "strict_beige_R250_G230_B249": 43274,
+          "loose_beige_R250_B249": 43472,
+          "warm_beige_RminusB_ge_4": 43447,
+          "exact_old_beige_255_251_243": 26552
+        },
+        "after": {
+          "band_rows_from": 333,
+          "band_rows_to": 472,
+          "displayed_image_height_px": 139.5,
+          "strict_beige_R250_G230_B249": 109,
+          "loose_beige_R250_B249": 308,
+          "warm_beige_RminusB_ge_4": 287,
+          "exact_old_beige_255_251_243": 0
+        }
+      },
+      "card_area_above_strip": {
+        "before": {
+          "strict_beige_R250_G230_B249": 1525,
+          "loose_beige_R250_B249": 1800,
+          "warm_beige_RminusB_ge_4": 1739,
+          "exact_old_beige_255_251_243": 116
+        },
+        "after": {
+          "strict_beige_R250_G230_B249": 1525,
+          "loose_beige_R250_B249": 1800,
+          "warm_beige_RminusB_ge_4": 1739,
+          "exact_old_beige_255_251_243": 116
+        }
+      }
+    },
+    "1440": {
+      "band_size": [
+        1440,
+        318
+      ],
+      "top_size": [
+        1440,
+        900
+      ],
+      "band_diff_pixels": 0,
+      "band_diff_max": 0,
+      "top_diff_pixels": 39,
+      "top_diff_max": 1,
+      "band_beige_before": {
+        "strict_beige_R250_G230_B249": 674,
+        "loose_beige_R250_B249": 1510,
+        "warm_beige_RminusB_ge_4": 1491,
+        "exact_old_beige_255_251_243": 31
+      },
+      "band_beige_after": {
+        "strict_beige_R250_G230_B249": 674,
+        "loose_beige_R250_B249": 1510,
+        "warm_beige_RminusB_ge_4": 1491,
+        "exact_old_beige_255_251_243": 31
+      },
+      "page_errors_before": [],
+      "page_errors_after": [],
+      "single_display_after": "none",
+      "single_src_after": "/images/hero-art.webp?v=3",
+      "hero": {
+        "x": 0,
+        "y": 83.171875,
+        "w": 1440,
+        "h": 317.609375,
+        "bg": "rgb(255, 255, 255)"
+      },
+      "doc_after": {
+        "scrollWidth": 1440,
+        "scrollHeight": 4030
+      }
+    }
+  },
+  "verification": {
+    "widths_checked": [
+      320,
+      390,
+      760,
+      1440
+    ],
+    "runtime_page_exceptions": 0,
+    "no_horizontal_scroll": true,
+    "beige_predicate_used": "R>=250 and G>=230 and B<=249 (bright beige per task: R250以上・B249以下の明るい色)",
+    "width_390_band_whole": {
+      "before": 17222,
+      "after": 432,
+      "after_breakdown": {
+        "article_card_thumbnails_above_image_strip": 421,
+        "hero_art_image_strip_rows_278_350": 11
+      },
+      "exact_old_beige_before": 12438,
+      "exact_old_beige_after": 9,
+      "exact_old_beige_after_note": "all 9 are in article card thumbnails above the image strip; 0 in the image strip"
+    },
+    "width_390_image_strip": {
+      "before_strict_beige": 16801,
+      "after_strict_beige": 11,
+      "after_pixels_near_white_grey": true,
+      "after_max_diff_from_white": 7,
+      "after_max_RminusB": 3,
+      "exact_old_beige_before": 12429,
+      "exact_old_beige_after": 0
+    },
+    "other_widths_image_strip_strict_beige": {
+      "320": {
+        "before": 11173,
+        "after": 7,
+        "exact_old_beige_after": 0
+      },
+      "760": {
+        "before": 43274,
+        "after": 109,
+        "exact_old_beige_after": 0
+      }
+    },
+    "width_1440": {
+      "single_display": "none",
+      "band_diff_pixels": 0,
+      "band_diff_max": 0,
+      "top_diff_pixels": 39,
+      "top_diff_max": 1,
+      "note": "The .single image is hidden at 761px and above. Band screenshot before/after is identical (0 differing pixels). Top viewport screenshot differs only by 39 pixels with max channel difference 1 below the hero, visually identical."
+    },
+    "mimi_color_and_outline": {
+      "navy_blue_max_channel_diff": 2,
+      "black_max_channel_diff": 1,
+      "lossless_roundtrip_exact": true,
+      "note": "Formula only slightly raises G/B on non-background pixels; R unchanged. Lossless encoding avoids edge blur/chroma bleed. Close-up comparison in mimi-compare-390.png."
+    },
+    "image_edges": {
+      "four_corners_all_255_255_255": true,
+      "edge_midpoints_all_255_255_255": true,
+      "note": "Character artwork itself touches parts of the border (ears/sides/bottom) and its anti-aliased fringe remains to keep the outline unchanged; background border pixels are white."
+    },
+    "not_changed": [
+      "hero-side-*.webp",
+      "article cards and white frame",
+      "layout/motion",
+      "favicon.png",
+      "CSS",
+      "src/content/",
+      "public/images/posts/",
+      "public/downloads/",
+      "lab/",
+      "past report/ and tasks/"
+    ]
+  }
+}
