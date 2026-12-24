@@ -57,7 +57,7 @@
 .vt-handle:active{cursor:grabbing}
 .vt-handle span{display:block;width:2px;height:8px;background:#fff;border-radius:1px}
 .vt-handle:focus-visible{outline:3px solid #7fb2e0;outline-offset:2px}
-.vt-busy{position:absolute;top:8px;right:8px;z-index:3;display:flex;align-items:center;gap:7px;padding:4px 12px 4px 9px;border:1px solid var(--line);border-radius:999px;background:rgba(255,254,248,.95);color:#0d4f8c;font-size:12.5px;font-weight:700;line-height:1.5;pointer-events:none;box-shadow:0 2px 8px rgba(16,36,56,.12)}
+.vt-busy{position:absolute;top:8px;right:8px;z-index:3;display:flex;align-items:center;gap:7px;padding:4px 12px 4px 9px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.95);color:#0d4f8c;font-size:12.5px;font-weight:700;line-height:1.5;pointer-events:none;box-shadow:0 2px 8px rgba(16,36,56,.12)}
 .vt-spin{display:inline-block;width:12px;height:12px;border:2px solid #cfe3f5;border-top-color:#0d4f8c;border-radius:50%;animation:vt-spin .8s linear infinite}
 @keyframes vt-spin{to{transform:rotate(360deg)}}
 .vt-key{display:flex;flex-wrap:wrap;gap:4px 18px;padding:8px 18px 0;font-size:13px;color:var(--sub)}
