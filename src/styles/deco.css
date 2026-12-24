@@ -547,10 +547,10 @@
   align-items: center;
   gap: 12px;
   margin: 0 0 1.4em;
-  padding: 12px 16px 12px 14px;
-  border: 1px solid #b9d2ea;
+  padding: 14px 18px 14px 14px;
+  border: 0;
   border-radius: 6px;
-  background: #fff;
+  background: #e6f0f9;
   color: #14233f;
   line-height: 1.5;
 }
@@ -564,15 +564,20 @@
   border: 0;
   border-radius: 50%;
   background: #0d4f8c;
-  box-shadow: 3px 3px 0 #14233F;
+  box-shadow: none;
+  transition: background-color .15s;
   cursor: pointer;
   display: grid;
   place-items: center;
   padding: 0;
 }
+.body .d-au-play:hover {
+  background: #0b4377;
+}
 .body .d-au-play:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 #14233F;
+  transform: none;
+  box-shadow: none;
+  background: #08335c;
 }
 .body .d-au-play svg {
   width: 18px;
@@ -582,11 +587,15 @@
 .body .d-au-main {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  row-gap: 8px;
+  align-items: baseline;
 }
 .body .d-au-name {
+  grid-column: 1;
+  grid-row: 1;
   font-weight: 700;
   min-width: 0;
   overflow: hidden;
@@ -594,17 +603,18 @@
   white-space: nowrap;
 }
 .body .d-au-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  display: contents;
 }
 .body .d-au-seek {
-  flex: 1;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+  min-width: 0;
   -webkit-appearance: none;
   appearance: none;
   height: 6px;
   border-radius: 3px;
-  background: linear-gradient(#0d4f8c, #0d4f8c) 0/var(--p, 0%) 100% no-repeat, #d0e0ee;
+  background: linear-gradient(#0d4f8c, #0d4f8c) 0/var(--p, 0%) 100% no-repeat, #b9d2ea;
   cursor: pointer;
   margin: 0;
 }
@@ -624,7 +634,8 @@
   border: 2px solid #0d4f8c;
 }
 .body .d-au-time {
-  flex: none;
+  grid-column: 2;
+  grid-row: 1;
   font-size: 12px;
   color: #526a82;
   font-variant-numeric: tabular-nums;
